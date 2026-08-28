@@ -150,12 +150,23 @@
           📊 Quota: <strong id="topbar-quota-text">14 / ∞ Videos</strong>
         </div>
 
+        <!-- Help Link -->
+        <a href="pages/guide.html" target="_blank" class="btn btn-ghost btn-sm" style="text-decoration:none">
+          📖 Help & Docs
+        </a>
+
+        <!-- Theme Switcher -->
         <button class="theme-toggle-btn" id="theme-toggle-btn" onclick="toggleTheme()" title="Toggle Light/Dark Theme">
           ☀️ <span id="theme-text">Light</span>
         </button>
-        <button class="btn btn-ghost btn-sm" onclick="showToast('info','Refreshing data...','Fetching latest trends')">
-          🔃 Refresh
-        </button>
+
+        <!-- User Profile & Sign Out Button -->
+        <div class="flex items-center gap-xs" style="background:var(--bg-input);padding:4px 8px;border-radius:var(--radius-md);border:1px solid var(--border-subtle)">
+          <span style="font-size:13px">👤</span>
+          <span class="text-xs font-semibold" id="topbar-user-badge">Super Admin</span>
+          <button class="btn btn-ghost btn-xs" style="color:var(--accent-pink);font-size:10px;padding:2px 6px" onclick="openSignOutModal()" title="Switch user or Sign out">🚪 Sign Out</button>
+        </div>
+
         <button class="btn btn-primary btn-sm" id="run-pipeline-btn" onclick="runPipeline()">
           ▶ Run Pipeline
         </button>

@@ -2451,6 +2451,8 @@ function applyMenuPermissions() {
   if (nameEl) nameEl.textContent = isSuperAdmin ? 'Super Admin' : u.fullName.split(' ')[0];
   if (planEl) planEl.textContent = plan.name;
   if (switcher) switcher.value = u.email;
+  const topBadge = document.getElementById('topbar-user-badge');
+  if (topBadge) topBadge.textContent = isSuperAdmin ? 'Super Admin' : u.fullName;
   if (quotaText) {
     quotaText.textContent = `${tenant.used} / ${tenant.limit > 9000 ? '∞' : tenant.limit} Videos`;
   }
@@ -2827,6 +2829,30 @@ window.addEventListener('hashchange', () => {
   navigate(pathPart || 'dashboard', false, tab);
 });
 
+function openSignOutModal() {
+  openModal('👤 Account & Session Management', `
+    <div class="hint-card mb-md">
+      <span style="font-size:18px">👑</span>
+      <div><strong>Current Session:</strong> Logged in as <strong id="modal-active-user">${saasState.currentUser?.fullName || 'Super Admin'}</strong> (${saasState.currentUser?.email || 'admin@gindiahr.com'}).</div>
+    </div>
+
+    <div class="form-group mb-md">
+      <label class="form-label">Switch Tenant / Demo Persona</label>
+      <select class="form-control" onchange="switchUserRole(this.value); closeModal();" style="background:var(--bg-input)">
+        <option value="admin@gindiahr.com" ${saasState.currentUser?.email === 'admin@gindiahr.com' ? 'selected' : ''}>👑 Super Administrator (Unlimited 4K)</option>
+        <option value="creator@techstudio.com" ${saasState.currentUser?.email === 'creator@techstudio.com' ? 'selected' : ''}>🥈 Vikram Sharma (Pro Creator - 100 Videos/mo)</option>
+        <option value="user@memedaily.com" ${saasState.currentUser?.email === 'user@memedaily.com' ? 'selected' : ''}>🥉 Rahul Verma (Starter Free - 10 Videos/mo)</option>
+      </select>
+    </div>
+
+    <div class="flex gap-sm">
+      <button class="btn btn-secondary btn-sm flex-1" onclick="closeModal(); showToast('info','Session Reset','Signed out successfully. Switched to guest mode.');">🚪 Sign Out</button>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal()">Cancel</button>
+    </div>
+  `);
+}
+
 // Start app
 handleInitialRoute();
+
 
