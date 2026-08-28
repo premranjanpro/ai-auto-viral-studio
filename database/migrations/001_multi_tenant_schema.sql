@@ -122,7 +122,7 @@ VALUES
 ('a0000000-0000-0000-0000-000000000001', 'GIndiaHR Global Master', 'master', 'enterprise', 'ACTIVE', 999999, 14)
 ON CONFLICT (id) DO NOTHING;
 
--- Seed Super Admin User (admin@gindiahr.com / Kairvy@1810)
+-- Seed Super Admin User (admin@gindiahr.com / Protected Admin Access)
 INSERT INTO users (id, tenant_id, email, password_hash, full_name, role, status)
 VALUES 
 (

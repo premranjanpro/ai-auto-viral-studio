@@ -7,7 +7,7 @@
 [![Theme](https://img.shields.io/badge/Theme-White%20SaaS%20%2B%20Dark%20Mode-violet.svg)](https://github.com/premranjanpro/ai-auto-viral-studio)
 [![Multi-Tenant](https://img.shields.io/badge/Multi--Tenant-RBAC%20SaaS%20Enabled-success.svg)](https://github.com/premranjanpro/ai-auto-viral-studio)
 
-> **AI-AutoViral-Studio** is an open-source, enterprise-grade **Multi-Tenant AI Video SaaS & Automated Publishing Platform**. It merges the script-to-video automation of **ShortGPT** with the zero-cost voice & visual generation of **MoneyPrinterTurbo**, enabling creators and agencies to generate viral 9:16 Shorts, Reels, and TikToks at massive scale.
+> **AI-AutoViral-Studio** is an enterprise-grade **Multi-Tenant AI Video SaaS & Automated Publishing Platform**, enabling creators and agencies to generate high-retention 9:16 Shorts, Reels, and TikToks at massive scale.
 
 ---
 
@@ -32,7 +32,7 @@
 ### 1. 🏢 Multi-Tenant SaaS Architecture & Super Admin Control Plane
 - **Master Super Administrator:**
   - **Email:** `admin@gindiahr.com`
-  - **Password:** `Kairvy@1810`
+  - **Access Level:** Master Organization Administrator
   - **Super Admin Exclusive Portal (`/tenants`, `/plans`):** Only `admin@gindiahr.com` can access global SaaS controls.
 - **Organization Management & User Blocking:** Instantly activate, suspend, or block any tenant organization with 1 click.
 - **Dynamic Menu Permission Overrides:** Super Admin can grant or revoke specific sidebar modules for any tenant, overriding their plan defaults.
@@ -59,12 +59,12 @@
   - 🟣 **Cyber Neon Glow:** Glowing cyan drop-shadow for tech & sci-fi stories.
 - **⚡ Video Speed & Duration Controller:**
   - `0.5x (Emotional Slow-Mo)`, `0.75x`, `1.0x (Normal)`, `1.25x (High-Retention Fast Shorts)`, `1.5x (Speedrun)`.
-- **👑 Ready-Made Viral Presets (1-Click Load Script & Prompts):**
-  - 👑 **मेरा शहजादा आया है (Viral Swagger Attitude Reel):** *"लोग अक्सर पूछते हैं आपका बेटा कैसा है... हमने कहा बड़ी ही शान से आया है मेरा शहजादा!"* (Dramatic question ➔ Beat drop ➔ Swagger 3D reveal).
-  - 🐕 **अमीर vs गरीब का फर्क (Viral Comedy Special):** *"अमीर अपने कुत्ते को बच्चा कहते हैं और गरीब अपने बच्चे को कुत्ता कहता है!"*
-  - 👻 **Horror Mystery:** *"रात के 3:00 बजे का खौफ (The Haunted Station)"*
-  - 📜 **Ancient Legends:** *"सम्राट अशोक के 9 गुप्त लोग (Emperor Ashoka's Secret 9)"*
-  - 🤖 **Future 2050:** *"जब इंसान AI के गुलाम बनेंगे (Singularity 2050)"*
+- **👑 Dynamic Viral Storyboard Presets:**
+  - 👑 *Attitude & Swag Dialogue Reels* (Dramatic setup ➔ Beat drop ➔ Swagger reveal)
+  - 🐕 *Relatable Comedy & Meme Specials*
+  - 👻 *Horror & Urban Legend Mysteries*
+  - 📜 *Historical & Ancient Chronicles*
+  - 🤖 *Future Tech & AI Singularity 2050*
 - **2D Character Narrator Sprites (Pulse & Bounce on Voice):**
   - 🧙‍♂️ *Mystic Guru* | 🕵️‍♂️ *Detective Aryan* | 👦 *Anime Hero* | 🤖 *Cyber Bot* | 😹 *Meme Cat*
 - **📢 Breaking News Marquee Ticker (Running Text):** Red news ticker banner at the bottom of the video for urgent hooks and viral CTAs.
@@ -228,11 +228,7 @@ The Python AI engine runs on **`http://localhost:8000`** and is automatically co
 
 ---
 
-## 📄 License & Attribution
+## 📄 License
 
 Distributed under the **MIT License**. Free for personal and commercial use.
 
-- **ShortGPT:** Open-source video automation framework.
-- **MoneyPrinterTurbo:** Free AI video generation pipeline.
-- **Microsoft Edge-TTS:** High-quality neural voice synthesis.
-- **Pollinations AI:** Free generative meme & image API.
