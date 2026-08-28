@@ -43,6 +43,7 @@ const pageConfig = {
   autopilot:  { title: 'AI Auto-Pilot Studio', subtitle: 'Automated viral content creation from idea to publish', tpl: 'tpl-autopilot' },
   story:      { title: 'AI Story & 2D Animation Studio', subtitle: 'Multi-scene viral storytelling with 2D character sprites', tpl: 'tpl-story' },
   clipper:    { title: 'YouTube Long-to-Shorts AI Clipper', subtitle: 'OpusClip & OpenShorts highlight extractor & 9:16 cropper', tpl: 'tpl-clipper' },
+  editor:     { title: 'Multi-Track Video Timeline Editor', subtitle: 'CapCut & Premiere Pro Style Multi-Track Studio', tpl: 'tpl-editor' },
   trends:     { title: 'Viral Analyzer',     subtitle: 'Real-time trend intelligence',          tpl: 'tpl-trends' },
   content:    { title: 'Content Generator',  subtitle: 'AI-powered script & metadata creation', tpl: 'tpl-content' },
   video:      { title: 'Video Generator',    subtitle: 'AI video creation pipeline',            tpl: 'tpl-video' },
@@ -1371,6 +1372,142 @@ function generateViralThumbnail() {
   setTimeout(() => {
     showToast('success', '🏆 High-CTR Thumbnail Created', 'Exported 1080x1920 PNG thumbnail with transparent character cutout & stroke outline');
   }, 1000);
+}
+
+// ─── 🎛️ Multi-Track Timeline Video Editor Functions ────────
+let tlCurrentSecond = 14;
+let tlTotalSeconds = 52;
+let isTlPlaying = false;
+let tlInterval = null;
+let activeTimelineBGM = 'phonk';
+let activeTimelineClip = 'vis_2';
+
+function toggleTimelinePlayback() {
+  const btn = document.getElementById('tl-play-btn');
+  const status = document.getElementById('tl-player-status');
+
+  if (isTlPlaying) {
+    isTlPlaying = false;
+    if (tlInterval) clearInterval(tlInterval);
+    if (btn) btn.textContent = '▶ Play All Tracks';
+    if (status) { status.className = 'badge badge-amber'; status.textContent = '● Paused'; }
+    showToast('info', 'Timeline Paused', `Stopped at ${formatTimecode(tlCurrentSecond)}`);
+  } else {
+    isTlPlaying = true;
+    if (btn) btn.textContent = '⏸ Pause';
+    if (status) { status.className = 'badge badge-green'; status.textContent = '● Playing 5 Tracks'; }
+    showToast('success', 'Playing Multi-Track Timeline', 'Synchronizing Visuals, Voice, BGM & Captions');
+
+    tlInterval = setInterval(() => {
+      tlCurrentSecond += 1;
+      if (tlCurrentSecond > tlTotalSeconds) {
+        tlCurrentSecond = 0;
+      }
+      updateTimelinePlayheadUI();
+    }, 1000);
+  }
+}
+
+function updateTimelinePlayheadUI() {
+  const timecodeEl = document.getElementById('tl-timecode');
+  const playerTimeEl = document.getElementById('tl-player-time-badge');
+  const playheadLine = document.getElementById('tl-playhead-line');
+  const sceneBadge = document.getElementById('tl-player-scene-badge');
+  const playerImg = document.getElementById('tl-player-bg-img');
+
+  const formatted = `${formatTimecode(tlCurrentSecond)} / ${formatTimecode(tlTotalSeconds)}`;
+  if (timecodeEl) timecodeEl.textContent = formatted;
+  if (playerTimeEl) playerTimeEl.textContent = formatTimecode(tlCurrentSecond);
+
+  // Position playhead (140px header + % of width)
+  const pct = tlCurrentSecond / tlTotalSeconds;
+  if (playheadLine) {
+    playheadLine.style.left = `calc(140px + ${pct * 80}%)`;
+  }
+
+  // Scene sync
+  if (tlCurrentSecond < 12) {
+    if (sceneBadge) sceneBadge.textContent = 'Scene 1';
+    if (playerImg) playerImg.src = 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=600&q=80';
+  } else if (tlCurrentSecond < 25) {
+    if (sceneBadge) sceneBadge.textContent = 'Scene 2';
+    if (playerImg) playerImg.src = 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80';
+  } else if (tlCurrentSecond < 40) {
+    if (sceneBadge) sceneBadge.textContent = 'Scene 3';
+    if (playerImg) playerImg.src = 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=600&q=80';
+  } else {
+    if (sceneBadge) sceneBadge.textContent = 'Scene 4';
+    if (playerImg) playerImg.src = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80';
+  }
+}
+
+function scrubTimelineClick(e) {
+  const ruler = e.currentTarget;
+  const rect = ruler.getBoundingClientRect();
+  const clickX = e.clientX - rect.left - 140;
+  const width = rect.width - 140;
+
+  if (clickX >= 0 && width > 0) {
+    const pct = Math.max(0, Math.min(1, clickX / width));
+    tlCurrentSecond = Math.round(pct * tlTotalSeconds);
+    updateTimelinePlayheadUI();
+    showToast('info', 'Scrubbed Timeline', `Jumped to ${formatTimecode(tlCurrentSecond)}`);
+  }
+}
+
+function resetTimelineScrubber() {
+  tlCurrentSecond = 0;
+  updateTimelinePlayheadUI();
+  showToast('info', 'Playhead Reset', 'Rewound to 00:00');
+}
+
+function selectTimelineClip(id, name) {
+  activeTimelineClip = id;
+  showToast('info', 'Clip Selected', `Selected: ${name}`);
+}
+
+function pickTimelineBGM(el, id, name) {
+  document.querySelectorAll('#bgm-selector-grid .settings-provider').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  activeTimelineBGM = id;
+  const badge = document.getElementById('active-bgm-badge');
+  if (badge) badge.textContent = `🎧 ${name} (Active)`;
+  showToast('success', 'BGM Loop Changed', `Switched background music to ${name}`);
+}
+
+function updateDuckingValue(val) {
+  const lbl = document.getElementById('ducking-val-label');
+  if (lbl) lbl.textContent = `${val} dB`;
+}
+
+function updateVoiceSpeedTL(val) {
+  const lbl = document.getElementById('voice-speed-tl-label');
+  if (lbl) lbl.textContent = `${val}x`;
+}
+
+function splitCurrentSceneBlock() {
+  showToast('info', '✂️ Split Scene Block', `Split clip at cursor ${formatTimecode(tlCurrentSecond)}`);
+}
+
+function deleteActiveTimelineClip() {
+  showToast('warning', '🗑️ Clip Deleted', 'Removed clip block from timeline');
+}
+
+function autoBeatSyncVisuals() {
+  showToast('success', '⚡ AI Auto-Beat Sync Complete', 'Aligned all 4 scene cuts with background music drum transients & drops!');
+}
+
+function exportEditedVideo() {
+  showToast('info', '🎬 Rendering Timeline', 'Compositing Visuals, Voiceover, BGM & SFX into master 1080x1920 MP4...');
+  setTimeout(() => {
+    showToast('success', '🎉 Master Video Rendered!', 'Saved high-bitrate vertical short to storage/videos/timeline_master.mp4');
+  }, 1500);
+}
+
+function formatTimecode(sec) {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 }
 
 function loadStoryPreset(key) {

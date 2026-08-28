@@ -1383,3 +1383,122 @@ tbody td:first-child { color: var(--text-primary); font-weight: 600; }
 .retention-zone-spike  { background: linear-gradient(180deg, #f59e0b, #d97706); }
 .retention-zone-loop   { background: linear-gradient(180deg, #ec4899, #be185d); }
 
+/* ─── 🎬 Multi-Track Video Timeline Editor Styles ─────────── */
+.timeline-wrapper {
+  background: #090d16;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  position: relative;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+}
+
+.timeline-ruler {
+  height: 28px;
+  background: #0f172a;
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  position: relative;
+  user-select: none;
+}
+
+.timeline-track-row {
+  display: flex;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  min-height: 48px;
+  align-items: center;
+}
+
+.timeline-track-header {
+  width: 140px;
+  padding: 8px 12px;
+  background: rgba(15, 23, 42, 0.9);
+  border-right: 1px solid var(--border-subtle);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.timeline-track-content {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  position: relative;
+  padding: 4px 8px;
+  height: 100%;
+}
+
+.timeline-clip-block {
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #fff;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  user-select: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+}
+
+.timeline-clip-block:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+}
+
+.timeline-clip-visual {
+  background: linear-gradient(135deg, #6366f1, #4f46e5);
+  border: 1px solid rgba(255,255,255,0.2);
+}
+
+.timeline-clip-audio {
+  background: linear-gradient(135deg, #06b6d4, #0891b2);
+  border: 1px solid rgba(255,255,255,0.2);
+}
+
+.timeline-clip-bgm {
+  background: linear-gradient(135deg, #ec4899, #db2777);
+  border: 1px solid rgba(255,255,255,0.2);
+}
+
+.timeline-clip-sfx {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  border: 1px solid rgba(255,255,255,0.2);
+}
+
+.timeline-clip-caption {
+  background: linear-gradient(135deg, #10b981, #059669);
+  border: 1px solid rgba(255,255,255,0.2);
+}
+
+.timeline-playhead-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: #ef4444;
+  z-index: 50;
+  pointer-events: none;
+  transition: left 0.1s linear;
+}
+
+.timeline-playhead-handle {
+  width: 14px;
+  height: 14px;
+  background: #ef4444;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  position: absolute;
+  top: 0;
+  left: -6px;
+}
+
+

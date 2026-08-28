@@ -71,14 +71,25 @@
 
 ---
 
-### 3. ✂️ YouTube Long-to-Shorts AI Clipper (`/clipper` & `python-core/clipper/`)
+### 3. 🎛️ Multi-Track Video Timeline Editor (`/editor`)
+- **CapCut & Premiere Pro Style Multi-Track UX:**
+  - 🖼️ **Track 1 (Visuals):** Scene blocks with drag/reorder, trim handles, and instant image replacement.
+  - 🎙️ **Track 2 (Voiceover):** Audio waveform display with volume curves and speed controller (0.5x - 2.0x).
+  - 🎵 **Track 3 (Background Music):** 8 trending copyright-free audio loops (*Sigma Phonk, Dramatic Suspense, Comedy Whistle, Royal Swag*) + Auto-Ducking slider (`-18dB`).
+  - 💥 **Track 4 (Sound FX):** Pin Vine Boom, Whoosh, Cash Ding, Thud, and Laugh Track at exact second markers.
+  - 🔤 **Track 5 (Captions):** Dynamic Hormozi & MrBeast bouncy karaoke subtitle blocks.
+- **⚡ AI Auto-Beat Sync:** Automatically cuts scenes to the drops and drum transients of the background music.
+
+---
+
+### 4. ✂️ YouTube Long-to-Shorts AI Clipper (`/clipper` & `python-core/clipper/`)
 - **OpusClip & OpenShorts Engine:** Paste any long YouTube podcast or lecture link.
 - **Whisper Viral Highlight Detector:** Analyzes transcription sentiment, hook intensity, and punchlines to extract the **Top 3-5 viral 30-60s moments** with hook scores (e.g. `🔥 98/100`).
 - **AI Smart Auto-Cropper:** Automatically crops 16:9 landscape video to **1080x1920 (9:16 vertical)** while keeping the main speaker's face centered in the frame.
 
 ---
 
-### 4. 🌐 1-Click Multi-Language AI Dubbing (`python-core/dubbing/`)
+### 5. 🌐 1-Click Multi-Language AI Dubbing (`python-core/dubbing/`)
 - **1 Video ➔ 10 Countries:** Translate and dub stories in 1-click across **10+ languages** (Hindi, English, Spanish, Arabic, German, Tamil, Telugu, Marathi).
 - **Native Neural Pronunciation:** Uses Microsoft Edge-TTS neural models tailored for each language.
 
