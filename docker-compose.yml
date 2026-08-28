@@ -1,0 +1,189 @@
+version: '3.9'
+
+services:
+
+  # ─── Database: MSSQL (default) ─────────────────────────────
+  # To switch to PostgreSQL: comment out mssql, uncomment postgres
+  mssql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: autoviral-mssql
+    environment:
+      SA_PASSWORD: "YourStrongPassword123!"
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "Express"
+    ports:
+      - "1433:1433"
+    volumes:
+      - mssql_data:/var/opt/mssql
+    healthcheck:
+      test: /opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P "YourStrongPassword123!" -Q "SELECT 1" || exit 1
+      interval: 10s
+      retries: 10
+      start_period: 30s
+
+  # ─── PostgreSQL alternative (uncomment to use) ─────────────
+  # postgres:
+  #   image: postgres:16-alpine
+  #   container_name: autoviral-postgres
+  #   environment:
+  #     POSTGRES_DB: autoviral_db
+  #     POSTGRES_USER: postgres
+  #     POSTGRES_PASSWORD: YourStrongPassword123!
+  #   ports:
+  #     - "5432:5432"
+  #   volumes:
+  #     - postgres_data:/var/lib/postgresql/data
+
+  # ─── Redis (BullMQ job queue) ───────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: autoviral-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 5
+
+  # ─── API Gateway ────────────────────────────────────────────
+  gateway:
+    build:
+      context: ./gateway
+      dockerfile: Dockerfile
+    container_name: autoviral-gateway
+    ports:
+      - "3000:3000"
+    env_file: .env
+    depends_on:
+      mssql:    { condition: service_healthy }
+      redis:    { condition: service_healthy }
+    volumes:
+      - ./storage:/app/storage
+
+  # ─── Module: Viral Analyzer ─────────────────────────────────
+  viral-analyzer:
+    build:
+      context: ./modules/viral-analyzer
+      dockerfile: Dockerfile
+    container_name: autoviral-viral-analyzer
+    ports:
+      - "3001:3001"
+    env_file: .env
+    environment:
+      PORT: 3001
+    depends_on:
+      mssql:  { condition: service_healthy }
+      redis:  { condition: service_healthy }
+
+  # ─── Module: Content Generator ──────────────────────────────
+  content-generator:
+    build:
+      context: ./modules/content-generator
+      dockerfile: Dockerfile
+    container_name: autoviral-content-gen
+    ports:
+      - "3002:3002"
+    env_file: .env
+    environment:
+      PORT: 3002
+    depends_on:
+      - redis
+
+  # ─── Module: Video Generator ────────────────────────────────
+  video-generator:
+    build:
+      context: ./modules/video-generator
+      dockerfile: Dockerfile
+    container_name: autoviral-video-gen
+    ports:
+      - "3003:3003"
+    env_file: .env
+    environment:
+      PORT: 3003
+    volumes:
+      - ./storage:/app/storage  # Shared storage for video files
+    depends_on:
+      - redis
+
+  # ─── Module: Publisher ──────────────────────────────────────
+  publisher:
+    build:
+      context: ./modules/publisher
+      dockerfile: Dockerfile
+    container_name: autoviral-publisher
+    ports:
+      - "3004:3004"
+    env_file: .env
+    environment:
+      PORT: 3004
+    volumes:
+      - ./storage:/app/storage
+    depends_on:
+      mssql:  { condition: service_healthy }
+      redis:  { condition: service_healthy }
+
+  # ─── Module: Analytics Tracker ──────────────────────────────
+  analytics-tracker:
+    build:
+      context: ./modules/analytics-tracker
+      dockerfile: Dockerfile
+    container_name: autoviral-analytics
+    ports:
+      - "3005:3005"
+    env_file: .env
+    environment:
+      PORT: 3005
+    depends_on:
+      mssql:  { condition: service_healthy }
+
+  # ─── Module: Scheduler ──────────────────────────────────────
+  scheduler:
+    build:
+      context: ./modules/scheduler
+      dockerfile: Dockerfile
+    container_name: autoviral-scheduler
+    ports:
+      - "3006:3006"
+    env_file: .env
+    environment:
+      PORT: 3006
+    depends_on:
+      - redis
+      - gateway
+
+  # ─── Module: Media Library ──────────────────────────────────
+  media-library:
+    build:
+      context: ./modules/media-library
+      dockerfile: Dockerfile
+    container_name: autoviral-media-lib
+    ports:
+      - "3007:3007"
+    env_file: .env
+    environment:
+      PORT: 3007
+    volumes:
+      - ./storage:/app/storage
+    depends_on:
+      mssql:  { condition: service_healthy }
+
+  # ─── Redis Commander (Dev UI) ───────────────────────────────
+  redis-commander:
+    image: rediscommander/redis-commander:latest
+    container_name: autoviral-redis-ui
+    environment:
+      REDIS_HOSTS: local:redis:6379
+    ports:
+      - "8081:8081"
+    depends_on:
+      - redis
+    profiles:
+      - dev
+
+volumes:
+  mssql_data:
+  redis_data:
+  # postgres_data:   # Uncomment if using PostgreSQL

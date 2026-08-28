@@ -1,0 +1,9 @@
+{
+  "title": "Viral Title",
+  "hook_text": "0-3s visual text overlay",
+  "dialogues": [
+    {"speaker": "character1", "text": "Hindi Dialogue", "emotion": "funny"},
+    {"speaker": "character2", "text": "Punchline Dialogue", "emotion": "shocked"}
+  ],
+  "hashtags": ["#shorts", "#comedy", "#viral"]
+}

@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Setup Guide — AI AutoViral Studio</title>
+  <meta name="description" content="Step-by-step setup guide for AI AutoViral Studio. Learn how to configure API keys, choose your AI provider, and launch your first pipeline." />
+  <link rel="stylesheet" href="../css/main.css" />
+  <style>
+    /* ─── Guide-specific styles ─────────────────────────────── */
+    .guide-shell {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+    }
+
+    .guide-hero {
+      text-align: center;
+      padding: 60px 0 48px;
+      position: relative;
+    }
+
+    .guide-hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      background: rgba(124,58,237,0.12);
+      border: 1px solid rgba(124,58,237,0.3);
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent-violet);
+      margin-bottom: 20px;
+      letter-spacing: 0.5px;
+    }
+
+    .guide-hero h1 {
+      font-size: 46px;
+      font-weight: 900;
+      letter-spacing: -2px;
+      background: linear-gradient(135deg, #f0f0ff 0%, #a855f7 60%, #06b6d4 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.1;
+      margin-bottom: 16px;
+    }
+
+    .guide-hero p {
+      font-size: 17px;
+      color: var(--text-secondary);
+      max-width: 560px;
+      margin: 0 auto 32px;
+      line-height: 1.7;
+    }
+
+    /* Step indicator bar */
+    .step-nav {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 99px;
+      padding: 6px;
+      margin-bottom: 40px;
+      backdrop-filter: var(--glass-blur);
+      overflow-x: auto;
+    }
+
+    .step-nav-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all var(--transition-fast);
+      border: none;
+      background: none;
+      font-family: var(--font-sans);
+    }
+
+    .step-nav-item:hover { color: var(--text-secondary); }
+    .step-nav-item.active {
+      background: var(--grad-primary);
+      color: white;
+      box-shadow: var(--shadow-button);
+    }
+
+    .step-num {
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.15);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700;
+    }
+
+    /* Step sections */
+    .guide-step {
+      margin-bottom: 48px;
+      scroll-margin-top: 80px;
+    }
+
+    .step-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .step-number-bubble {
+      width: 52px; height: 52px;
+      border-radius: 16px;
+      background: var(--grad-primary);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; font-weight: 900;
+      color: white;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-button);
+    }
+
+    .step-header-text h2 {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.5px;
+      margin-bottom: 4px;
+    }
+
+    .step-header-text p {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* Provider cards grid */
+    .provider-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .provider-card {
+      background: var(--glass-bg);
+      border: 2px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      cursor: pointer;
+      transition: all var(--transition-smooth);
+      backdrop-filter: var(--glass-blur);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .provider-card:hover {
+      border-color: var(--border-card);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-purple);
+    }
+
+    .provider-card.selected {
+      border-color: var(--accent-purple);
+      background: rgba(124,58,237,0.08);
+      box-shadow: 0 0 0 1px var(--accent-purple), var(--shadow-purple);
+    }
+
+    .provider-card.recommended::before {
+      content: '⭐ Recommended';
+      position: absolute;
+      top: 10px; right: 10px;
+      background: var(--grad-fire);
+      color: white;
+      font-size: 9px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 99px;
+      letter-spacing: 0.5px;
+    }
+
+    .provider-logo {
+      font-size: 28px;
+      margin-bottom: 10px;
+    }
+
+    .provider-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .provider-tagline {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+
+    .provider-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .provider-models {
+      margin-top: 10px;
+      font-size: 10px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* Code blocks */
+    .code-block {
+      background: var(--bg-void);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--accent-cyan);
+      overflow-x: auto;
+      position: relative;
+      margin: 12px 0;
+    }
+
+    .code-block .copy-btn {
+      position: absolute;
+      top: 8px; right: 8px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      font-size: 10px;
+      padding: 3px 8px;
+      cursor: pointer;
+      font-family: var(--font-sans);
+      transition: all var(--transition-fast);
+    }
+    .code-block .copy-btn:hover { color: var(--text-primary); border-color: var(--border-card); }
+
+    .code-comment { color: var(--text-muted); }
+    .code-key     { color: var(--accent-violet); }
+    .code-value   { color: var(--accent-green); }
+    .code-equals  { color: var(--text-muted); }
+
+    /* Step guide items */
+    .guide-steps-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      counter-reset: step-counter;
+    }
+
+    .guide-step-item {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      backdrop-filter: var(--glass-blur);
+    }
+
+    .guide-step-number {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: rgba(124,58,237,0.2);
+      border: 2px solid var(--accent-purple);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700;
+      color: var(--accent-violet);
+      flex-shrink: 0;
+    }
+
+    .guide-step-content h4 {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .guide-step-content p {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .guide-step-content a {
+      color: var(--accent-cyan);
+      text-decoration: none;
+    }
+    .guide-step-content a:hover { text-decoration: underline; }
+
+    /* Alert boxes */
+    .alert {
+      display: flex;
+      gap: 14px;
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      margin: 16px 0;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .alert-icon { font-size: 18px; flex-shrink: 0; }
+    .alert-body strong { display: block; font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+    .alert.info    { background: rgba(6,182,212,0.08);   border: 1px solid rgba(6,182,212,0.2);   color: var(--accent-cyan); }
+    .alert.success { background: rgba(16,185,129,0.08);  border: 1px solid rgba(16,185,129,0.2);  color: var(--accent-green); }
+    .alert.warning { background: rgba(245,158,11,0.08);  border: 1px solid rgba(245,158,11,0.2);  color: var(--accent-amber); }
+    .alert.tip     { background: rgba(124,58,237,0.08);  border: 1px solid rgba(124,58,237,0.2);  color: var(--accent-violet); }
+
+    /* Comparison table */
+    .compare-table { margin: 16px 0; }
+    .compare-table th:first-child { width: 180px; }
+
+    /* FAQ */
+    .faq-item {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-md);
+      margin-bottom: 8px;
+      overflow: hidden;
+      backdrop-filter: var(--glass-blur);
+    }
+
+    .faq-question {
+      padding: 16px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background var(--transition-fast);
+    }
+    .faq-question:hover { background: rgba(124,58,237,0.05); }
+    .faq-question .faq-arrow { transition: transform var(--transition-fast); }
+    .faq-item.open .faq-arrow { transform: rotate(180deg); }
+
+    .faq-answer {
+      padding: 0 18px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.7;
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s ease, padding 0.3s ease;
+    }
+    .faq-item.open .faq-answer { max-height: 400px; padding: 0 18px 16px; }
+
+    /* Navigation bottom */
+    .guide-nav-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      backdrop-filter: var(--glass-blur);
+      margin-top: 40px;
+    }
+
+    @media (max-width: 700px) {
+      .guide-hero h1 { font-size: 30px; }
+      .provider-grid { grid-template-columns: 1fr 1fr; }
+      .step-nav { flex-direction: column; border-radius: var(--radius-lg); }
+    }
+  </style>
+</head>
+<body style="position:relative;z-index:1">
+
+<div class="guide-shell">
+
+  <!-- ─── Hero ──────────────────────────────────────────────── -->
+  <div class="guide-hero">
+    <div class="guide-hero-badge">📖 Complete Setup Guide</div>
+    <h1>Get Started in<br>10 Minutes</h1>
+    <p>This guide walks you through every step — from choosing a free AI provider to running your first viral content pipeline. No experience needed.</p>
+    <div class="flex gap-sm justify-center flex-wrap">
+      <a href="../index.html" class="btn btn-secondary">← Back to Dashboard</a>
+      <a href="#step-1" class="btn btn-primary">Start Setup →</a>
+    </div>
+  </div>
+
+  <!-- ─── Step Nav ───────────────────────────────────────────── -->
+  <div class="step-nav" id="step-nav">
+    <button class="step-nav-item active" onclick="scrollToStep('step-1',this)"><span class="step-num">1</span> Choose AI</button>
+    <button class="step-nav-item" onclick="scrollToStep('step-2',this)"><span class="step-num">2</span> Get Key</button>
+    <button class="step-nav-item" onclick="scrollToStep('step-3',this)"><span class="step-num">3</span> Configure</button>
+    <button class="step-nav-item" onclick="scrollToStep('step-4',this)"><span class="step-num">4</span> Platforms</button>
+    <button class="step-nav-item" onclick="scrollToStep('step-5',this)"><span class="step-num">5</span> First Run</button>
+    <button class="step-nav-item" onclick="scrollToStep('step-6',this)"><span class="step-num">6</span> FAQ</button>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <!-- STEP 1: Choose Your AI Provider                          -->
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <section class="guide-step" id="step-1">
+    <div class="step-header">
+      <div class="step-number-bubble">1</div>
+      <div class="step-header-text">
+        <h2>Choose Your AI Provider</h2>
+        <p>Pick ONE provider. You only need a single API key to run the entire studio.</p>
+      </div>
+    </div>
+
+    <div class="alert tip">
+      <span class="alert-icon">💡</span>
+      <div class="alert-body">
+        <strong>Recommendation for beginners:</strong>
+        Start with <strong>Groq</strong> (100% free, no credit card, ultra-fast). You can switch anytime by changing 2 lines in your settings.
+      </div>
+    </div>
+
+    <div class="provider-grid" id="provider-grid">
+
+      <!-- Groq — Recommended Free -->
+      <div class="provider-card recommended" data-provider="groq" onclick="selectProvider(this)">
+        <div class="provider-logo">⚡</div>
+        <div class="provider-name">Groq</div>
+        <div class="provider-tagline">Ultra-fast inference. Generous free tier. No credit card needed.</div>
+        <div class="provider-badges">
+          <span class="badge badge-green">✅ FREE</span>
+          <span class="badge badge-cyan">Open Source Models</span>
+        </div>
+        <div class="provider-models">Models: Llama 3.3 70B · Mixtral 8x7B</div>
+      </div>
+
+      <!-- OpenRouter -->
+      <div class="provider-card" data-provider="openrouter" onclick="selectProvider(this)">
+        <div class="provider-logo">🌐</div>
+        <div class="provider-name">OpenRouter</div>
+        <div class="provider-tagline">100+ models through one API. Many FREE models with :free tag.</div>
+        <div class="provider-badges">
+          <span class="badge badge-green">✅ FREE Models</span>
+          <span class="badge badge-purple">100+ Models</span>
+        </div>
+        <div class="provider-models">Models: Llama 3.1 8B · Mistral 7B · Gemma 2</div>
+      </div>
+
+      <!-- Mistral -->
+      <div class="provider-card" data-provider="mistral" onclick="selectProvider(this)">
+        <div class="provider-logo">🌊</div>
+        <div class="provider-name">Mistral AI</div>
+        <div class="provider-tagline">European company. Free experimental tier. Great for multilingual content.</div>
+        <div class="provider-badges">
+          <span class="badge badge-green">✅ FREE Tier</span>
+          <span class="badge badge-cyan">EU-Based</span>
+        </div>
+        <div class="provider-models">Models: Mistral Small · Mixtral 8x22B</div>
+      </div>
+
+      <!-- Ollama — Local -->
+      <div class="provider-card" data-provider="ollama" onclick="selectProvider(this)">
+        <div class="provider-logo">🦙</div>
+        <div class="provider-name">Ollama (Local)</div>
+        <div class="provider-tagline">Run models on your own PC. Zero cost, total privacy. Needs decent GPU/RAM.</div>
+        <div class="provider-badges">
+          <span class="badge badge-green">✅ 100% FREE</span>
+          <span class="badge badge-pink">Offline</span>
+          <span class="badge badge-gray">Needs GPU</span>
+        </div>
+        <div class="provider-models">Models: Llama 3.2 · Mistral · Phi-3 · Gemma 2</div>
+      </div>
+
+      <!-- Google Gemini -->
+      <div class="provider-card" data-provider="google" onclick="selectProvider(this)">
+        <div class="provider-logo">🔵</div>
+        <div class="provider-name">Google Gemini</div>
+        <div class="provider-tagline">Gemini Flash has a free tier. Easy sign up with Google account.</div>
+        <div class="provider-badges">
+          <span class="badge badge-green">FREE Tier</span>
+          <span class="badge badge-blue" style="background:rgba(59,130,246,0.15);color:#3b82f6;border-color:rgba(59,130,246,0.3)">Google</span>
+        </div>
+        <div class="provider-models">Models: Gemini 1.5 Flash · Gemini 1.5 Pro</div>
+      </div>
+
+      <!-- Cohere -->
+      <div class="provider-card" data-provider="cohere" onclick="selectProvider(this)">
+        <div class="provider-logo">🔷</div>
+        <div class="provider-name">Cohere</div>
+        <div class="provider-tagline">Free trial key available. Good for business/professional content style.</div>
+        <div class="provider-badges">
+          <span class="badge badge-green">FREE Trial</span>
+        </div>
+        <div class="provider-models">Models: Command R+ · Command R</div>
+      </div>
+
+      <!-- OpenAI -->
+      <div class="provider-card" data-provider="openai" onclick="selectProvider(this)">
+        <div class="provider-logo">🟡</div>
+        <div class="provider-name">OpenAI (GPT-4o)</div>
+        <div class="provider-tagline">Best quality output but requires payment. Industry standard. ~$0.01/1K tokens.</div>
+        <div class="provider-badges">
+          <span class="badge badge-amber">Paid</span>
+          <span class="badge badge-purple">Best Quality</span>
+        </div>
+        <div class="provider-models">Models: GPT-4o · GPT-4o-mini · GPT-3.5</div>
+      </div>
+
+      <!-- Anthropic -->
+      <div class="provider-card" data-provider="anthropic" onclick="selectProvider(this)">
+        <div class="provider-logo">🟠</div>
+        <div class="provider-name">Anthropic (Claude)</div>
+        <div class="provider-tagline">Best for long, nuanced scripts. Creative writing excellence. Paid only.</div>
+        <div class="provider-badges">
+          <span class="badge badge-amber">Paid</span>
+          <span class="badge badge-pink">Best for Scripts</span>
+        </div>
+        <div class="provider-models">Models: Claude 3.5 Sonnet · Haiku · Opus</div>
+      </div>
+
+      <!-- Together AI -->
+      <div class="provider-card" data-provider="together" onclick="selectProvider(this)">
+        <div class="provider-logo">🤝</div>
+        <div class="provider-name">Together AI</div>
+        <div class="provider-tagline">Huge catalog of open source models. Paid but cheap. Good for experimenting.</div>
+        <div class="provider-badges">
+          <span class="badge badge-amber">Paid</span>
+          <span class="badge badge-cyan">Open Source</span>
+        </div>
+        <div class="provider-models">Models: Llama 70B · Mixtral 8x22B · Qwen 72B</div>
+      </div>
+
+    </div>
+
+    <!-- Quick comparison -->
+    <div class="card">
+      <div class="section-title mb-md" style="font-size:14px">⚖️ Quick Comparison</div>
+      <div class="table-container compare-table">
+        <table>
+          <thead><tr><th>Provider</th><th>Cost</th><th>Speed</th><th>Quality</th><th>Privacy</th><th>Best For</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Groq</strong> ⭐</td><td class="text-green">FREE</td><td class="text-green">⚡ Fastest</td><td class="text-amber">Good</td><td class="text-muted">Cloud</td><td>Beginners, rapid testing</td></tr>
+            <tr><td><strong>OpenRouter</strong></td><td class="text-green">FREE+Paid</td><td class="text-cyan">Fast</td><td class="text-amber">Varies</td><td class="text-muted">Cloud</td><td>Model experimentation</td></tr>
+            <tr><td><strong>Mistral</strong></td><td class="text-green">FREE tier</td><td class="text-cyan">Fast</td><td class="text-cyan">Good</td><td class="text-amber">EU Cloud</td><td>European users</td></tr>
+            <tr><td><strong>Ollama</strong></td><td class="text-green">FREE forever</td><td class="text-amber">Depends on PC</td><td class="text-cyan">Good</td><td class="text-green">100% Local</td><td>Privacy-first, no limits</td></tr>
+            <tr><td><strong>Google Gemini</strong></td><td class="text-green">Free tier</td><td class="text-cyan">Fast</td><td class="text-cyan">Good</td><td class="text-muted">Cloud</td><td>Google ecosystem users</td></tr>
+            <tr><td><strong>OpenAI GPT-4o</strong></td><td class="text-amber">Paid</td><td class="text-cyan">Fast</td><td class="text-green">Excellent</td><td class="text-muted">Cloud</td><td>Production quality</td></tr>
+            <tr><td><strong>Claude 3.5</strong></td><td class="text-amber">Paid</td><td class="text-cyan">Medium</td><td class="text-green">Best</td><td class="text-muted">Cloud</td><td>Long scripts, creativity</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <!-- STEP 2: Get Your API Key                                 -->
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <section class="guide-step" id="step-2">
+    <div class="step-header">
+      <div class="step-number-bubble">2</div>
+      <div class="step-header-text">
+        <h2>Get Your API Key</h2>
+        <p>Follow the guide for your chosen provider below.</p>
+      </div>
+    </div>
+
+    <!-- Provider-specific guides (switchable via tabs) -->
+    <div class="tabs" id="key-guide-tabs">
+      <button class="tab active" onclick="switchGuide('groq', this)">⚡ Groq (Free)</button>
+      <button class="tab" onclick="switchGuide('openrouter', this)">🌐 OpenRouter</button>
+      <button class="tab" onclick="switchGuide('mistral', this)">🌊 Mistral</button>
+      <button class="tab" onclick="switchGuide('ollama', this)">🦙 Ollama</button>
+      <button class="tab" onclick="switchGuide('google', this)">🔵 Gemini</button>
+      <button class="tab" onclick="switchGuide('openai', this)">🟡 OpenAI</button>
+    </div>
+
+    <!-- GROQ -->
+    <div class="key-guide" id="guide-groq">
+      <div class="alert success"><span class="alert-icon">🎉</span><div class="alert-body"><strong>Groq is 100% Free</strong> No credit card, no payment. Just sign up and copy the key.</div></div>
+      <div class="guide-steps-list">
+        <div class="guide-step-item"><div class="guide-step-number">1</div><div class="guide-step-content"><h4>Go to GroqCloud Console</h4><p>Visit <a href="https://console.groq.com" target="_blank">console.groq.com</a> and click <strong>Sign Up</strong>. You can sign in with Google or GitHub.</p></div></div>
+        <div class="guide-step-item"><div class="guide-step-number">2</div><div class="guide-step-content"><h4>Create an API Key</h4><p>In the left sidebar click <strong>API Keys</strong>, then click <strong>Create API Key</strong>. Give it a name like "AutoViral Studio".</p></div></div>
+        <div class="guide-step-item"><div class="guide-step-number">3</div><div class="guide-step-content"><h4>Copy the Key</h4><p>Your key starts with <code style="color:var(--accent-cyan);font-family:var(--font-mono)">gsk_</code>. Copy it — you won't see it again after closing the popup.</p></div></div>
+        <div class="guide-step-item"><div class="guide-step-number">4</div><div class="guide-step-content"><h4>Add to Studio Settings</h4><p>Go to <a href="../index.html">Dashboard → Settings → AI Provider</a>, select Groq, paste your key.</p></div></div>
+      </div>
+      <div class="code-block">
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <span class="code-comment"># In .env file:</span><br>
+        <span class="code-key">AI_PROVIDER</span><span class="code-equals">=</span><span class="code-value">groq</span><br>
+        <span class="code-key">AI_API_KEY</span><span class="code-equals">=</span><span class="code-value">gsk_your_key_here</span><br>
+        <span class="code-key">AI_MODEL</span><span class="code-equals">=</span><span class="code-value">llama-3.3-70b-versatile</span>
+      </div>
+    </div>
+
+    <!-- OPENROUTER -->
+    <div class="key-guide" id="guide-openrouter" style="display:none">
+      <div class="alert success"><span class="alert-icon">🌐</span><div class="alert-body"><strong>Free Models Available</strong> When choosing a model, pick any model with ":free" at the end — those are completely free.</div></div>
+      <div class="guide-steps-list">
+        <div class="guide-step-item"><div class="guide-step-number">1</div><div class="guide-step-content"><h4>Sign Up at OpenRouter</h4><p>Visit <a href="https://openrouter.ai/keys" target="_blank">openrouter.ai/keys</a> and sign in with Google or GitHub.</p></div></div>
+        <div class="guide-step-item"><div class="guide-step-number">2</div><div class="guide-step-content"><h4>Create an API Key</h4><p>Click <strong>Create Key</strong>. Your key starts with <code style="color:var(--accent-cyan);font-family:var(--font-mono)">sk-or-</code>.</p></div></div>
+        <div class="guide-step-item"><div class="guide-step-number">3</div><div class="guide-step-content"><h4>Use a Free Model</h4><p>The default model in AutoViral Studio is set to <code style="color:var(--accent-cyan);font-family:var(--font-mono)">meta-llama/llama-3.1-8b-instruct:free</code> which is free. Don't change it unless you want a paid model.</p></div></div>
+      </div>
+      <div class="code-block">
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <span class="code-key">AI_PROVIDER</span><span class="code-equals">=</span><span class="code-value">openrouter</span><br>
+        <span class="code-key">AI_API_KEY</span><span class="code-equals">=</span><span class="code-value">sk-or-your_key_here</span><br>
+        <span class="code-key">AI_MODEL</span><span class="code-equals">=</span><span class="code-value">meta-llama/llama-3.1-8b-instruct:free</span>
+      </div>
+    </div>
+
+    <!-- MISTRAL -->
+    <div class="key-guide" id="guide-mistral" style="display:none">
+      <div class="alert success"><span class="alert-icon">🌊</span><div class="alert-body"><strong>Free Experimental Tier</strong> No credit card needed. Key starts with <code style="font-family:var(--font-mono)">...</code></div></div>
+      <div class="guide-steps-list">
+        <div class="guide-step-item"><div class="guide-step-number">1</div><div class="guide-step-content"><h4>Go to Mistral Console</h4><p>Visit <a href="https://console.mistral.ai" target="_blank">console.mistral.ai</a> and sign up for free.</p></div></div>
+        <div class="guide-step-item"><div class="guide-step-number">2</div><div class="guide-step-content"><h4>Go to API Keys</h4><p>Click <strong>API Keys</strong> in the left sidebar, then <strong>Create new key</strong>.</p></div></div>
+        <div class="guide-step-item"><div class="guide-step-number">3</div><div class="guide-step-content"><h4>Select Free Tier</h4><p>Choose the <strong>Experiment</strong> (free) plan. This gives you rate-limited access to Mistral Small and Open models.</p></div></div>
+      </div>
+      <div class="code-block">
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <span class="code-key">AI_PROVIDER</span><span class="code-equals">=</span><span class="code-value">mistral</span><br>
+        <span class="code-key">AI_API_KEY</span><span class="code-equals">=</span><span class="code-value">your_mistral_key_here</span><br>
+        <span class="code-key">AI_MODEL</span><span class="code-equals">=</span><span class="code-value">mistral-small-latest</span>
+      </div>
+    </div>
+
+    <!-- OLLAMA -->
+    <div class="key-guide" id="guide-ollama" style="display:none">
+      <div class="alert success"><span class="alert-icon">🦙</span><div class="alert-body"><strong>Completely Free — No Key Needed</strong> Ollama runs locally. No API key required. Just install it and pull a model.</div></div>
+      <div class="guide-steps-list">
+        <div class="guide-step-item"><div class="guide-step-number">1</div><div class="guide-step-content"><h4>Install Ollama</h4><p>Download from <a href="https://ollama.com/download" target="_blank">ollama.com/download</a>. Available for Windows, Mac, Linux. Run the installer.</p></div></div>
+        <div class="guide-step-item"><div class="guide-step-number">2</div><div class="guide-step-content"><h4>Pull a Model</h4><p>Open Terminal/Command Prompt and run:</p>
+          <div class="code-block" style="margin-top:8px"><button class="copy-btn" onclick="copyCode(this)">Copy</button><span style="color:var(--accent-green)">ollama pull llama3.2</span></div>
+          <p style="margin-top:6px">For better quality (needs 8GB+ RAM): <code style="color:var(--accent-cyan);font-family:var(--font-mono)">ollama pull llama3.1:8b</code></p>
+        </div></div>
+        <div class="guide-step-item"><div class="guide-step-number">3</div><div class="guide-step-content"><h4>Configure AutoViral Studio</h4><p>In Settings, select Ollama. Leave API key blank. Ollama must be running while you use the Studio.</p></div></div>
+        <div class="guide-step-item"><div class="guide-step-number">4</div><div class="guide-step-content"><h4>Start Ollama</h4><p>Ollama starts automatically after installation. To verify it's running, visit <a href="http://localhost:11434" target="_blank">localhost:11434</a> — you should see "Ollama is running".</p></div></div>
+      </div>
+      <div class="code-block">
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <span class="code-key">AI_PROVIDER</span><span class="code-equals">=</span><span class="code-value">ollama</span><br>
+        <span class="code-key">AI_API_KEY</span><span class="code-equals">=</span><span class="code-value">ollama</span>  <span class="code-comment"># Placeholder — not used</span><br>
+        <span class="code-key">AI_MODEL</span><span class="code-equals">=</span><span class="code-value">llama3.2</span><br>
+        <span class="code-key">OLLAMA_BASE_URL</span><span class="code-equals">=</span><span class="code-value">http://localhost:11434</span>
+      </div>
+    </div>
+
+    <!-- GOOGLE -->
+    <div class="key-guide" id="guide-google" style="display:none">
+      <div class="alert info"><span class="alert-icon">🔵</span><div class="alert-body"><strong>Free Tier Available</strong> Gemini 1.5 Flash has a free tier. Sign in with any Google account.</div></div>
+      <div class="guide-steps-list">
+        <div class="guide-step-item"><div class="guide-step-number">1</div><div class="guide-step-content"><h4>Go to Google AI Studio</h4><p>Visit <a href="https://aistudio.google.com/app/apikey" target="_blank">aistudio.google.com/app/apikey</a> and sign in with Google.</p></div></div>
+        <div class="guide-step-item"><div class="guide-step-number">2</div><div class="guide-step-content"><h4>Create API Key</h4><p>Click <strong>Get API Key</strong> → <strong>Create API key in new project</strong>. Your key starts with <code style="color:var(--accent-cyan);font-family:var(--font-mono)">AIza</code>.</p></div></div>
+      </div>
+      <div class="code-block">
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <span class="code-key">AI_PROVIDER</span><span class="code-equals">=</span><span class="code-value">google</span><br>
+        <span class="code-key">AI_API_KEY</span><span class="code-equals">=</span><span class="code-value">AIzaSy_your_key_here</span><br>
+        <span class="code-key">AI_MODEL</span><span class="code-equals">=</span><span class="code-value">gemini-1.5-flash</span>
+      </div>
+    </div>
+
+    <!-- OPENAI -->
+    <div class="key-guide" id="guide-openai" style="display:none">
+      <div class="alert warning"><span class="alert-icon">💳</span><div class="alert-body"><strong>Paid Provider</strong> Requires credit card. Add $5 credit to start (~500 scripts). Key starts with <code style="font-family:var(--font-mono)">sk-proj-</code>.</div></div>
+      <div class="guide-steps-list">
+        <div class="guide-step-item"><div class="guide-step-number">1</div><div class="guide-step-content"><h4>Sign up at OpenAI</h4><p>Visit <a href="https://platform.openai.com/signup" target="_blank">platform.openai.com/signup</a> and create an account.</p></div></div>
+        <div class="guide-step-item"><div class="guide-step-number">2</div><div class="guide-step-content"><h4>Add Payment Method</h4><p>Go to <strong>Settings → Billing</strong> and add a credit card. Add at least $5 credit.</p></div></div>
+        <div class="guide-step-item"><div class="guide-step-number">3</div><div class="guide-step-content"><h4>Create API Key</h4><p>Go to <strong>API Keys</strong> → <strong>Create new secret key</strong>. Copy and save it securely.</p></div></div>
+      </div>
+      <div class="code-block">
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <span class="code-key">AI_PROVIDER</span><span class="code-equals">=</span><span class="code-value">openai</span><br>
+        <span class="code-key">AI_API_KEY</span><span class="code-equals">=</span><span class="code-value">sk-proj-your_key_here</span><br>
+        <span class="code-key">AI_MODEL</span><span class="code-equals">=</span><span class="code-value">gpt-4o-mini</span>  <span class="code-comment"># Cheapest. Use gpt-4o for best quality</span>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <!-- STEP 3: Configure the Studio                             -->
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <section class="guide-step" id="step-3">
+    <div class="step-header">
+      <div class="step-number-bubble">3</div>
+      <div class="step-header-text">
+        <h2>Configure the Studio</h2>
+        <p>Two ways to configure — via the Settings UI or directly editing the .env file.</p>
+      </div>
+    </div>
+
+    <div class="grid-2" style="gap:var(--spacing-md)">
+      <div class="card" style="border-color:var(--border-cyan)">
+        <div class="section-title mb-md" style="font-size:14px">🖥️ Method 1: Settings UI (Easiest)</div>
+        <div class="guide-steps-list">
+          <div class="guide-step-item"><div class="guide-step-number">1</div><div class="guide-step-content"><h4>Open Settings</h4><p>In the dashboard sidebar, click <strong>⚙️ Settings</strong></p></div></div>
+          <div class="guide-step-item"><div class="guide-step-number">2</div><div class="guide-step-content"><h4>Go to AI Provider tab</h4><p>Click the <strong>🤖 AI Provider</strong> tab at the top</p></div></div>
+          <div class="guide-step-item"><div class="guide-step-number">3</div><div class="guide-step-content"><h4>Select & Paste Key</h4><p>Click your provider's card, paste the API key, click Save</p></div></div>
+        </div>
+        <a href="../index.html" class="btn btn-primary btn-sm w-full mt-md" style="justify-content:center">→ Open Settings</a>
+      </div>
+
+      <div class="card">
+        <div class="section-title mb-md" style="font-size:14px">📄 Method 2: .env File</div>
+        <div class="guide-steps-list">
+          <div class="guide-step-item"><div class="guide-step-number">1</div><div class="guide-step-content"><h4>Copy the example file</h4><p>In the project root, copy <code style="color:var(--accent-cyan);font-family:var(--font-mono)">.env.example</code> to <code style="color:var(--accent-cyan);font-family:var(--font-mono)">.env</code></p></div></div>
+          <div class="guide-step-item"><div class="guide-step-number">2</div><div class="guide-step-content"><h4>Edit the 3 AI lines</h4><p>Set <code style="color:var(--accent-violet);font-family:var(--font-mono)">AI_PROVIDER</code>, <code style="color:var(--accent-violet);font-family:var(--font-mono)">AI_API_KEY</code>, and <code style="color:var(--accent-violet);font-family:var(--font-mono)">AI_MODEL</code></p></div></div>
+          <div class="guide-step-item"><div class="guide-step-number">3</div><div class="guide-step-content"><h4>Restart the server</h4><p>Run <code style="color:var(--accent-cyan);font-family:var(--font-mono)">npm run dev</code> again if it was running</p></div></div>
+        </div>
+        <div class="code-block mt-md">
+          <span class="code-comment"># Minimum required (just these 3):</span><br>
+          <span class="code-key">AI_PROVIDER</span><span class="code-equals">=</span><span class="code-value">groq</span><br>
+          <span class="code-key">AI_API_KEY</span><span class="code-equals">=</span><span class="code-value">gsk_xxxx</span><br>
+          <span class="code-key">AI_MODEL</span><span class="code-equals">=</span><span class="code-value">llama-3.3-70b-versatile</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <!-- STEP 4: Connect Social Platforms (Optional)              -->
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <section class="guide-step" id="step-4">
+    <div class="step-header">
+      <div class="step-number-bubble">4</div>
+      <div class="step-header-text">
+        <h2>Connect Social Platforms</h2>
+        <p>Optional — only needed if you want to auto-publish videos. You can skip this and export manually.</p>
+      </div>
+    </div>
+
+    <div class="alert info">
+      <span class="alert-icon">ℹ️</span>
+      <div class="alert-body"><strong>You can use the studio without social accounts.</strong> Generate and download videos manually, then upload yourself. Or connect accounts for full auto-publishing.</div>
+    </div>
+
+    <div class="grid-2" style="gap:var(--spacing-md)">
+      <!-- YouTube -->
+      <div class="card">
+        <div class="flex gap-sm items-center mb-md">
+          <span style="font-size:24px">▶️</span>
+          <div><div class="text-sm font-semibold">YouTube</div><div class="text-xs text-muted">Shorts + Long form</div></div>
+          <span class="badge badge-green ml-auto">Easiest</span>
+        </div>
+        <div class="guide-steps-list" style="gap:8px">
+          <div class="guide-step-item"><div class="guide-step-number">1</div><div class="guide-step-content"><h4>Create Google Cloud Project</h4><p>Visit <a href="https://console.cloud.google.com" target="_blank">console.cloud.google.com</a> → New Project</p></div></div>
+          <div class="guide-step-item"><div class="guide-step-number">2</div><div class="guide-step-content"><h4>Enable YouTube Data API v3</h4><p>APIs & Services → Library → search "YouTube Data API v3" → Enable</p></div></div>
+          <div class="guide-step-item"><div class="guide-step-number">3</div><div class="guide-step-content"><h4>Create OAuth Credentials</h4><p>Credentials → Create → OAuth Client ID → Desktop App. Download the JSON file.</p></div></div>
+          <div class="guide-step-item"><div class="guide-step-number">4</div><div class="guide-step-content"><h4>Add to Settings</h4><p>Go to Settings → Social Platforms → YouTube → paste Client ID + Secret.</p></div></div>
+        </div>
+      </div>
+
+      <!-- TikTok -->
+      <div class="card">
+        <div class="flex gap-sm items-center mb-md">
+          <span style="font-size:24px">♪</span>
+          <div><div class="text-sm font-semibold">TikTok</div><div class="text-xs text-muted">Short videos</div></div>
+          <span class="badge badge-amber ml-auto">Review Required</span>
+        </div>
+        <div class="guide-steps-list" style="gap:8px">
+          <div class="guide-step-item"><div class="guide-step-number">1</div><div class="guide-step-content"><h4>Apply for TikTok Developer Access</h4><p>Visit <a href="https://developers.tiktok.com" target="_blank">developers.tiktok.com</a> → Create App → apply for Content Posting API. Review takes 1-4 weeks.</p></div></div>
+          <div class="guide-step-item"><div class="guide-step-number">2</div><div class="guide-step-content"><h4>Once Approved</h4><p>Copy your Client Key + Secret into Settings → Social Platforms → TikTok.</p></div></div>
+        </div>
+        <div class="alert warning" style="margin-top:10px"><span class="alert-icon">⚠️</span><div class="alert-body">TikTok's API review requires a video demo of your app and can take weeks. Start the application early.</div></div>
+      </div>
+
+      <!-- Instagram -->
+      <div class="card">
+        <div class="flex gap-sm items-center mb-md">
+          <span style="font-size:24px">📸</span>
+          <div><div class="text-sm font-semibold">Instagram / Facebook</div><div class="text-xs text-muted">Reels + Videos</div></div>
+          <span class="badge badge-amber ml-auto">Business Account</span>
+        </div>
+        <div class="guide-steps-list" style="gap:8px">
+          <div class="guide-step-item"><div class="guide-step-number">1</div><div class="guide-step-content"><h4>Create Meta Developer App</h4><p>Visit <a href="https://developers.facebook.com" target="_blank">developers.facebook.com</a> → My Apps → Create App.</p></div></div>
+          <div class="guide-step-item"><div class="guide-step-number">2</div><div class="guide-step-content"><h4>Connect Instagram Business Account</h4><p>Your Instagram must be converted to a <strong>Professional Account</strong> and linked to a Facebook Page.</p></div></div>
+          <div class="guide-step-item"><div class="guide-step-number">3</div><div class="guide-step-content"><h4>Add Permissions</h4><p>In your Meta App, add <code style="font-family:var(--font-mono);color:var(--accent-cyan)">instagram_basic</code>, <code style="font-family:var(--font-mono);color:var(--accent-cyan)">pages_show_list</code>, <code style="font-family:var(--font-mono);color:var(--accent-cyan)">instagram_content_publish</code>.</p></div></div>
+        </div>
+      </div>
+
+      <!-- Skip option -->
+      <div class="card" style="border-color:var(--border-cyan);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:180px">
+        <div style="font-size:36px;margin-bottom:12px">📁</div>
+        <div class="text-md font-semibold mb-sm">Skip & Download Manually</div>
+        <div class="text-sm text-muted mb-lg">Generate videos and download them. Upload to platforms manually. No API keys needed for social platforms.</div>
+        <a href="../index.html" class="btn btn-primary btn-sm">Start Generating →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <!-- STEP 5: Run Your First Pipeline                          -->
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <section class="guide-step" id="step-5">
+    <div class="step-header">
+      <div class="step-number-bubble">5</div>
+      <div class="step-header-text">
+        <h2>Run Your First Pipeline</h2>
+        <p>You're ready! Here's how to create your first viral video in 3 clicks.</p>
+      </div>
+    </div>
+
+    <div class="guide-steps-list">
+      <div class="guide-step-item" style="border-left:3px solid var(--accent-purple);border-color:rgba(124,58,237,0.3)">
+        <div class="guide-step-number" style="background:rgba(124,58,237,0.2)">1</div>
+        <div class="guide-step-content">
+          <h4>🔥 Find a Viral Trend</h4>
+          <p>Go to <strong>Viral Analyzer</strong> in the sidebar. Click <strong>🔄 Scan Now</strong>. Browse the trend list and click <strong>Use →</strong> on any trend with a score above 80.</p>
+        </div>
+      </div>
+      <div class="guide-step-item">
+        <div class="guide-step-number">2</div>
+        <div class="guide-step-content">
+          <h4>✍️ Generate Your Script</h4>
+          <p>In <strong>Content Generator</strong>, your trend is pre-filled. Pick a platform (YouTube Shorts or TikTok), choose your tone, and click <strong>⚡ Generate</strong>. Review the script, titles, and hashtags.</p>
+        </div>
+      </div>
+      <div class="guide-step-item">
+        <div class="guide-step-number">3</div>
+        <div class="guide-step-content">
+          <h4>🎬 Create the Video</h4>
+          <p>Click <strong>🎬 Generate Video →</strong>. In the Video Generator, pick your visual style and voice. Click <strong>▶ Start Generation</strong>. Watch the real-time progress (usually 5-15 minutes).</p>
+        </div>
+      </div>
+      <div class="guide-step-item">
+        <div class="guide-step-number">4</div>
+        <div class="guide-step-content">
+          <h4>📤 Publish or Download</h4>
+          <p>Once the video is ready, click <strong>📤 Send to Publisher →</strong>. Approve the post and schedule it, OR click <strong>⬇ Download</strong> to save the MP4 to your computer.</p>
+        </div>
+      </div>
+      <div class="guide-step-item" style="border-color:rgba(16,185,129,0.3)">
+        <div class="guide-step-number" style="background:rgba(16,185,129,0.2);border-color:var(--accent-green);color:var(--accent-green)">✓</div>
+        <div class="guide-step-content">
+          <h4>🤖 Enable Auto-Pilot (Optional)</h4>
+          <p>Go to <strong>⏰ Scheduler</strong> → toggle <strong>Main Pipeline</strong> ON. The studio will now automatically find trends, create videos, and publish them every 6 hours — completely hands-free.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <!-- STEP 6: FAQ                                              -->
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <section class="guide-step" id="step-6">
+    <div class="step-header">
+      <div class="step-number-bubble">6</div>
+      <div class="step-header-text">
+        <h2>Frequently Asked Questions</h2>
+        <p>Common questions about setup and usage.</p>
+      </div>
+    </div>
+
+    <div id="faq-list">
+      <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-question">Can I switch AI providers later? <span class="faq-arrow">▼</span></div>
+        <div class="faq-answer">Yes, absolutely! Just go to Settings → AI Provider, select a different provider, enter the new key, and save. The change takes effect immediately. No data is lost when you switch providers.</div>
+      </div>
+      <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-question">Do I need all the API keys listed in .env.example? <span class="faq-arrow">▼</span></div>
+        <div class="faq-answer">No! You only NEED these 3 lines to start: <code style="font-family:var(--font-mono);color:var(--accent-cyan)">AI_PROVIDER</code>, <code style="font-family:var(--font-mono);color:var(--accent-cyan)">AI_API_KEY</code>, and <code style="font-family:var(--font-mono);color:var(--accent-cyan)">AI_MODEL</code>. All other keys (ElevenLabs, Runway, social platforms) are optional depending on which features you use.</div>
+      </div>
+      <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-question">Can I use this studio without any API keys at all? <span class="faq-arrow">▼</span></div>
+        <div class="faq-answer">Yes — the dashboard works fully with mock data. You can explore all features, see the UI, test the pipeline flow, and plan your content strategy without any API keys. Just open frontend/index.html in your browser.</div>
+      </div>
+      <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-question">What's the cheapest way to run this with real AI? <span class="faq-arrow">▼</span></div>
+        <div class="faq-answer">Use Groq (free) for script generation + Coqui TTS (free, local) for voice + Stable Diffusion local for visuals + FFmpeg (free) for assembly. This gives you a fully free, functional pipeline. For publishing, only the YouTube API key is free — TikTok and Instagram require business account setup.</div>
+      </div>
+      <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-question">How do I change the database from MSSQL to PostgreSQL? <span class="faq-arrow">▼</span></div>
+        <div class="faq-answer">Change 3 lines in your .env file: <code style="font-family:var(--font-mono);color:var(--accent-cyan)">DB_TYPE=postgres</code>, <code style="font-family:var(--font-mono);color:var(--accent-cyan)">DB_PORT=5432</code>, and your new <code style="font-family:var(--font-mono);color:var(--accent-cyan)">DB_HOST</code>/<code style="font-family:var(--font-mono);color:var(--accent-cyan)">DB_PASS</code>. Then run <code style="font-family:var(--font-mono);color:var(--accent-cyan)">npm run db:migrate</code>. No code changes needed.</div>
+      </div>
+      <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-question">Is my API key stored securely? <span class="faq-arrow">▼</span></div>
+        <div class="faq-answer">Your API key is stored in the .env file on YOUR computer and in the database (encrypted). It is never sent to any third party except the AI provider you chose. The frontend dashboard never has direct access to your API keys — all calls go through the backend server.</div>
+      </div>
+      <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-question">What if Groq is slow or rate limited? <span class="faq-arrow">▼</span></div>
+        <div class="faq-answer">Switch to OpenRouter with a free model as fallback. Or upgrade to a paid provider for production use. The system automatically logs errors when a provider fails so you can diagnose issues in the Pipeline Monitor.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── Bottom Nav ─────────────────────────────────────────── -->
+  <div class="guide-nav-bottom">
+    <div>
+      <div class="text-sm font-semibold text-primary">Ready to create viral content?</div>
+      <div class="text-xs text-muted mt-xs">Your AI provider is configured. Start the pipeline!</div>
+    </div>
+    <a href="../index.html" class="btn btn-primary">🚀 Open Dashboard →</a>
+  </div>
+
+</div><!-- /guide-shell -->
+
+<script>
+  function selectProvider(card) {
+    document.querySelectorAll('.provider-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    const p = card.dataset.provider;
+    // Switch to that provider's guide tab
+    const tabBtns = document.querySelectorAll('#key-guide-tabs .tab');
+    const guides   = document.querySelectorAll('.key-guide');
+    const guideId  = 'guide-' + p;
+    const guideEl  = document.getElementById(guideId);
+    if (guideEl) {
+      guides.forEach(g => g.style.display='none');
+      guideEl.style.display='block';
+      // Find matching tab
+      tabBtns.forEach(t => {
+        t.classList.remove('active');
+        if (t.textContent.toLowerCase().includes(p)) t.classList.add('active');
+      });
+    }
+    document.getElementById('step-2').scrollIntoView({behavior:'smooth'});
+  }
+
+  function switchGuide(provider, btn) {
+    document.querySelectorAll('.key-guide').forEach(g => g.style.display='none');
+    const el = document.getElementById('guide-' + provider);
+    if (el) el.style.display='block';
+    document.querySelectorAll('#key-guide-tabs .tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  function scrollToStep(id, btn) {
+    document.getElementById(id)?.scrollIntoView({behavior:'smooth'});
+    document.querySelectorAll('.step-nav-item').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  function toggleFaq(item) {
+    const wasOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+    if (!wasOpen) item.classList.add('open');
+  }
+
+  function copyCode(btn) {
+    const block = btn.parentElement;
+    const text  = block.innerText.replace('Copy','').trim();
+    navigator.clipboard.writeText(text).catch(()=>{});
+    btn.textContent = '✓ Copied';
+    setTimeout(()=>btn.textContent='Copy', 2000);
+  }
+
+  // Highlight active step on scroll
+  const sections = document.querySelectorAll('.guide-step');
+  const navBtns  = document.querySelectorAll('.step-nav-item');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => {
+      if (window.scrollY >= s.offsetTop - 200) current = s.id;
+    });
+    navBtns.forEach(b => {
+      b.classList.remove('active');
+      if (b.getAttribute('onclick')?.includes(current)) b.classList.add('active');
+    });
+  }, {passive:true});
+</script>
+
+</body>
+</html>

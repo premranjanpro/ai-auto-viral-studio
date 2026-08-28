@@ -1,0 +1,30 @@
+{
+  "name": "@autoviral/studio",
+  "version": "1.0.0",
+  "description": "AI-AutoViral-Studio — Root workspace orchestrator",
+  "private": true,
+  "workspaces": [
+    "core",
+    "modules/*",
+    "gateway"
+  ],
+  "scripts": {
+    "dev": "concurrently -n gateway,analyzer,content,video,pub,analytics,sched,media -c cyan,green,yellow,magenta,blue,white,red,gray \"npm run dev --workspace=gateway\" \"npm run dev --workspace=modules/viral-analyzer\" \"npm run dev --workspace=modules/content-generator\" \"npm run dev --workspace=modules/video-generator\" \"npm run dev --workspace=modules/publisher\" \"npm run dev --workspace=modules/analytics-tracker\" \"npm run dev --workspace=modules/scheduler\" \"npm run dev --workspace=modules/media-library\"",
+    "build": "npm run build --workspaces",
+    "install:all": "npm install",
+    "db:migrate": "ts-node ./database/migrations/run.ts",
+    "db:seed": "ts-node ./database/seeds/run.ts",
+    "test": "jest --passWithNoTests",
+    "docker:up": "docker-compose up -d",
+    "docker:down": "docker-compose down",
+    "lint": "eslint . --ext .ts"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "concurrently": "^8.2.2",
+    "eslint": "^8.57.0",
+    "jest": "^29.7.0",
+    "ts-jest": "^29.1.4",
+    "typescript": "^5.4.5"
+  }
+}

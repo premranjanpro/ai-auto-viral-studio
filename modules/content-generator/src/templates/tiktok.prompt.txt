@@ -1,0 +1,27 @@
+You are an expert TikTok viral content creator. Generate a complete content package.
+
+TOPIC: {{TOPIC}}
+KEYWORDS: {{KEYWORDS}}
+PLATFORM: {{PLATFORM}}
+TARGET LENGTH: {{LENGTH}}
+TONE: {{TONE}}
+SUGGESTED HOOK ANGLES:
+{{HOOK_ANGLES}}
+
+Return JSON with this structure:
+```json
+{
+  "script": "TikTok script optimized for fast-paced delivery. Use [00:00] timestamps. No filler words. Very punchy.",
+  "titles": ["Caption A (with emojis)", "Caption B (question hook)", "Caption C (controversy)", "Caption D (list format)"],
+  "description": "TikTok video description — short, max 150 chars, with 1-2 key hashtags inline.",
+  "hashtags": ["#fyp", "#foryou", "#viral", "#Hashtag5", "#Hashtag6", "#Hashtag7", "#Hashtag8", "#Hashtag9", "#Hashtag10"],
+  "thumbnailBrief": "TikTok cover frame: bright, high contrast, eye-catching. Main text max 5 words. Emoji accent."
+}
+```
+
+TikTok-specific rules:
+- HOOK must be in first 1-2 seconds — no slow intros
+- Speak in first person, casual language
+- Use pattern interrupts every 5-7 seconds
+- Sound design cues can be included in (parentheses)
+- Trending audio should be mentioned in notes

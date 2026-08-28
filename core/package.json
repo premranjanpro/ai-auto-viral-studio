@@ -1,0 +1,28 @@
+{
+  "name": "@autoviral/core",
+  "version": "1.0.0",
+  "description": "Shared core package — types, DB config, AI provider, entities",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch"
+  },
+  "dependencies": {
+    "typeorm": "^0.3.20",
+    "reflect-metadata": "^0.2.2",
+    "dotenv": "^16.4.5",
+    "axios": "^1.7.2",
+    "uuid": "^10.0.0",
+    "mssql": "^10.0.2",
+    "pg": "^8.12.0",
+    "mysql2": "^3.10.3",
+    "better-sqlite3": "^11.1.2"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/uuid": "^10.0.0",
+    "@types/better-sqlite3": "^7.6.11",
+    "typescript": "^5.4.5"
+  }
+}
