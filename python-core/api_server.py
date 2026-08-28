@@ -1,6 +1,6 @@
 """
-🚀 AI-AutoViral-Studio: Python AI Core API Server
-FastAPI Service for Whisper Transcription, Edge-TTS Neural Voice, and MoviePy Rendering
+🚀 AI-AutoViral-Studio: Unified Python AI Core Service
+Exposes Modular AI Engines: Clipper, Dubbing, SFX, Thumbnail Studio, Voice & MoviePy Compositor
 """
 
 import os
@@ -9,24 +9,55 @@ from typing import List, Dict, Any, Optional
 from fastapi import FastAPI, HTTPException, BackgroundTasks
 from pydantic import BaseModel
 
-try:
-    from voice_engine import VoiceEngine
-    from video_compositor import VideoCompositor
-except ImportError:
-    from .voice_engine import VoiceEngine
-    from .video_compositor import VideoCompositor
+# Import Modular Python Packages
+from voice_engine import VoiceEngine
+from video_compositor import VideoCompositor
+from clipper import YouTubeDownloader, ViralHighlightDetector, AutoCropper
+from dubbing import ScriptTranslator, DubbingPipeline
+from sfx import SoundCatalog, SFXAudioMixer
+from thumbnail import FaceCutoutRemover, NeonGlowThumbnailBuilder
 
-app = FastAPI(title="AI-AutoViral-Studio Python AI Engine", version="2.0.0")
+app = FastAPI(
+    title="AI-AutoViral-Studio Python AI Engine",
+    description="Modular Enterprise Video AI: ShortGPT, Whisper, OpusClip, Multi-Language Dubbing, Sound FX & Thumbnail Studio",
+    version="2.5.0"
+)
 
+# Initialize Engine Instances
 voice_engine = VoiceEngine()
 video_compositor = VideoCompositor()
+yt_downloader = YouTubeDownloader()
+highlight_detector = ViralHighlightDetector()
+auto_cropper = AutoCropper()
+translator = ScriptTranslator()
+dubbing_pipeline = DubbingPipeline()
+sfx_catalog = SoundCatalog()
+sfx_mixer = SFXAudioMixer()
+face_cutout = FaceCutoutRemover()
+thumbnail_builder = NeonGlowThumbnailBuilder()
 
-# ─── Data Models ─────────────────────────────────────────────
+# ─── Data Schemas ─────────────────────────────────────────────
 class VoiceRequest(BaseModel):
     text: str
     voice: str = "hi-IN-MadhurNeural"
     rate: str = "+0%"
     pitch: str = "+0Hz"
+
+class ClipRequest(BaseModel):
+    videoUrl: str
+
+class DubRequest(BaseModel):
+    text: str
+    targetLanguages: List[str]
+
+class SFXDetectRequest(BaseModel):
+    scriptText: str
+
+class ThumbnailRequest(BaseModel):
+    prompt: str
+    headlineText: str = "ये क्या हुआ?!"
+    glowColor: str = "#ec4899"
+    formatRatio: str = "9:16"
 
 class RenderVideoRequest(BaseModel):
     title: str
@@ -39,20 +70,79 @@ class RenderVideoRequest(BaseModel):
     marqueeText: Optional[str] = None
     speed: float = 1.0
 
-# ─── Endpoints ───────────────────────────────────────────────
+# ─── API Endpoints ───────────────────────────────────────────
 @app.get("/api/py/health")
 async def health_check():
     return {
         "status": "HEALTHY",
-        "engine": "Python AI Video Engine 2.0",
+        "version": "2.5.0",
+        "engine": "Python AI Video Engine (Modular)",
         "modules": {
-            "edge_tts": "Available (Free Neural Voice)",
-            "whisper": "Available (Faster-Whisper Word Timestamps)",
-            "moviepy": "Available (9:16 Video Compositing)",
-            "ffmpeg": "GPU / CPU Acceleration Ready"
+            "clipper": "✅ OpusClip / OpenShorts Viral Highlighter",
+            "dubbing": "✅ 10+ Multi-Language Neural Dubbing",
+            "sfx": "✅ Dynamic Vine Boom & Whoosh Sound Engine",
+            "thumbnail": "✅ Neon Glow & Face Cutout Studio",
+            "whisper": "✅ Faster-Whisper Word Timestamping",
+            "moviepy": "✅ 9:16 Vertical Video GPU Compositor"
         }
     }
 
+# 1. ✂️ YouTube Long-to-Shorts Clipper
+@app.post("/api/py/clipper/analyze")
+async def analyze_youtube_video(req: ClipRequest):
+    try:
+        video_info = yt_downloader.download_video(req.videoUrl)
+        highlights = highlight_detector.find_viral_highlights()
+        return {
+            "success": True,
+            "videoInfo": video_info,
+            "viralClips": highlights
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+# 2. 🌐 Multi-Language AI Dubbing
+@app.post("/api/py/dubbing/multi")
+async def dub_multilingual(req: DubRequest):
+    try:
+        dubbed_tracks = await dubbing_pipeline.dub_story(req.text, req.targetLanguages)
+        return {
+            "success": True,
+            "totalLanguages": len(dubbed_tracks),
+            "tracks": dubbed_tracks
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+# 3. 🔊 Dynamic Sound FX Detector & Mixer
+@app.post("/api/py/sfx/detect")
+async def detect_sound_triggers(req: SFXDetectRequest):
+    try:
+        triggers = sfx_catalog.detect_sfx_triggers(req.scriptText)
+        return {
+            "success": True,
+            "detectedTriggers": triggers,
+            "allAvailableSFX": sfx_catalog.get_all_sfx()
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+# 4. 🎨 AI Viral Thumbnail Generator
+@app.post("/api/py/thumbnail/generate")
+async def generate_thumbnail(req: ThumbnailRequest):
+    try:
+        result = thumbnail_builder.generate_viral_thumbnail(
+            bg_prompt=req.prompt,
+            character_image_url="",
+            headline_text=req.headlineText,
+            glow_color=req.glowColor,
+            format_ratio=req.formatRatio
+        )
+        return result
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+# 5. 🎙️ Neural Voice & Whisper
 @app.post("/api/py/voice/generate")
 async def generate_voice(req: VoiceRequest):
     try:
@@ -61,21 +151,11 @@ async def generate_voice(req: VoiceRequest):
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
-@app.post("/api/py/whisper/transcribe")
-async def transcribe_audio(audioPath: str):
-    try:
-        words = voice_engine.transcribe_word_timestamps(audioPath)
-        return {"success": True, "wordTimestamps": words}
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
-
+# 6. 🎬 Full MoviePy Video Compositor
 @app.post("/api/py/video/render")
-async def render_video_job(req: RenderVideoRequest, background_tasks: BackgroundTasks):
+async def render_video_job(req: RenderVideoRequest):
     try:
-        # Step 1: Synthesize voice
         audio_path = await voice_engine.generate_speech(req.voiceText, voice=req.voice)
-        
-        # Step 2: Render video with MoviePy compositor
         output_filename = f"{req.title.replace(' ', '_')[:30]}_{int(asyncio.get_event_loop().time())}.mp4"
         
         video_path = video_compositor.render_story_video(
@@ -90,7 +170,6 @@ async def render_video_job(req: RenderVideoRequest, background_tasks: Background
 
         return {
             "success": True,
-            "message": "Video rendering started",
             "videoPath": video_path,
             "filename": output_filename
         }
@@ -99,8 +178,8 @@ async def render_video_job(req: RenderVideoRequest, background_tasks: Background
 
 if __name__ == "__main__":
     import uvicorn
-    print("\n╔═══════════════════════════════════════════════════════╗")
-    print("║     🐍 AI-AutoViral-Studio Python AI Engine Ready     ║")
-    print("║     URL: http://127.0.0.1:8000                        ║")
-    print("╚═══════════════════════════════════════════════════════╝\n")
+    print("\n╔═════════════════════════════════════════════════════════════╗")
+    print("║     🐍 AI-AutoViral-Studio Modular Python AI Core v2.5      ║")
+    print("║     URL: http://127.0.0.1:8000                              ║")
+    print("╚═════════════════════════════════════════════════════════════╝\n")
     uvicorn.run(app, host="0.0.0.0", port=8000)

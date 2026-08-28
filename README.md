@@ -71,28 +71,58 @@
 
 ---
 
-### 3. 🤖 AI Auto-Reply & Smart Pinned Comment Bot (`/publisher`)
+### 3. ✂️ YouTube Long-to-Shorts AI Clipper (`/clipper` & `python-core/clipper/`)
+- **OpusClip & OpenShorts Engine:** Paste any long YouTube podcast or lecture link.
+- **Whisper Viral Highlight Detector:** Analyzes transcription sentiment, hook intensity, and punchlines to extract the **Top 3-5 viral 30-60s moments** with hook scores (e.g. `🔥 98/100`).
+- **AI Smart Auto-Cropper:** Automatically crops 16:9 landscape video to **1080x1920 (9:16 vertical)** while keeping the main speaker's face centered in the frame.
+
+---
+
+### 4. 🌐 1-Click Multi-Language AI Dubbing (`python-core/dubbing/`)
+- **1 Video ➔ 10 Countries:** Translate and dub stories in 1-click across **10+ languages** (Hindi, English, Spanish, Arabic, German, Tamil, Telugu, Marathi).
+- **Native Neural Pronunciation:** Uses Microsoft Edge-TTS neural models tailored for each language.
+
+---
+
+### 5. 🔊 Dynamic AI Sound Effects Engine (`python-core/sfx/`)
+- **Interactive WebAudio Soundboard & Auto-Mixer:** Automatically injects viral SFX at keyword timestamps:
+  - 💥 **Vine Boom:** Bass-boosted shock sound for shocking revelations.
+  - 💨 **Fast Whoosh:** Clean air transition sound between scenes.
+  - 💰 **Cash Register Ding:** Cha-ching money sound on financial success topics.
+  - 🥁 **Cinematic Thud:** Deep impact suspense hit on serious hooks.
+  - 🤣 **Laugh Track:** Comedy punchline laughter.
+
+---
+
+### 6. 🎨 AI Viral Thumbnail Studio (`python-core/thumbnail/`)
+- **Transparent Face Cutout:** Automatically isolates character/creator portrait from background.
+- **Neon Glowing Stroke Outline:** Generates high-CTR neon pink, cyan, or gold glowing border around the subject.
+- **Shock Typography:** Overlays 3-word bold 3D headline text in 9:16 vertical and 16:9 landscape formats.
+
+---
+
+### 7. 🤖 AI Auto-Reply & Smart Pinned Comment Bot (`/publisher`)
 - **📌 High-Conversion Pinned Comment:** Auto-posts a viral hook comment (e.g. *"👇 Comment 'FREE' to get the full list!"*) as soon as a video goes live.
-- **⚡ AI Auto-Replier Engine:** Detects incoming viewer comments in real-time and posts customized replies within 60 seconds to double early engagement velocity and boost YouTube/Instagram algorithm reach.
+- **⚡ AI Auto-Replier Engine:** Detects incoming viewer comments in real-time and posts customized replies within 60 seconds to double early engagement velocity.
 
 ---
 
-### 4. 📱 Telegram & WhatsApp Instant Alert Bot (Standby Engine)
+### 8. 📱 Telegram & WhatsApp Instant Alert Bot (Standby Engine)
 - **Architecture Code Structure:** Pre-configured webhook dispatchers in `dev-server/server.js` (`/api/notifications/telegram` & `/api/notifications/whatsapp`).
-- **Instant Alerts:** Sends Telegram messages & WhatsApp notifications immediately when a video finishes rendering or publishes to social channels.
+- **Instant Alerts:** Sends Telegram messages & WhatsApp notifications immediately when a video finishes rendering or publishes.
 
 ---
 
-### 5. 🎙️ Triple Voice Input Suite (Manual + AI)
+### 9. 🎙️ Triple Voice Input Suite (Manual + AI)
 - **Mode A — Microsoft Edge-TTS (100% Free & Unlimited):**
   - 🇮🇳 **Hindi Neural:** `hi-IN-MadhurNeural` (Male), `hi-IN-SwaraNeural` (Female)
   - 🇺🇸 **English Neural:** `en-US-ChristopherNeural`, `en-US-JennyNeural`
-- **Mode B — Live Microphone Recording:** Record your own voice directly in the browser with waveform pulse visualizer and instant synchronization.
+- **Mode B — Live Microphone Recording:** Record your own voice directly in the browser with waveform pulse visualizer.
 - **Mode C — Upload Audio:** Attach pre-recorded MP3 / WAV audio tracks.
 
 ---
 
-### 6. 🗄️ Pluggable Multi-Database Architecture (Default: PostgreSQL)
+### 10. 🗄️ Pluggable Multi-Database Architecture (Default: PostgreSQL)
 Configured with **PostgreSQL** by default with complete DDL migrations in `database/migrations/001_multi_tenant_schema.sql`.
 
 Easily switch database engines in `.env`:
