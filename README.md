@@ -82,7 +82,20 @@
 
 ---
 
-### 4. ✂️ YouTube Long-to-Shorts AI Clipper (`/clipper` & `python-core/clipper/`)
+### 4. ✨ Viral Sample & Template Gallery Hub (`/templates`)
+- **Battle-Tested High-CTR Templates:**
+  - 👑 **Attitude & Swag:** *"मेरा शहजादा आया है"*
+  - 🐕 **Comedy Memes:** *"अमीर vs गरीब का असली सच"*
+  - 🧠 **Brain-Rot Split:** *Subway Surfers HD + 5 Space Facts*
+  - 💰 **Billionaire Motivation:** *Steve Jobs 4 Rules*
+  - 📜 **Ancient Mystery:** *सम्राट अशोक के 9 गुप्त लोग*
+  - 👻 **Horror 3AM:** *रात के 3:00 बजे का खौफ*
+  - 🤖 **Future Tech 2050:** *जब इंसान AI के गुलाम बनेंगे*
+- **1-Click Load into Editor:** Instantly loads scripts, multi-scene visual prompts, voiceovers, BGM beats, and bouncy captions with 1 click.
+
+---
+
+### 5. ✂️ YouTube Long-to-Shorts AI Clipper (`/clipper` & `python-core/clipper/`)
 - **OpusClip & OpenShorts Engine:** Paste any long YouTube podcast or lecture link.
 - **Whisper Viral Highlight Detector:** Analyzes transcription sentiment, hook intensity, and punchlines to extract the **Top 3-5 viral 30-60s moments** with hook scores (e.g. `🔥 98/100`).
 - **AI Smart Auto-Cropper:** Automatically crops 16:9 landscape video to **1080x1920 (9:16 vertical)** while keeping the main speaker's face centered in the frame.

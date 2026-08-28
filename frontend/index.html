@@ -63,6 +63,11 @@
         <span>Timeline Video Editor</span>
         <span class="nav-badge badge-cyan" style="font-size:8px">CAPCUT PRO</span>
       </a>
+      <a class="nav-item" id="nav-templates" onclick="navigate('templates')">
+        <span class="nav-icon">✨</span>
+        <span>Viral Template Hub</span>
+        <span class="nav-badge badge-rose" style="font-size:8px">PRESETS</span>
+      </a>
       <a class="nav-item" id="nav-video" onclick="navigate('video')">
         <span class="nav-icon">🎬</span>
         <span>Video Generator</span>
@@ -1804,6 +1809,183 @@
         </div>
       </div>
 
+    </div>
+
+  </div>
+</template>
+
+<!-- ─── ✨ VIRAL TEMPLATES & SAMPLE GALLERY HUB ─────────────────────── -->
+<template id="tpl-templates">
+  <div class="section-header">
+    <div>
+      <div class="section-title">✨ Viral Sample & Template Gallery</div>
+      <div class="section-subtitle">Real battle-tested templates: 1-click load pre-built storyboards, voiceovers, BGM beats, and bouncy subtitles directly into the Timeline Editor</div>
+    </div>
+    <div class="flex gap-sm">
+      <span class="badge badge-purple" style="font-size:11px;padding:6px 12px">⚡ 8 Battle-Tested Formats</span>
+    </div>
+  </div>
+
+  <!-- Category Filter Pills & Search Bar -->
+  <div class="card mb-lg" style="padding:14px 18px">
+    <div class="flex justify-between items-center gap-md" style="flex-wrap:wrap">
+      
+      <!-- Filter Tabs -->
+      <div class="flex gap-xs" style="flex-wrap:wrap" id="template-filter-pills">
+        <button class="btn btn-primary btn-xs" onclick="filterTemplatesByCategory(this, 'all')">🔥 All (7)</button>
+        <button class="btn btn-ghost btn-xs" onclick="filterTemplatesByCategory(this, 'attitude')">👑 Attitude & Swag</button>
+        <button class="btn btn-ghost btn-xs" onclick="filterTemplatesByCategory(this, 'comedy')">🐕 Comedy & Memes</button>
+        <button class="btn btn-ghost btn-xs" onclick="filterTemplatesByCategory(this, 'brainrot')">🧠 Brain-Rot Split</button>
+        <button class="btn btn-ghost btn-xs" onclick="filterTemplatesByCategory(this, 'motivation')">💰 Motivation</button>
+        <button class="btn btn-ghost btn-xs" onclick="filterTemplatesByCategory(this, 'history')">📜 Ancient Mysteries</button>
+        <button class="btn btn-ghost btn-xs" onclick="filterTemplatesByCategory(this, 'horror')">👻 Horror 3AM</button>
+        <button class="btn btn-ghost btn-xs" onclick="filterTemplatesByCategory(this, 'tech')">🤖 Future AI 2050</button>
+      </div>
+
+      <!-- Search Box -->
+      <input type="text" id="template-search-box" class="form-control text-xs" placeholder="🔍 Search template or niche..." oninput="searchTemplatesInput(this.value)" style="width:220px" />
+    </div>
+  </div>
+
+  <!-- Template Cards Grid (3 Columns) -->
+  <div class="grid-3" id="templates-grid" style="grid-template-columns:repeat(3,1fr);gap:20px">
+    
+    <!-- Template 1: Mera Shahzada -->
+    <div class="template-card-item" data-cat="attitude" style="background:var(--bg-input);border:1.5px solid var(--accent-purple);border-radius:var(--radius-lg);overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,0.25);display:flex;flex-direction:column">
+      <div style="position:relative;height:240px;overflow:hidden">
+        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80" style="width:100%;height:100%;object-fit:cover" alt="Mera Shahzada Preview" />
+        <div style="position:absolute;top:10px;left:10px">
+          <span class="badge badge-rose" style="font-weight:800">🔥 98% Viral Score</span>
+        </div>
+        <div style="position:absolute;top:10px;right:10px">
+          <span class="badge badge-purple">👑 Attitude Reel</span>
+        </div>
+        <div style="position:absolute;bottom:10px;left:10px;right:10px;background:rgba(0,0,0,0.75);backdrop-filter:blur(4px);padding:6px 10px;border-radius:6px;font-size:11px;color:#fff">
+          ♫ Royal Swagger Beat · 🟡 Hormozi Pop Captions
+        </div>
+      </div>
+      <div style="padding:14px;display:flex;flex-direction:column;flex:1;justify-content:between">
+        <div>
+          <div class="text-sm font-semibold mb-xs" style="color:var(--text-primary)">👑 मेरा शहजादा आया है (Attitude Viral Reel)</div>
+          <div class="text-xs text-muted mb-sm">Dramatic question ➔ Beat drop ➔ Swagger 3D hero reveal with heavy punchlines.</div>
+        </div>
+        <button class="btn btn-primary btn-sm w-full mt-auto" onclick="useViralTemplate('shahzada')">✨ Use Template in 1-Click</button>
+      </div>
+    </div>
+
+    <!-- Template 2: Amir vs Garib -->
+    <div class="template-card-item" data-cat="comedy" style="background:var(--bg-input);border:1.5px solid var(--accent-cyan);border-radius:var(--radius-lg);overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,0.25);display:flex;flex-direction:column">
+      <div style="position:relative;height:240px;overflow:hidden">
+        <img src="https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=600&q=80" style="width:100%;height:100%;object-fit:cover" alt="Amir vs Garib Preview" />
+        <div style="position:absolute;top:10px;left:10px">
+          <span class="badge badge-rose" style="font-weight:800">🔥 96% Viral Score</span>
+        </div>
+        <div style="position:absolute;top:10px;right:10px">
+          <span class="badge badge-cyan">🐕 Comedy Meme</span>
+        </div>
+        <div style="position:absolute;bottom:10px;left:10px;right:10px;background:rgba(0,0,0,0.75);backdrop-filter:blur(4px);padding:6px 10px;border-radius:6px;font-size:11px;color:#fff">
+          ♫ Funny Whistle · 😂 Akshay Laugh Overlay
+        </div>
+      </div>
+      <div style="padding:14px;display:flex;flex-direction:column;flex:1;justify-content:between">
+        <div>
+          <div class="text-sm font-semibold mb-xs" style="color:var(--text-primary)">🐕 अमीर vs गरीब का फर्क (Comedy Masterpiece)</div>
+          <div class="text-xs text-muted mb-sm">अमीर अपने कुत्ते को बच्चा कहते हैं और गरीब अपने बच्चे को कुत्ता कहता है! 100% रिलेटबल।</div>
+        </div>
+        <button class="btn btn-primary btn-sm w-full mt-auto" onclick="useViralTemplate('amir_garib')">✨ Use Template in 1-Click</button>
+      </div>
+    </div>
+
+    <!-- Template 3: Subway Surfers Brain-Rot -->
+    <div class="template-card-item" data-cat="brainrot" style="background:var(--bg-input);border:1px solid var(--border-subtle);border-radius:var(--radius-lg);overflow:hidden;display:flex;flex-direction:column">
+      <div style="position:relative;height:240px;overflow:hidden">
+        <img src="https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=600&q=80" style="width:100%;height:100%;object-fit:cover" alt="Subway Surfers Preview" />
+        <div style="position:absolute;top:10px;left:10px">
+          <span class="badge badge-amber" style="font-weight:800">⚡ 95% Viral Score</span>
+        </div>
+        <div style="position:absolute;top:10px;right:10px">
+          <span class="badge badge-rose">🧠 Brain-Rot 50/50</span>
+        </div>
+        <div style="position:absolute;bottom:10px;left:10px;right:10px;background:rgba(0,0,0,0.75);backdrop-filter:blur(4px);padding:6px 10px;border-radius:6px;font-size:11px;color:#fff">
+          ♫ Sigma Phonk · 🔴 MrBeast Shock Captions
+        </div>
+      </div>
+      <div style="padding:14px;display:flex;flex-direction:column;flex:1;justify-content:between">
+        <div>
+          <div class="text-sm font-semibold mb-xs" style="color:var(--text-primary)">🎮 Subway Surfers + 5 Crazy Space Facts</div>
+          <div class="text-xs text-muted mb-sm">Top 50% Mindblowing Astronomy Facts | Bottom 50% Subway Surfers HD Gameplay.</div>
+        </div>
+        <button class="btn btn-primary btn-sm w-full mt-auto" onclick="useViralTemplate('scifi')">✨ Use Template in 1-Click</button>
+      </div>
+    </div>
+
+    <!-- Template 4: Steve Jobs Motivation -->
+    <div class="template-card-item" data-cat="motivation" style="background:var(--bg-input);border:1px solid var(--border-subtle);border-radius:var(--radius-lg);overflow:hidden;display:flex;flex-direction:column">
+      <div style="position:relative;height:240px;overflow:hidden">
+        <img src="https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=600&q=80" style="width:100%;height:100%;object-fit:cover" alt="Motivation Preview" />
+        <div style="position:absolute;top:10px;left:10px">
+          <span class="badge badge-green" style="font-weight:800">🎯 94% Viral Score</span>
+        </div>
+        <div style="position:absolute;top:10px;right:10px">
+          <span class="badge badge-cyan">💰 Motivation</span>
+        </div>
+        <div style="position:absolute;bottom:10px;left:10px;right:10px;background:rgba(0,0,0,0.75);backdrop-filter:blur(4px);padding:6px 10px;border-radius:6px;font-size:11px;color:#fff">
+          ♫ Suspense Strings · ◻️ Clean Box Subtitles
+        </div>
+      </div>
+      <div style="padding:14px;display:flex;flex-direction:column;flex:1;justify-content:between">
+        <div>
+          <div class="text-sm font-semibold mb-xs" style="color:var(--text-primary)">💰 Steve Jobs: Say NO to 1000 Great Things</div>
+          <div class="text-xs text-muted mb-sm">The brutal secret of how ruthless focus built Apple into a 3-Trillion dollar empire.</div>
+        </div>
+        <button class="btn btn-primary btn-sm w-full mt-auto" onclick="useViralTemplate('motivation')">✨ Use Template in 1-Click</button>
+      </div>
+    </div>
+
+    <!-- Template 5: Ashoka 9 Secret Men -->
+    <div class="template-card-item" data-cat="history" style="background:var(--bg-input);border:1px solid var(--border-subtle);border-radius:var(--radius-lg);overflow:hidden;display:flex;flex-direction:column">
+      <div style="position:relative;height:240px;overflow:hidden">
+        <img src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=600&q=80" style="width:100%;height:100%;object-fit:cover" alt="History Mystery Preview" />
+        <div style="position:absolute;top:10px;left:10px">
+          <span class="badge badge-amber" style="font-weight:800">⚡ 93% Viral Score</span>
+        </div>
+        <div style="position:absolute;top:10px;right:10px">
+          <span class="badge badge-purple">📜 Ancient Mystery</span>
+        </div>
+        <div style="position:absolute;bottom:10px;left:10px;right:10px;background:rgba(0,0,0,0.75);backdrop-filter:blur(4px);padding:6px 10px;border-radius:6px;font-size:11px;color:#fff">
+          ♫ Cinematic Thud & Sitar · 🟣 Cyber Neon Captions
+        </div>
+      </div>
+      <div style="padding:14px;display:flex;flex-direction:column;flex:1;justify-content:between">
+        <div>
+          <div class="text-sm font-semibold mb-xs" style="color:var(--text-primary)">📜 सम्राट अशोक के 9 गुप्त रहस्यमय लोग</div>
+          <div class="text-xs text-muted mb-sm">कलिंग युद्ध के बाद सम्राट अशोक ने 9 गुप्त वैज्ञानिकों का संगठन क्यों बनाया था?</div>
+        </div>
+        <button class="btn btn-primary btn-sm w-full mt-auto" onclick="useViralTemplate('history')">✨ Use Template in 1-Click</button>
+      </div>
+    </div>
+
+    <!-- Template 6: Midnight 3AM Horror -->
+    <div class="template-card-item" data-cat="horror" style="background:var(--bg-input);border:1px solid var(--border-subtle);border-radius:var(--radius-lg);overflow:hidden;display:flex;flex-direction:column">
+      <div style="position:relative;height:240px;overflow:hidden">
+        <img src="https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=600&q=80" style="width:100%;height:100%;object-fit:cover" alt="Horror Preview" />
+        <div style="position:absolute;top:10px;left:10px">
+          <span class="badge badge-rose" style="font-weight:800">🔥 92% Viral Score</span>
+        </div>
+        <div style="position:absolute;top:10px;right:10px">
+          <span class="badge badge-rose">👻 Horror Thriller</span>
+        </div>
+        <div style="position:absolute;bottom:10px;left:10px;right:10px;background:rgba(0,0,0,0.75);backdrop-filter:blur(4px);padding:6px 10px;border-radius:6px;font-size:11px;color:#fff">
+          ♫ Midnight Eerie Ghost · 🟣 Neon Green Captions
+        </div>
+      </div>
+      <div style="padding:14px;display:flex;flex-direction:column;flex:1;justify-content:between">
+        <div>
+          <div class="text-sm font-semibold mb-xs" style="color:var(--text-primary)">👻 रात के 3:00 बजे का खौफ (Midnight Station)</div>
+          <div class="text-xs text-muted mb-sm">अगर रात 3 बजे स्टेशन पर घंटी बजे... तो कभी पीछे मुड़कर मत देखना!</div>
+        </div>
+        <button class="btn btn-primary btn-sm w-full mt-auto" onclick="useViralTemplate('horror')">✨ Use Template in 1-Click</button>
+      </div>
     </div>
 
   </div>

@@ -44,6 +44,7 @@ const pageConfig = {
   story:      { title: 'AI Story & 2D Animation Studio', subtitle: 'Multi-scene viral storytelling with 2D character sprites', tpl: 'tpl-story' },
   clipper:    { title: 'YouTube Long-to-Shorts AI Clipper', subtitle: 'OpusClip & OpenShorts highlight extractor & 9:16 cropper', tpl: 'tpl-clipper' },
   editor:     { title: 'Multi-Track Video Timeline Editor', subtitle: 'CapCut & Premiere Pro Style Multi-Track Studio', tpl: 'tpl-editor' },
+  templates:  { title: 'Viral Sample & Template Hub', subtitle: 'Battle-Tested Presets & Storyboards', tpl: 'tpl-templates' },
   trends:     { title: 'Viral Analyzer',     subtitle: 'Real-time trend intelligence',          tpl: 'tpl-trends' },
   content:    { title: 'Content Generator',  subtitle: 'AI-powered script & metadata creation', tpl: 'tpl-content' },
   video:      { title: 'Video Generator',    subtitle: 'AI video creation pipeline',            tpl: 'tpl-video' },
@@ -1508,6 +1509,40 @@ function formatTimecode(sec) {
   const m = Math.floor(sec / 60);
   const s = sec % 60;
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
+// ─── ✨ Viral Sample & Template Gallery Functions ───────────
+function filterTemplatesByCategory(btn, cat) {
+  document.querySelectorAll('#template-filter-pills button').forEach(b => {
+    b.className = 'btn btn-ghost btn-xs';
+  });
+  btn.className = 'btn btn-primary btn-xs';
+
+  document.querySelectorAll('.template-card-item').forEach(card => {
+    if (cat === 'all' || card.getAttribute('data-cat') === cat) {
+      card.style.display = 'flex';
+    } else {
+      card.style.display = 'none';
+    }
+  });
+}
+
+function searchTemplatesInput(query) {
+  const q = (query || '').toLowerCase();
+  document.querySelectorAll('.template-card-item').forEach(card => {
+    card.style.display = card.textContent.toLowerCase().includes(q) ? 'flex' : 'none';
+  });
+}
+
+function useViralTemplate(key) {
+  showToast('info', '✨ Loading Template', `Importing "${key}" scenes, voiceover, BGM & captions into Timeline Editor...`);
+  setTimeout(() => {
+    navigate('editor');
+    if (typeof loadStoryPreset === 'function') {
+      loadStoryPreset(key);
+    }
+    showToast('success', 'Template Loaded into Timeline Editor', 'All 5 tracks are ready for export or fine-tuning!');
+  }, 400);
 }
 
 function loadStoryPreset(key) {

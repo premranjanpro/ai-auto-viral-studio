@@ -87,6 +87,18 @@ app.post('/api/settings/api-keys', (req, res) => {
   res.json({ success: true, keys: updated, message: `Saved API key for ${provider} to persistent database` });
 });
 
+// ─── Viral Templates & Sample Gallery API ────────────────────
+app.get('/api/templates', (req, res) => {
+  const category = req.query.category || 'all';
+  res.json({ success: true, templates: DB.getTemplates(category) });
+});
+
+app.get('/api/templates/:id', (req, res) => {
+  const tpl = DB.getTemplateById(req.params.id);
+  if (tpl) return res.json({ success: true, template: tpl });
+  res.status(404).json({ error: 'Template not found' });
+});
+
 // ─── Mock Trend Data ─────────────────────────────────────────
 const mockTrends = [
   { id:'t1', topic:'AI Tools Productivity 2025', platform:'youtube', viralScore:94, searchVolume:'2.4M', growthRate:'+340%', competition:'Low',    hookAngles:['5 AI tools saving 10 hours/week','You NEED these AI tools NOW'] },

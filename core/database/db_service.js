@@ -223,6 +223,113 @@ const defaultState = {
       createdAt: '2026-08-27T10:15:00Z'
     }
   ],
+  viral_templates: [
+    {
+      id: 'tpl-shahzada',
+      title: '👑 मेरा शहजादा आया है (Attitude Viral Reel)',
+      category: 'attitude',
+      categoryName: '👑 Attitude & Swag Reels',
+      viralScore: 98,
+      duration: '48s',
+      aspectRatio: '9:16',
+      bgm: 'royal',
+      bgmName: 'Royal Swagger Attitude Beat',
+      captionStyle: 'hormozi',
+      thumbnailUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80',
+      description: 'Dramatic question ➔ Beat drop ➔ Swagger 3D hero reveal with heavy punchlines.',
+      script: 'लोग पूछते हैं— "आपका बेटा कैसा है?"... हमने मुस्कुरा कर कहा— "बेटा नहीं, वो तो हमारा गुरूर है!"... [BEAT DROP] "बड़ी ही शान से आया है मेरा शहजादा!"'
+    },
+    {
+      id: 'tpl-amir_garib',
+      title: '🐕 अमीर vs गरीब का फर्क (Comedy Masterpiece)',
+      category: 'comedy',
+      categoryName: '🐕 Comedy & Memes',
+      viralScore: 96,
+      duration: '52s',
+      aspectRatio: '9:16',
+      bgm: 'comedy',
+      bgmName: 'Funny Comedy Whistle',
+      captionStyle: 'hormozi',
+      thumbnailUrl: 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=600&q=80',
+      description: 'अमीर अपने कुत्ते को बच्चा कहते हैं और गरीब अपने बच्चे को कुत्ता कहता है! 100% रिलेटबल कॉमेडी।',
+      script: 'अमीर और गरीब में क्या फर्क होता है? भाई अमीर अपने कुत्ते को बच्चा कहते हैं और गरीब अपने बच्चे को कुत्ता कहता है!'
+    },
+    {
+      id: 'tpl-brainrot_subway',
+      title: '🎮 Subway Surfers + 5 Crazy Space Facts',
+      category: 'brainrot',
+      categoryName: '🧠 Brain-Rot Split-Screen',
+      viralScore: 95,
+      duration: '58s',
+      aspectRatio: '9:16',
+      bgm: 'phonk',
+      bgmName: 'Sigma Phonk Beat',
+      captionStyle: 'mrbeast',
+      thumbnailUrl: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=600&q=80',
+      description: 'Top 50% Mindblowing Astronomy Facts | Bottom 50% Subway Surfers HD Gameplay for 90%+ retention.',
+      script: 'Did you know that one day on Venus is longer than one whole year on Earth?! Wait until you hear fact number 5...'
+    },
+    {
+      id: 'tpl-jobs_focus',
+      title: '💰 Steve Jobs: Say NO to 1000 Great Things',
+      category: 'motivation',
+      categoryName: '💰 Billionaire Motivation',
+      viralScore: 94,
+      duration: '45s',
+      aspectRatio: '9:16',
+      bgm: 'suspense',
+      bgmName: 'Dramatic Suspense Strings',
+      captionStyle: 'clean',
+      thumbnailUrl: 'https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=600&q=80',
+      description: 'The brutal secret of how ruthless focus built Apple into a 3-Trillion dollar empire.',
+      script: 'People think focus means saying YES to the thing you have to focus on. But that is NOT what it means at all!'
+    },
+    {
+      id: 'tpl-ashoka_9',
+      title: '📜 सम्राट अशोक के 9 गुप्त रहस्यमय लोग',
+      category: 'history',
+      categoryName: '📜 Ancient Mysteries',
+      viralScore: 93,
+      duration: '50s',
+      aspectRatio: '9:16',
+      bgm: 'suspense',
+      bgmName: 'Deep Cinematic Thud & Sitar',
+      captionStyle: 'neon',
+      thumbnailUrl: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=600&q=80',
+      description: 'कलिंग युद्ध के बाद सम्राट अशोक ने 9 गुप्त वैज्ञानिकों का संगठन क्यों बनाया था?',
+      script: 'क्या आप जानते हैं सम्राट अशोक ने 2000 साल पहले एक गुप्त समाज बनाया था, जिसमें केवल 9 सबसे बुद्धिमान लोग थे?'
+    },
+    {
+      id: 'tpl-horror_3am',
+      title: '👻 रात के 3:00 बजे का खौफ (Midnight Station)',
+      category: 'horror',
+      categoryName: '👻 Horror & Thrillers',
+      viralScore: 92,
+      duration: '46s',
+      aspectRatio: '9:16',
+      bgm: 'suspense',
+      bgmName: 'Eerie Midnight Ghost Ambience',
+      captionStyle: 'neon',
+      thumbnailUrl: 'https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=600&q=80',
+      description: 'अगर रात 3 बजे स्टेशन पर घंटी बजे... तो कभी पीछे मुड़कर मत देखना!',
+      script: 'रात के ठीक 3:00 बजे जब पूरी दुनिया सो रही होती है... उस वीरान प्लेटफॉर्म पर एक ट्रेन बिना किसी ड्राइवर के रुकती है...'
+    },
+    {
+      id: 'tpl-ai_2050',
+      title: '🤖 जब इंसान AI के गुलाम बनेंगे (Singularity 2050)',
+      category: 'tech',
+      categoryName: '🤖 Future Tech & AI',
+      viralScore: 91,
+      duration: '55s',
+      aspectRatio: '9:16',
+      bgm: 'phonk',
+      bgmName: 'Cyberpunk Synthwave',
+      captionStyle: 'neon',
+      thumbnailUrl: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=600&q=80',
+      description: '2050 में AI रोबोट्स हमारे काम नहीं संभालेंगे... वे फैसले लेंगे!',
+      script: 'वर्ष 2050: दुनिया का पहला देश जहां राष्ट्रपति कोई इंसान नहीं, बल्कि एक क्वांटम AI सुपरकंप्यूटर है!'
+    }
+  ],
   tenant_menu_overrides: {
     't-creator-002': {},
     't-meme-003': {}
@@ -379,6 +486,20 @@ const DB = {
   getPlans() {
     const db = loadDB();
     return db.subscription_plans || {};
+  },
+
+  // --- Viral Templates Gallery ---
+  getTemplates(category = null) {
+    const db = loadDB();
+    const list = db.viral_templates || [];
+    if (category && category !== 'all') {
+      return list.filter(t => t.category === category);
+    }
+    return list;
+  },
+  getTemplateById(id) {
+    const db = loadDB();
+    return (db.viral_templates || []).find(t => t.id === id);
   },
 
   // --- Menu Overrides ---
