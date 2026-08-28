@@ -48,6 +48,11 @@
         <span class="nav-icon">✍️</span>
         <span>Content Generator</span>
       </a>
+      <a class="nav-item" id="nav-story" onclick="navigate('story')">
+        <span class="nav-icon">🎭</span>
+        <span>AI Story & 2D Shorts</span>
+        <span class="nav-badge" style="background:var(--grad-fire)">HOT</span>
+      </a>
       <a class="nav-item" id="nav-video" onclick="navigate('video')">
         <span class="nav-icon">🎬</span>
         <span>Video Generator</span>
@@ -896,6 +901,190 @@
         <button class="btn btn-primary flex-1" onclick="sendToVideoGen()">🎬 Generate Video →</button>
       </div>
     </div>
+  </div>
+</template>
+
+<!-- ─── AI STORY & 2D ANIMATION SHORTS STUDIO ──────────────────────── -->
+<template id="tpl-story">
+  <div class="section-header">
+    <div>
+      <div class="section-title">🎭 AI Story & 2D Animation Studio</div>
+      <div class="section-subtitle">Multi-scene viral storytelling with animated 2D character sprites, dynamic background swapping & Hindi voiceover</div>
+    </div>
+    <div class="flex gap-sm">
+      <button class="btn btn-secondary btn-sm" onclick="resetStoryScenes()">🔄 Reset Story</button>
+      <button class="btn btn-primary" onclick="generateStoryVideo()">🎬 Generate Story Video</button>
+    </div>
+  </div>
+
+  <!-- Ready-Made Story Templates Selector -->
+  <div class="card mb-lg">
+    <div class="flex justify-between items-center mb-sm">
+      <div class="section-title" style="font-size:15px">📚 Ready-Made Viral Story Presets (Click to Load Script & Scenes)</div>
+      <span class="badge badge-pink">Top Viral Formats</span>
+    </div>
+    <div class="grid-4 gap-sm" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr))">
+      
+      <!-- Preset 1: Horror -->
+      <div class="settings-provider selected" onclick="loadStoryPreset('horror')" id="preset-horror" style="padding:12px">
+        <div class="flex items-center gap-xs mb-xs">
+          <span style="font-size:22px">👻</span>
+          <span class="badge badge-rose" style="font-size:9px">Horror Mystery</span>
+        </div>
+        <div class="text-sm font-semibold text-primary">रात के 3:00 बजे का खौफ</div>
+        <div class="text-xs text-muted mt-xs">Haunted station mystery with suspenseful music & scary twists.</div>
+      </div>
+
+      <!-- Preset 2: Ancient Legend -->
+      <div class="settings-provider" onclick="loadStoryPreset('history')" id="preset-history" style="padding:12px">
+        <div class="flex items-center gap-xs mb-xs">
+          <span style="font-size:22px">👑</span>
+          <span class="badge badge-amber" style="font-size:9px">Ancient Legend</span>
+        </div>
+        <div class="text-sm font-semibold text-primary">सम्राट अशोक के 9 गुप्त लोग</div>
+        <div class="text-xs text-muted mt-xs">Mysterious secret society facts from Indian history.</div>
+      </div>
+
+      <!-- Preset 3: Sci-Fi -->
+      <div class="settings-provider" onclick="loadStoryPreset('scifi')" id="preset-scifi" style="padding:12px">
+        <div class="flex items-center gap-xs mb-xs">
+          <span style="font-size:22px">🤖</span>
+          <span class="badge badge-cyan" style="font-size:9px">Future 2050</span>
+        </div>
+        <div class="text-sm font-semibold text-primary">जब इंसान AI के गुलाम बनेंगे</div>
+        <div class="text-xs text-muted mt-xs">Shocking future predictions & technological singularity.</div>
+      </div>
+
+      <!-- Preset 4: Motivation -->
+      <div class="settings-provider" onclick="loadStoryPreset('motivation')" id="preset-motivation" style="padding:12px">
+        <div class="flex items-center gap-xs mb-xs">
+          <span style="font-size:22px">💎</span>
+          <span class="badge badge-green" style="font-size:9px">Life Motivation</span>
+        </div>
+        <div class="text-sm font-semibold text-primary">गरीब चाय वाले की सफलता</div>
+        <div class="text-xs text-muted mt-xs">Emotional rags-to-riches real story with viral life lesson.</div>
+      </div>
+
+      <!-- Preset 5: Funny Cartoon -->
+      <div class="settings-provider" onclick="loadStoryPreset('comedy')" id="preset-comedy" style="padding:12px">
+        <div class="flex items-center gap-xs mb-xs">
+          <span style="font-size:22px">😹</span>
+          <span class="badge badge-purple" style="font-size:9px">Funny Cartoon</span>
+        </div>
+        <div class="text-sm font-semibold text-primary">चालाक पति और गुस्से वाली पत्नी</div>
+        <div class="text-xs text-muted mt-xs">Hilarious comedy banter with cartoon reaction memes.</div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="grid-2" style="grid-template-columns:1.3fr 1fr;align-items:start;gap:var(--spacing-md)">
+    
+    <!-- Left: Storyboard Scene Editor & 2D Character -->
+    <div style="display:flex;flex-direction:column;gap:var(--spacing-md)">
+      
+      <!-- 2D Character Sprite Picker -->
+      <div class="card">
+        <div class="flex justify-between items-center mb-sm">
+          <div class="section-title" style="font-size:15px">🕺 2D Animated Character Sprite (Narrator)</div>
+          <span class="badge badge-green" id="active-sprite-label">🧙‍♂️ Mystic Guru (Bouncing Active)</span>
+        </div>
+        <div class="grid-4 gap-sm" style="grid-template-columns:repeat(5,1fr)" id="sprite-grid">
+          <div class="settings-provider selected" onclick="pickCharacterSprite(this, 'guru', '🧙‍♂️', 'Mystic Guru')" style="text-align:center;padding:8px">
+            <div style="font-size:28px">🧙‍♂️</div>
+            <div class="text-xs font-semibold mt-xs">Guru</div>
+          </div>
+          <div class="settings-provider" onclick="pickCharacterSprite(this, 'detective', '🕵️‍♂️', 'Detective Aryan')" style="text-align:center;padding:8px">
+            <div style="font-size:28px">🕵️‍♂️</div>
+            <div class="text-xs font-semibold mt-xs">Detective</div>
+          </div>
+          <div class="settings-provider" onclick="pickCharacterSprite(this, 'anime_boy', '👦', 'Anime Hero')" style="text-align:center;padding:8px">
+            <div style="font-size:28px">👦</div>
+            <div class="text-xs font-semibold mt-xs">Anime Boy</div>
+          </div>
+          <div class="settings-provider" onclick="pickCharacterSprite(this, 'robot', '🤖', 'Cyber Bot')" style="text-align:center;padding:8px">
+            <div style="font-size:28px">🤖</div>
+            <div class="text-xs font-semibold mt-xs">Cyber Bot</div>
+          </div>
+          <div class="settings-provider" onclick="pickCharacterSprite(this, 'anime_girl', '👧', 'Anime Girl')" style="text-align:center;padding:8px">
+            <div style="font-size:28px">👧</div>
+            <div class="text-xs font-semibold mt-xs">Anime Girl</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5-Scene Multi-Background Storyboard -->
+      <div class="card">
+        <div class="flex justify-between items-center mb-md">
+          <div class="section-title" style="font-size:15px">🎬 Multi-Scene Visual Storyboard (Swaps Every 8-10s)</div>
+          <span class="badge badge-purple">5 Scenes Timeline</span>
+        </div>
+
+        <div id="story-scenes-container" style="display:flex;flex-direction:column;gap:12px">
+          <!-- Injected dynamically by app.js -->
+        </div>
+
+        <div class="flex gap-sm mt-md">
+          <button class="btn btn-secondary btn-sm flex-1" onclick="regenerateAllSceneImages()">🔄 Regenerate All Scene Visuals</button>
+          <button class="btn btn-ghost btn-sm" onclick="showToast('info','Custom Scene Added','Added Scene #6 to your story');">➕ Add Scene</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Right: Live Interactive 9:16 Story Video Player Simulator -->
+    <div style="display:flex;flex-direction:column;gap:var(--spacing-md);position:sticky;top:90px">
+      
+      <div class="card" style="text-align:center">
+        <div class="flex justify-between items-center mb-sm">
+          <div class="section-title" style="font-size:15px">📱 Live Story Simulator (9:16 Vertical)</div>
+          <span class="badge badge-green" id="story-sim-badge">● Ready to Play</span>
+        </div>
+
+        <!-- 9:16 Interactive Video Screen Simulator -->
+        <div style="width:280px;height:490px;background:#050510;border-radius:16px;overflow:hidden;position:relative;margin:0 auto;box-shadow:0 12px 36px rgba(0,0,0,0.3);border:3px solid var(--border-card)">
+          
+          <!-- Background Scene Image (Dynamic Swap) -->
+          <img id="sim-bg-img" src="https://image.pollinations.ai/prompt/spooky%20abandoned%20train%20station%20at%20midnight%20fog%20glowing%20red%20lights%20cinematic%20horror%203d?width=720&height=1280&nologo=true" style="width:100%;height:100%;object-fit:cover;transition:opacity 0.5s ease" alt="Story Background" />
+
+          <!-- Scene Badge Overlay -->
+          <div style="position:absolute;top:12px;left:12px;display:flex;gap:4px">
+            <span class="badge badge-purple" id="sim-scene-badge" style="font-size:9px;background:rgba(0,0,0,0.7);color:#fff">Scene 1 / 5</span>
+            <span class="badge badge-cyan" id="sim-time-badge" style="font-size:9px;background:rgba(0,0,0,0.7);color:#fff">00:00</span>
+          </div>
+
+          <!-- 2D Character Sprite (Talking Bounce Animation) -->
+          <div id="sim-character-sprite" style="position:absolute;bottom:75px;left:16px;z-index:10;transition:transform 0.2s ease;filter:drop-shadow(0 4px 10px rgba(0,0,0,0.8))">
+            <div id="sim-sprite-emoji" style="font-size:52px">🧙‍♂️</div>
+          </div>
+
+          <!-- Animated Karaoke Subtitles -->
+          <div style="position:absolute;bottom:20px;left:12px;right:12px;background:rgba(0,0,0,0.85);color:#fff;padding:8px 10px;border-radius:8px;text-align:center;font-weight:800;font-size:12px;border:2px solid #6366f1;text-shadow:0 2px 4px #000;z-index:10" id="sim-caption-box">
+            "रात के ठीक 3:00 बजे उस पुराने स्टेशन पर घंटी बजी..."
+          </div>
+
+          <!-- Big Play Button Overlay -->
+          <div id="sim-play-overlay" onclick="toggleStoryPlayback()" style="position:absolute;inset:0;background:rgba(0,0,0,0.4);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;z-index:20">
+            <div style="width:60px;height:60px;border-radius:50%;background:var(--grad-primary);display:flex;align-items:center;justify-content:center;color:#fff;font-size:26px;box-shadow:0 4px 20px rgba(99,102,241,0.6)">▶</div>
+            <div style="color:#fff;font-size:12px;font-weight:700;margin-top:8px;text-shadow:0 2px 4px #000">Click to Play Story Preview</div>
+          </div>
+
+        </div>
+
+        <!-- Controls -->
+        <div class="mt-md flex gap-sm">
+          <button class="btn btn-secondary btn-sm flex-1" id="story-play-btn" onclick="toggleStoryPlayback()">▶ Play Preview</button>
+          <button class="btn btn-ghost btn-sm" onclick="restartStoryPlayback()">🔁 Restart</button>
+        </div>
+
+        <div class="flex gap-sm mt-sm">
+          <button class="btn btn-primary flex-1" onclick="exportStoryVideo()">🎬 Export Story MP4</button>
+          <button class="btn btn-ghost flex-1" onclick="sendStoryToPublisher()">📤 Post to Channels</button>
+        </div>
+      </div>
+
+    </div>
+
   </div>
 </template>
 

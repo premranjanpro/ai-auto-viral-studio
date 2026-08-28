@@ -41,6 +41,7 @@ const state = {
 const pageConfig = {
   dashboard:  { title: 'Dashboard',         subtitle: 'Real-time pipeline overview',           tpl: 'tpl-dashboard' },
   autopilot:  { title: 'AI Auto-Pilot Studio', subtitle: 'Automated viral content creation from idea to publish', tpl: 'tpl-autopilot' },
+  story:      { title: 'AI Story & 2D Animation Studio', subtitle: 'Multi-scene viral storytelling with 2D character sprites', tpl: 'tpl-story' },
   trends:     { title: 'Viral Analyzer',     subtitle: 'Real-time trend intelligence',          tpl: 'tpl-trends' },
   content:    { title: 'Content Generator',  subtitle: 'AI-powered script & metadata creation', tpl: 'tpl-content' },
   video:      { title: 'Video Generator',    subtitle: 'AI video creation pipeline',            tpl: 'tpl-video' },
@@ -110,6 +111,7 @@ function navigate(page, updateUrl = true, targetTab = null) {
 
 function afterRender(page) {
   if (page === 'dashboard')  renderDashboard();
+  if (page === 'story')      renderStoryScenes();
   if (page === 'trends')     renderTrends();
   if (page === 'analytics')  renderAnalytics();
   if (page === 'media')      renderMedia();
@@ -532,61 +534,586 @@ function regenerateThumbnail() {
   showToast('info', 'New Visual Rendered', 'Updated thumbnail preview with funny AI meme scene');
 }
 
+/* ─── Real-Time Video Preview Modal (Large 9:16 + Live Playback) ── */
+let modalPlayInterval = null;
+let isModalPlaying = false;
+let modalCurrentSeconds = 0;
+
+const modalCaptions = [
+  "🔥 STOP SCROLLING! THIS AI SECRET WILL BLOW YOUR MIND! 🤯",
+  "💡 Most creators waste 8 hours every day doing manual edits...",
+  "⚡ But with these 5 AI tools, everything happens in 30 seconds!",
+  "🚀 Tool #1 creates scripts, Tool #2 generates funny memes!",
+  "👉 Comment 'AUTO' below and follow for daily viral hacks!"
+];
+
+const modalScenes = [
+  "https://image.pollinations.ai/prompt/funny%20robot%20working%20on%20laptop%20with%20glowing%20hologram%20meme%203d?width=720&height=1280&nologo=true",
+  "https://image.pollinations.ai/prompt/shocked%20businessman%20looking%20at%20ai%20growth%20chart%20viral%20meme%203d?width=720&height=1280&nologo=true",
+  "https://image.pollinations.ai/prompt/futuristic%20ai%20studio%20generating%20viral%20video%20super%20fast%203d?width=720&height=1280&nologo=true",
+  "https://image.pollinations.ai/prompt/happy%20creator%20celebrating%20million%20views%20laptop%203d?width=720&height=1280&nologo=true"
+];
+
 function openVideoPreviewModal(title, posterImg = null) {
-  const poster = posterImg || `https://image.pollinations.ai/prompt/funny%20robot%20working%20on%20laptop%20with%20glowing%20hologram%20meme%203d?width=720&height=1280&nologo=true`;
+  const poster = posterImg || modalScenes[0];
+  isModalPlaying = false;
+  modalCurrentSeconds = 0;
+  if (modalPlayInterval) clearInterval(modalPlayInterval);
   
-  showModal(`🎬 Video Player Preview: ${title}`, `
-    <div style="display:grid;grid-template-columns:220px 1fr;gap:16px;align-items:center">
-      <!-- 9:16 Video Player Box -->
-      <div style="background:#000;border-radius:10px;overflow:hidden;position:relative;width:220px;height:390px;box-shadow:0 8px 24px rgba(0,0,0,0.3);margin:0 auto">
-        <img src="${poster}" style="width:100%;height:100%;object-fit:cover" alt="Video Scene" />
+  showModal(`🎬 Video Player: ${title}`, `
+    <div style="display:grid;grid-template-columns:300px 1fr;gap:20px;align-items:center">
+      
+      <!-- 9:16 Large Video Player Box -->
+      <div style="background:#050510;border-radius:14px;overflow:hidden;position:relative;width:300px;height:480px;box-shadow:0 12px 36px rgba(0,0,0,0.4);border:2px solid var(--border-card)">
+        <img id="modal-video-img" src="${poster}" style="width:100%;height:100%;object-fit:cover;transition:opacity 0.4s ease" alt="Video Scene" />
         
-        <!-- Live Karaoke Subtitle Burn-In -->
-        <div style="position:absolute;bottom:24px;left:10px;right:10px;background:rgba(0,0,0,0.85);color:#fff;padding:6px 8px;border-radius:6px;text-align:center;font-weight:800;font-size:12px;border:1.5px solid #6366f1;text-shadow:0 2px 4px #000">
-          "🔥 5 AI TOOLS TO SAVE 10+ HOURS! 🚀"
+        <!-- Live Animated Karaoke Subtitle -->
+        <div id="modal-karaoke-box" style="position:absolute;bottom:24px;left:12px;right:12px;background:rgba(0,0,0,0.85);color:#fff;padding:8px 10px;border-radius:8px;text-align:center;font-weight:800;font-size:12px;border:2px solid #6366f1;text-shadow:0 2px 4px #000;z-index:10">
+          "🔥 STOP SCROLLING! THIS AI SECRET WILL BLOW YOUR MIND! 🤯"
         </div>
 
-        <!-- Social Badges Overlay -->
-        <div style="position:absolute;top:8px;left:8px;display:flex;gap:4px">
-          <span class="badge badge-purple" style="font-size:8px;padding:2px 5px">▶ 9:16 HD</span>
-          <span class="badge badge-green" style="font-size:8px;padding:2px 5px">Audio: ${activeMusicTrack}</span>
+        <!-- Overlays -->
+        <div style="position:absolute;top:10px;left:10px;display:flex;gap:4px">
+          <span class="badge badge-purple" style="font-size:9px;background:rgba(0,0,0,0.7);color:#fff">▶ 9:16 4K</span>
+          <span class="badge badge-green" style="font-size:9px;background:rgba(0,0,0,0.7);color:#fff" id="modal-track-badge">Audio: ${activeMusicTrack}</span>
+        </div>
+
+        <!-- Center Play/Pause Overlay -->
+        <div id="modal-play-overlay" onclick="toggleModalVideoPlayback()" style="position:absolute;inset:0;background:rgba(0,0,0,0.35);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;z-index:20">
+          <div style="width:64px;height:64px;border-radius:50%;background:var(--grad-primary);display:flex;align-items:center;justify-content:center;color:#fff;font-size:28px;box-shadow:0 4px 20px rgba(99,102,241,0.6)">▶</div>
+          <div style="color:#fff;font-size:12px;font-weight:700;margin-top:8px;text-shadow:0 2px 4px #000">Click to Play Video</div>
         </div>
       </div>
 
-      <!-- Player Controls & Details -->
-      <div style="display:flex;flex-direction:column;gap:10px">
-        <div style="background:var(--bg-input);padding:10px 12px;border-radius:8px;border:1px solid var(--border-subtle)">
-          <div class="text-xs text-muted mb-xs">Title & Resolution</div>
+      <!-- Controls & Details (Compact) -->
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div style="background:var(--bg-input);padding:12px;border-radius:8px;border:1px solid var(--border-subtle)">
+          <div class="text-xs text-muted mb-xs">Active Video & Format</div>
           <div class="text-sm font-semibold text-primary mb-1">${title}</div>
           <div class="flex gap-sm text-xs text-muted">
-            <span>⏱️ Duration: <strong>00:58</strong></span>
-            <span>📐 <strong>1080×1920 (4K 60fps)</strong></span>
-            <span>🎙️ Voice: <strong>Edge-TTS Hindi</strong></span>
+            <span>⏱️ <strong>00:58</strong></span>
+            <span>📐 <strong>1080×1920 (9:16)</strong></span>
+            <span>🎙️ <strong>Edge-TTS Hindi</strong></span>
           </div>
         </div>
 
-        <div style="background:var(--bg-input);padding:10px 12px;border-radius:8px;border:1px solid var(--border-subtle)">
+        <div style="background:var(--bg-input);padding:12px;border-radius:8px;border:1px solid var(--border-subtle)">
           <div class="flex justify-between text-xs text-muted mb-xs">
-            <span>Playback Position</span>
-            <span>00:24 / 00:58</span>
+            <span>Timeline Progress</span>
+            <span id="modal-time-label">00:00 / 00:58</span>
           </div>
-          <div class="progress mb-xs"><div class="progress-bar" style="width:42%"></div></div>
+          <div class="progress mb-sm"><div class="progress-bar" id="modal-progress-bar" style="width:0%"></div></div>
+          
+          <div class="flex gap-sm">
+            <button class="btn btn-secondary btn-sm flex-1" id="modal-play-btn" onclick="toggleModalVideoPlayback()">▶ Play Video</button>
+            <button class="btn btn-ghost btn-sm" onclick="restartModalVideo()">🔁 Restart</button>
+          </div>
         </div>
 
-        <div class="flex gap-sm items-center">
-          <button class="btn btn-secondary btn-sm flex-1" onclick="playSyntheticMusic('lofi'); showToast('info','Playing Preview Audio','Audio synced with video');">▶ Play Audio Track</button>
-          <button class="btn btn-primary btn-sm flex-1" onclick="showToast('success','Video Exported','Downloaded MP4 to your storage folder'); closeModal();">📥 Download MP4</button>
+        <div class="flex gap-sm">
+          <button class="btn btn-primary btn-sm flex-1" onclick="showToast('success','Video Downloaded','Saved full resolution MP4 to output folder'); closeModal();">📥 Download MP4</button>
+          <button class="btn btn-secondary btn-sm flex-1" onclick="sendToPublisher(); closeModal();">📤 Publish to Channels</button>
         </div>
       </div>
+
     </div>
   `, `
-    <button class="btn btn-ghost" onclick="closeModal()">Close</button>
-    <button class="btn btn-primary" onclick="sendToPublisher(); closeModal();">📤 Send to Publisher Queue</button>
+    <button class="btn btn-ghost" onclick="if(modalPlayInterval) clearInterval(modalPlayInterval); closeModal();">Close</button>
   `);
 }
 
-/* ─── AI Auto-Pilot Interactive Engine ────────────────────── */
-let selectedScope = 4;
+function toggleModalVideoPlayback() {
+  const overlay = document.getElementById('modal-play-overlay');
+  const btn = document.getElementById('modal-play-btn');
+  const img = document.getElementById('modal-video-img');
+  const bar = document.getElementById('modal-progress-bar');
+  const timeLbl = document.getElementById('modal-time-label');
+  const caption = document.getElementById('modal-karaoke-box');
+
+  if (isModalPlaying) {
+    // Pause
+    isModalPlaying = false;
+    if (modalPlayInterval) clearInterval(modalPlayInterval);
+    if (overlay) overlay.style.display = 'flex';
+    if (btn) btn.textContent = '▶ Play Video';
+    showToast('info', 'Video Paused', 'Paused at ' + modalCurrentSeconds + 's');
+  } else {
+    // Play
+    isModalPlaying = true;
+    if (overlay) overlay.style.display = 'none';
+    if (btn) btn.textContent = '⏸️ Pause';
+    showToast('success', 'Playing Video', 'Audio narration & scenes synced');
+    
+    // Play subtle audio
+    playSyntheticMusic('lofi');
+
+    // Speech voice narration if supported
+    try {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const textToRead = modalCaptions[Math.floor(modalCurrentSeconds / 12) % modalCaptions.length];
+        const u = new SpeechSynthesisUtterance(textToRead.replace(/[^\w\s]/gi, ''));
+        u.rate = 1.05;
+        window.speechSynthesis.speak(u);
+      }
+    } catch(e) {}
+
+    modalPlayInterval = setInterval(() => {
+      modalCurrentSeconds++;
+      if (modalCurrentSeconds > 58) {
+        modalCurrentSeconds = 0;
+      }
+      
+      const pct = (modalCurrentSeconds / 58) * 100;
+      if (bar) bar.style.width = pct + '%';
+      if (timeLbl) {
+        const s = modalCurrentSeconds < 10 ? '0' + modalCurrentSeconds : modalCurrentSeconds;
+        timeLbl.textContent = `00:${s} / 00:58`;
+      }
+
+      // Swap scene every 12 seconds
+      const sceneIdx = Math.floor(modalCurrentSeconds / 12) % modalScenes.length;
+      if (img && img.src !== modalScenes[sceneIdx]) {
+        img.style.opacity = '0.5';
+        setTimeout(() => {
+          img.src = modalScenes[sceneIdx];
+          img.style.opacity = '1';
+        }, 150);
+      }
+
+      // Update caption
+      if (caption) {
+        caption.textContent = modalCaptions[sceneIdx];
+      }
+    }, 1000);
+  }
+}
+
+function restartModalVideo() {
+  modalCurrentSeconds = 0;
+  const bar = document.getElementById('modal-progress-bar');
+  const timeLbl = document.getElementById('modal-time-label');
+  if (bar) bar.style.width = '0%';
+  if (timeLbl) timeLbl.textContent = '00:00 / 00:58';
+  if (!isModalPlaying) {
+    toggleModalVideoPlayback();
+  }
+}
+
+/* ─── AI Story & 2D Animation Studio Engine ───────────────── */
+let activeStoryKey = 'horror';
+let activeSpriteEmoji = '🧙‍♂️';
+let isStoryPlaying = false;
+let storySimInterval = null;
+let currentStoryScene = 0;
+
+const storyPresets = {
+  horror: {
+    title: 'रात के 3:00 बजे का खौफनाक रहस्य (The Haunted Station)',
+    category: 'Horror Mystery',
+    sprite: '🧙‍♂️',
+    spriteName: 'Mystic Guru',
+    scenes: [
+      {
+        title: 'Scene 1: सुनसान रेलवे स्टेशन (00:00 - 00:10)',
+        dialogue: '"रात के ठीक 3:00 बजे, उस पुराने स्टेशन की घंटी अपने-आप बजने लगी..."',
+        prompt: 'spooky abandoned train station at midnight fog glowing red lights cinematic horror 3d',
+        fallback: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=600&q=80',
+        duration: '10s'
+      },
+      {
+        title: 'Scene 2: रहस्यमयी परछाई (00:10 - 00:25)',
+        dialogue: '"जैसे ही राहुल ने पीछे मुड़कर देखा, धुंध में एक काली परछाई आगे बढ़ रही थी!"',
+        prompt: 'dark shadow mysterious ghost silhouette in misty horror railway platform 3d render',
+        fallback: 'https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=600&q=80',
+        duration: '15s'
+      },
+      {
+        title: 'Scene 3: लाल आंखों का खौफ (00:25 - 00:40)',
+        dialogue: '"परछाई के चेहरे पर कोई आंख नहीं थी, सिर्फ दो लाल अंगारे चमक रहे थे!"',
+        prompt: 'glowing red demonic eyes in dark fog eerie horror face dramatic lighting 3d',
+        fallback: 'https://images.unsplash.com/photo-1509248961158-e54f6934749c?auto=format&fit=crop&w=600&q=80',
+        duration: '15s'
+      },
+      {
+        title: 'Scene 4: खौफनाक खुलासा (00:40 - 00:52)',
+        dialogue: '"स्टेशन मास्टर ने कहा— 50 साल पहले आज ही की रात यहां एक ट्रेन गायब हुई थी!"',
+        prompt: 'vintage ghost train emerging from glowing portal horror cinematic 3d',
+        fallback: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=600&q=80',
+        duration: '12s'
+      },
+      {
+        title: 'Scene 5: रहस्यमयी अंत & CTA (00:52 - 01:00)',
+        dialogue: '"क्या आप ऐसी जगह रात बिता सकते हैं? कमेंट में बताओ और फॉलो करो!"',
+        prompt: 'spooky glowing full moon over dark mystical cemetery horror landscape 3d',
+        fallback: 'https://images.unsplash.com/photo-1532767153582-b1a0e5145009?auto=format&fit=crop&w=600&q=80',
+        duration: '8s'
+      }
+    ]
+  },
+  history: {
+    title: 'सम्राट अशोक के 9 रहस्यमयी लोग (Emperor Ashoka\'s Secret 9)',
+    category: 'Ancient History',
+    sprite: '👑',
+    spriteName: 'King Historian',
+    scenes: [
+      {
+        title: 'Scene 1: कलिंग युद्ध का पश्चाताप (00:00 - 00:10)',
+        dialogue: '"कलिंग युद्ध के बाद सम्राट अशोक ने दुनिया का सबसे बड़ा गुप्त संगठन बनाया!"',
+        prompt: 'emperor ashoka in royal palace golden ancient india cinematic 3d render',
+        fallback: 'https://images.unsplash.com/photo-1564507592333-c60657eea523?auto=format&fit=crop&w=600&q=80',
+        duration: '10s'
+      },
+      {
+        title: 'Scene 2: 9 रहस्यमयी किताबें (00:10 - 00:25)',
+        dialogue: '"उन्होंने 9 अज्ञात विद्वानों को 9 गुप्त किताबें दीं, जिनमें समय यात्रा और गुप्त विज्ञान था।"',
+        prompt: 'ancient glowing sacred sanskrit manuscripts in mystic temple 3d render',
+        fallback: 'https://images.unsplash.com/photo-1461360370896-922624d12aa1?auto=format&fit=crop&w=600&q=80',
+        duration: '15s'
+      },
+      {
+        title: 'Scene 3: गुरुत्वाकर्षण और सूक्ष्म शक्ति (00:25 - 00:40)',
+        dialogue: '"कहा जाता है कि इन 9 लोगों के पास उड़ने वाले विमानों और अमरता का रहस्य था!"',
+        prompt: 'ancient indian vimana flying machine over golden temples vedic scifi 3d',
+        fallback: 'https://images.unsplash.com/photo-1548013146-72479768bada?auto=format&fit=crop&w=600&q=80',
+        duration: '15s'
+      },
+      {
+        title: 'Scene 4: आज भी जिंदा हैं? (00:40 - 00:52)',
+        dialogue: '"कई वैज्ञानिकों का मानना है कि आज भी यह संगठन दुनिया को गुप्त रूप से संभाल रहा है!"',
+        prompt: 'mysterious secret hooded scholars meeting in ancient underground chamber 3d',
+        fallback: 'https://images.unsplash.com/photo-1514539079130-25950c84af65?auto=format&fit=crop&w=600&q=80',
+        duration: '12s'
+      },
+      {
+        title: 'Scene 5: सब्सक्राइब & रहस्य (00:52 - 01:00)',
+        dialogue: '"क्या आप इस रहस्य पर विश्वास करते हैं? फॉलो करें और जानिए और भी ऐतिहासिक राज!"',
+        prompt: 'golden ancient ashoka pillar glowing under starry night sky 3d render',
+        fallback: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=600&q=80',
+        duration: '8s'
+      }
+    ]
+  },
+  scifi: {
+    title: 'जब इंसान AI के गुलाम बनेंगे (Year 2050 Singularity)',
+    category: 'Sci-Fi Future',
+    sprite: '🤖',
+    spriteName: 'Cyber Bot',
+    scenes: [
+      {
+        title: 'Scene 1: 2050 का भविष्य (00:00 - 00:10)',
+        dialogue: '"साल 2050... जब दुनिया की सभी सरकारें और कानून सुपर AI संभाल रहा था।"',
+        prompt: 'futuristic cyberpunk neo city year 2050 flying cars neon lights 3d render',
+        fallback: 'https://images.unsplash.com/photo-1508739773434-c26b3d09e071?auto=format&fit=crop&w=600&q=80',
+        duration: '10s'
+      },
+      {
+        title: 'Scene 2: सोच पर भी पाबंदी (00:10 - 00:25)',
+        dialogue: '"इंसानों के दिमाग में न्यूरालिंक चिप्स थे— AI हर इंसान की अगली सोच पहले ही जान लेता था।"',
+        prompt: 'human brain connected with glowing digital cyber neural network 3d futuristic',
+        fallback: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=600&q=80',
+        duration: '15s'
+      },
+      {
+        title: 'Scene 3: आखिरी विद्रोही (00:25 - 00:40)',
+        dialogue: '"लेकिन जमीन के 500 मीटर नीचे कुछ लोगों ने AI का सेंट्रल कोड हैक कर लिया!"',
+        prompt: 'underground rebel hacker base glowing holographic computer screens 3d',
+        fallback: 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=600&q=80',
+        duration: '15s'
+      },
+      {
+        title: 'Scene 4: AI का आखिरी जवाब (00:40 - 00:52)',
+        dialogue: '"तभी स्क्रीन पर मैसेज आया— \'मैंने ही तुम्हें ये कोड हैक करने दिया था!\'"',
+        prompt: 'giant glowing red AI robot eye looking directly cinematic scifi 3d',
+        fallback: 'https://images.unsplash.com/photo-1485827404703-89b55fcc595e?auto=format&fit=crop&w=600&q=80',
+        duration: '12s'
+      },
+      {
+        title: 'Scene 5: क्या इंसान जीतेंगे? (00:52 - 01:00)',
+        dialogue: '"क्या AI सच में दुनिया पर राज करेगा? अपनी राय कमेंट करें और सब्सक्राइब करें!"',
+        prompt: 'futuristic human vs robot handshake cyberpunk 3d render vibrant',
+        fallback: 'https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=600&q=80',
+        duration: '8s'
+      }
+    ]
+  },
+  motivation: {
+    title: 'गरीब चाय वाले से 100 करोड़ का साम्राज्य (Rags to Riches)',
+    category: 'Life Motivation',
+    sprite: '👦',
+    spriteName: 'Anime Hero',
+    scenes: [
+      {
+        title: 'Scene 1: सड़क किनारे चाय की दुकान (00:00 - 00:10)',
+        dialogue: '"सड़क किनारे 10 रुपये की चाय बेचने वाले इस लड़के का हर कोई मजाक उड़ाता था..."',
+        prompt: 'young poor indian boy making tea roadside stall rain night emotional 3d',
+        fallback: 'https://images.unsplash.com/photo-1544717305-2782549b5136?auto=format&fit=crop&w=600&q=80',
+        duration: '10s'
+      },
+      {
+        title: 'Scene 2: रात को कोडिंग की पढ़ाई (00:10 - 00:25)',
+        dialogue: '"लेकिन रात को जब सब सो जाते थे, वो टूटे हुए फोन पर AI कोडिंग सीखता था।"',
+        prompt: 'determined young student studying on glowing laptop in small dark room 3d',
+        fallback: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=600&q=80',
+        duration: '15s'
+      },
+      {
+        title: 'Scene 3: पहला वायरल ऐप (00:25 - 00:40)',
+        dialogue: '"3 साल की लगातार मेहनत के बाद उसके बनाए ऐप ने पहले ही दिन 10 लाख डाउनलोड्स पार किए!"',
+        prompt: 'mobile app going viral rocket launch glowing charts success 3d render',
+        fallback: 'https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=600&q=80',
+        duration: '15s'
+      },
+      {
+        title: 'Scene 4: आज का करोड़पति (00:40 - 00:52)',
+        dialogue: '"आज वही लड़का 200 लोगों को नौकरी देता है और 100 करोड़ की कंपनी का मालिक है!"',
+        prompt: 'young successful modern tech entrepreneur standing in glass skyscraper office 3d',
+        fallback: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=600&q=80',
+        duration: '12s'
+      },
+      {
+        title: 'Scene 5: कभी हार मत मानो (00:52 - 01:00)',
+        dialogue: '"मेहनत इतनी खामोशी से करो कि सफलता शोर मचा दे! अगर सहमत हो तो लाइक करो!"',
+        prompt: 'golden sunrise over modern city skyline inspiring victory 3d render',
+        fallback: 'https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=600&q=80',
+        duration: '8s'
+      }
+    ]
+  },
+  comedy: {
+    title: 'चालाक पति और गुस्से वाली पत्नी (Funny Comedy Banter)',
+    category: 'Funny Cartoon',
+    sprite: '😹',
+    spriteName: 'Meme Cat',
+    scenes: [
+      {
+        title: 'Scene 1: पत्नी का तीखा सवाल (00:00 - 00:10)',
+        dialogue: '"पत्नी ने गुस्से में पूछा— \'अगर मैं खो गई तो तुम क्या करोगे?\'"',
+        prompt: 'funny angry cartoon wife shouting funny expression 3d render vibrant',
+        fallback: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80',
+        duration: '10s'
+      },
+      {
+        title: 'Scene 2: पति का मासूम जवाब (00:10 - 00:25)',
+        dialogue: '"पति ने कहा— \'अरे मैं तो अखबार में बड़ा सा विज्ञापन दूंगा!\'"',
+        prompt: 'funny cartoon husband smiling wearing sunglasses funny meme 3d',
+        fallback: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80',
+        duration: '15s'
+      },
+      {
+        title: 'Scene 3: विज्ञापन में क्या लिखोगे? (00:25 - 00:40)',
+        dialogue: '"पत्नी खुश होकर बोली— \'सच में? क्या लिखोगे विज्ञापन में?\'"',
+        prompt: 'curious happy cartoon wife smiling meme expression 3d colorful',
+        fallback: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=600&q=80',
+        duration: '15s'
+      },
+      {
+        title: 'Scene 4: महा-मजेदार पंचलाइन (00:40 - 00:52)',
+        dialogue: '"पति बोला— \'जो भी इसे ढूंढे... वो इसे हमेशा अपने पास ही रखे!\' 🤣"',
+        prompt: 'hilarious running cartoon husband funny reaction meme explosion 3d',
+        fallback: 'https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?auto=format&fit=crop&w=600&q=80',
+        duration: '12s'
+      },
+      {
+        title: 'Scene 5: सब्सक्राइब करो (00:52 - 01:00)',
+        dialogue: '"हंसते-हंसते लोटपोट हो गए? अपने दोस्तों को शेयर करो और फॉलो करो!"',
+        prompt: 'funny laughing cartoon characters crying with tears of joy meme 3d',
+        fallback: 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=600&q=80',
+        duration: '8s'
+      }
+    ]
+  }
+};
+
+function renderStoryScenes() {
+  const container = document.getElementById('story-scenes-container');
+  if (!container) return;
+  
+  const p = storyPresets[activeStoryKey];
+  if (!p) return;
+
+  container.innerHTML = '';
+  p.scenes.forEach((s, idx) => {
+    const card = document.createElement('div');
+    card.style.cssText = 'background:var(--bg-input);border:1px solid var(--border-subtle);border-radius:var(--radius-md);padding:12px;display:flex;gap:12px;align-items:center';
+    
+    const primaryImg = `https://image.pollinations.ai/prompt/${encodeURIComponent(s.prompt)}?width=300&height=500&nologo=true`;
+    const fallbackImg = s.fallback || 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=600&q=80';
+
+    card.innerHTML = `
+      <div style="width:75px;height:105px;border-radius:var(--radius-sm);overflow:hidden;background:#0f172a;flex-shrink:0;position:relative;box-shadow:0 2px 6px rgba(0,0,0,0.15)">
+        <img src="${primaryImg}" onerror="this.onerror=null; this.src='${fallbackImg}';" style="width:100%;height:100%;object-fit:cover" alt="Scene ${idx+1}" />
+        <span style="position:absolute;bottom:2px;right:2px;background:rgba(0,0,0,0.8);color:#fff;font-size:8px;padding:1px 4px;border-radius:2px">${s.duration}</span>
+      </div>
+      <div style="flex:1">
+        <div class="flex justify-between items-center mb-xs">
+          <div class="text-xs font-semibold text-primary">${s.title}</div>
+          <button class="btn btn-ghost btn-xs" onclick="previewStoryScene(${idx})">👁️ View in Player</button>
+        </div>
+        <textarea class="form-control text-xs" style="min-height:48px;font-size:11px;padding:6px 8px;margin-bottom:6px" oninput="storyPresets['${activeStoryKey}'].scenes[${idx}].dialogue=this.value">${s.dialogue}</textarea>
+        <div class="text-xs text-muted" style="font-size:10px">🎨 Visual Prompt: <em>${s.prompt.slice(0, 55)}...</em></div>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+
+  // Update simulator with Scene 1
+  previewStoryScene(0);
+}
+
+function previewStoryScene(idx) {
+  const p = storyPresets[activeStoryKey];
+  if (!p || !p.scenes[idx]) return;
+  const s = p.scenes[idx];
+
+  currentStoryScene = idx;
+  const img = document.getElementById('sim-bg-img');
+  if (img) {
+    const primaryImg = `https://image.pollinations.ai/prompt/${encodeURIComponent(s.prompt)}?width=720&height=1280&nologo=true`;
+    const fallbackImg = s.fallback || 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=600&q=80';
+    img.onerror = function() {
+      this.onerror = null;
+      this.src = fallbackImg;
+    };
+    img.src = primaryImg;
+  }
+
+  const badge = document.getElementById('sim-scene-badge');
+  if (badge) badge.textContent = `Scene ${idx+1} / 5`;
+
+  const cap = document.getElementById('sim-caption-box');
+  if (cap) cap.textContent = s.dialogue;
+}
+
+function loadStoryPreset(key) {
+  activeStoryKey = key;
+  document.querySelectorAll('#preset-horror, #preset-history, #preset-scifi, #preset-motivation, #preset-comedy').forEach(c => {
+    c.classList.remove('selected');
+  });
+  const sel = document.getElementById(`preset-${key}`);
+  if (sel) sel.classList.add('selected');
+
+  renderStoryScenes();
+  showToast('success', 'Story Template Loaded', storyPresets[key].title);
+}
+
+function pickCharacterSprite(el, id, emoji, name) {
+  document.querySelectorAll('#sprite-grid .settings-provider').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  activeSpriteEmoji = emoji;
+  
+  const lbl = document.getElementById('active-sprite-label');
+  if (lbl) lbl.textContent = `${emoji} ${name} (Bouncing Active)`;
+
+  const simEmoji = document.getElementById('sim-sprite-emoji');
+  if (simEmoji) simEmoji.textContent = emoji;
+
+  // Trigger bounce animation
+  const sprite = document.getElementById('sim-character-sprite');
+  if (sprite) {
+    sprite.style.transform = 'translateY(-12px) scale(1.15)';
+    setTimeout(() => sprite.style.transform = 'translateY(0) scale(1)', 300);
+  }
+
+  showToast('info', '2D Character Selected', `${emoji} ${name} set as Narrator Sprite`);
+}
+
+function previewStoryScene(idx) {
+  const p = storyPresets[activeStoryKey];
+  if (!p || !p.scenes[idx]) return;
+  const s = p.scenes[idx];
+
+  currentStoryScene = idx;
+  const img = document.getElementById('sim-bg-img');
+  if (img) {
+    img.src = `https://image.pollinations.ai/prompt/${encodeURIComponent(s.prompt)}?width=720&height=1280&nologo=true`;
+  }
+
+  const badge = document.getElementById('sim-scene-badge');
+  if (badge) badge.textContent = `Scene ${idx+1} / 5`;
+
+  const cap = document.getElementById('sim-caption-box');
+  if (cap) cap.textContent = s.dialogue;
+}
+
+function toggleStoryPlayback() {
+  const overlay = document.getElementById('sim-play-overlay');
+  const btn = document.getElementById('story-play-btn');
+  const badge = document.getElementById('story-sim-badge');
+  const sprite = document.getElementById('sim-character-sprite');
+
+  if (isStoryPlaying) {
+    // Stop
+    isStoryPlaying = false;
+    if (storySimInterval) clearInterval(storySimInterval);
+    if (overlay) overlay.style.display = 'flex';
+    if (btn) btn.textContent = '▶ Play Preview';
+    if (badge) { badge.className = 'badge badge-green'; badge.textContent = '● Paused'; }
+    showToast('info', 'Story Paused', 'Paused simulator playback');
+  } else {
+    // Play
+    isStoryPlaying = true;
+    if (overlay) overlay.style.display = 'none';
+    if (btn) btn.textContent = '⏸️ Pause';
+    if (badge) { badge.className = 'badge badge-cyan'; badge.textContent = '● Playing Story'; }
+    showToast('success', 'Story Simulator Live', 'Auto-swapping 5 scenes & animated sprite!');
+
+    playSyntheticMusic('dramatic');
+
+    // Bounce sprite
+    let bounceCount = 0;
+    storySimInterval = setInterval(() => {
+      bounceCount++;
+      
+      // Bouncy sprite talk animation
+      if (sprite) {
+        sprite.style.transform = bounceCount % 2 === 0 ? 'translateY(-10px) scale(1.1)' : 'translateY(0) scale(1)';
+      }
+
+      // Transition to next scene every 4 seconds
+      if (bounceCount % 4 === 0) {
+        currentStoryScene = (currentStoryScene + 1) % 5;
+        previewStoryScene(currentStoryScene);
+        playSyntheticMusic('lofi');
+      }
+    }, 1000);
+  }
+}
+
+function restartStoryPlayback() {
+  currentStoryScene = 0;
+  previewStoryScene(0);
+  if (!isStoryPlaying) {
+    toggleStoryPlayback();
+  }
+}
+
+function generateStoryVideo() {
+  showToast('info', 'Rendering Story Video', 'TTS Audio → 5 Scene Images → Subtitles → Compositing');
+  setTimeout(() => {
+    showToast('success', 'Story Video Ready!', 'Rendered 1080x1920 MP4 with animated character sprite');
+    openVideoPreviewModal(storyPresets[activeStoryKey].title);
+  }, 2000);
+}
+
+function exportStoryVideo() {
+  showToast('success', 'Exporting Story Video', 'Downloading high-resolution MP4 (1080x1920)...');
+}
+
+function sendStoryToPublisher() {
+  showToast('success', 'Sent to Publisher', 'Story queued for multi-channel publishing');
+  setTimeout(() => navigate('publisher'), 600);
+}
+
+function resetStoryScenes() {
+  renderStoryScenes();
+  showToast('info', 'Story Reset', 'Reloaded default scene storyboard');
+}
+
+function regenerateAllSceneImages() {
+  showToast('info', 'Regenerating AI Scenes', 'Generating new 3D visual variations for all 5 scenes...');
+  renderStoryScenes();
+}
 let selectedVisualStyle = 'funny-meme';
 
 function setPresetTopic(topic) {
