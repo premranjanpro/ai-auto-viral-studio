@@ -2443,9 +2443,60 @@ function createNewTenant() {
 }
 
 /* ─── Global Router Listener & Initialization ────────────── */
+async function syncWithDatabase() {
+  try {
+    // 1. Sync User Session & Permissions
+    const authRes = await fetch('/api/auth/current-user');
+    if (authRes.ok) {
+      const authData = await authRes.json();
+      if (authData.user) {
+        saasState.currentUser = authData.user;
+        if (authData.tenant) {
+          const tIdx = saasState.tenants.findIndex(t => t.id === authData.tenant.id);
+          if (tIdx >= 0) saasState.tenants[tIdx] = { ...saasState.tenants[tIdx], ...authData.tenant };
+        }
+        applyMenuPermissions();
+      }
+    }
+
+    // 2. Sync Tenants from DB
+    const tenantsRes = await fetch('/api/admin/tenants');
+    if (tenantsRes.ok) {
+      const tData = await tenantsRes.json();
+      if (tData.tenants && tData.tenants.length > 0) {
+        saasState.tenants = tData.tenants.map(t => ({
+          id: t.id,
+          name: t.companyName || t.name,
+          domain: `${t.subdomain || 'app'}.autoviral.studio`,
+          email: t.adminEmail || t.email,
+          plan: t.planId || t.plan || 'starter',
+          used: t.videosUsedCurrentMonth !== undefined ? t.videosUsedCurrentMonth : t.used || 0,
+          limit: t.videoLimitMonthly || t.limit || 10,
+          status: t.status || 'ACTIVE',
+          overrides: t.overrides || {}
+        }));
+        renderTenantsTable();
+      }
+    }
+
+    // 3. Sync Real Video Records & Usage
+    const vidsRes = await fetch('/api/videos');
+    if (vidsRes.ok) {
+      const vData = await vidsRes.json();
+      if (vData.usage) {
+        const usageEl = document.getElementById('stat-videos-count');
+        if (usageEl) usageEl.textContent = `${vData.usage.used} / ${vData.usage.limit > 9000 ? '∞' : vData.usage.limit}`;
+      }
+    }
+  } catch(e) {
+    // Standalone fallback
+  }
+}
+
 function handleInitialRoute() {
   initTheme();
   applyMenuPermissions();
+  syncWithDatabase();
 
   let route = 'dashboard';
   let tab = null;

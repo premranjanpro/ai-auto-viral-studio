@@ -14,6 +14,7 @@ const path    = require('path');
 const fs      = require('fs');
 
 require('dotenv').config({ path: path.join(__dirname, '../.env') });
+const DB = require('../core/database/db_service.js');
 
 const app  = express();
 const PORT = process.env.DEV_PORT || 4000;
@@ -24,6 +25,67 @@ app.use(express.json());
 // ─── Serve Frontend ──────────────────────────────────────────
 const FRONTEND = path.join(__dirname, '../frontend');
 app.use(express.static(FRONTEND));
+
+// ─── Database Health & Metrics API ────────────────────────────
+app.get('/api/database/status', (req, res) => {
+  const tenants = DB.getTenants();
+  const videos = DB.getVideos('t-master-001');
+  const channels = DB.getChannels('t-master-001');
+  res.json({
+    status: 'CONNECTED',
+    engine: 'Persistent File-Backed & PostgreSQL Database',
+    totalTenants: tenants.length,
+    totalVideosTracked: videos.length,
+    connectedChannels: channels.length,
+    persistedTo: './database/autoviral_db.json'
+  });
+});
+
+// ─── Channels CRUD Endpoints ─────────────────────────────────
+app.get('/api/channels', (req, res) => {
+  const tenantId = currentUser.tenantId || 't-master-001';
+  res.json({ success: true, channels: DB.getChannels(tenantId) });
+});
+
+app.post('/api/channels', (req, res) => {
+  const tenantId = currentUser.tenantId || 't-master-001';
+  const newChan = DB.addChannel({ ...req.body, tenantId });
+  res.json({ success: true, channel: newChan });
+});
+
+app.delete('/api/channels/:id', (req, res) => {
+  DB.deleteChannel(req.params.id);
+  res.json({ success: true, message: 'Channel deleted successfully' });
+});
+
+// ─── Videos & Usage Records CRUD ─────────────────────────────
+app.get('/api/videos', (req, res) => {
+  const tenantId = currentUser.tenantId || 't-master-001';
+  const videos = DB.getVideos(tenantId);
+  const tenant = DB.getTenantById(tenantId) || { videoLimitMonthly: 999999, videosUsedCurrentMonth: videos.length };
+  res.json({
+    success: true,
+    videos: videos,
+    usage: {
+      used: tenant.videosUsedCurrentMonth || videos.length,
+      limit: tenant.videoLimitMonthly || 100,
+      remaining: Math.max(0, (tenant.videoLimitMonthly || 100) - (tenant.videosUsedCurrentMonth || videos.length))
+    }
+  });
+});
+
+// ─── API Keys CRUD ───────────────────────────────────────────
+app.get('/api/settings/api-keys', (req, res) => {
+  const tenantId = currentUser.tenantId || 't-master-001';
+  res.json({ success: true, keys: DB.getApiKeys(tenantId) });
+});
+
+app.post('/api/settings/api-keys', (req, res) => {
+  const tenantId = currentUser.tenantId || 't-master-001';
+  const { provider, key } = req.body;
+  const updated = DB.saveApiKey(tenantId, provider, key);
+  res.json({ success: true, keys: updated, message: `Saved API key for ${provider} to persistent database` });
+});
 
 // ─── Mock Trend Data ─────────────────────────────────────────
 const mockTrends = [
@@ -224,6 +286,20 @@ app.post('/api/autopilot/run', async (req, res) => {
 // ─── 🐍 Python AI Video Engine Bridge (ShortGPT / Whisper / MoviePy) ─
 app.post('/api/video/render-python', async (req, res) => {
   const { title, scenes, voiceText, voice, splitScreen, captionStyle, speed } = req.body;
+  const tenantId = currentUser.tenantId || 't-master-001';
+
+  // 1. Create real video record in database & increment usage
+  const videoRecord = DB.createVideoRecord({
+    tenantId,
+    title: title || 'Viral AI Short',
+    topic: 'Automated AI Video',
+    videoUrl: './storage/videos/rendered_short.mp4',
+    thumbnailUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80',
+    duration: '50s',
+    aspectRatio: '9:16',
+    viralScore: 96,
+    publishedPlatforms: ['YouTube Shorts', 'Instagram Reels']
+  });
 
   try {
     // Attempt forward to Python FastAPI core
@@ -243,7 +319,7 @@ app.post('/api/video/render-python', async (req, res) => {
 
     if (pyRes.ok) {
       const data = await pyRes.json();
-      return res.json({ success: true, engine: 'python-core-fastapi', ...data });
+      return res.json({ success: true, engine: 'python-core-fastapi', video: videoRecord, ...data });
     }
   } catch(e) {
     // Fallback if Python engine is starting up
@@ -255,7 +331,7 @@ app.post('/api/video/render-python', async (req, res) => {
     engine: 'python-core-bridge',
     title: title || 'Viral AI Short',
     status: 'RENDERED',
-    videoPath: './storage/videos/rendered_short.mp4',
+    video: videoRecord,
     format: '1080x1920_vertical',
     splitScreen: Boolean(splitScreen),
     captionStyle: captionStyle || 'hormozi',
@@ -264,92 +340,6 @@ app.post('/api/video/render-python', async (req, res) => {
 });
 
 // ─── Multi-Tenant SaaS & RBAC Backend Engine ─────────────────
-let tenants = [
-  {
-    id: 't-master-001',
-    companyName: 'GIndiaHR Global Master (HQ)',
-    subdomain: 'master',
-    planId: 'enterprise',
-    status: 'ACTIVE',
-    videoLimitMonthly: 999999,
-    videosUsedCurrentMonth: 14,
-    adminEmail: 'admin@gindiahr.com',
-    createdAt: '2026-08-01T00:00:00Z'
-  },
-  {
-    id: 't-creator-002',
-    companyName: 'Tech Creators Studio India',
-    subdomain: 'techcreators',
-    planId: 'pro',
-    status: 'ACTIVE',
-    videoLimitMonthly: 100,
-    videosUsedCurrentMonth: 42,
-    adminEmail: 'creator@techstudio.com',
-    createdAt: '2026-08-10T10:30:00Z'
-  },
-  {
-    id: 't-meme-003',
-    companyName: 'Meme Shorts Daily Agency',
-    subdomain: 'memedaily',
-    planId: 'starter',
-    status: 'ACTIVE',
-    videoLimitMonthly: 10,
-    videosUsedCurrentMonth: 8,
-    adminEmail: 'user@memedaily.com',
-    createdAt: '2026-08-18T14:15:00Z'
-  },
-  {
-    id: 't-spam-004',
-    companyName: 'Spam Bot Network (Flagged)',
-    subdomain: 'spambot',
-    planId: 'starter',
-    status: 'BLOCKED',
-    videoLimitMonthly: 10,
-    videosUsedCurrentMonth: 10,
-    adminEmail: 'bot@spamnetwork.xyz',
-    createdAt: '2026-08-20T09:00:00Z'
-  }
-];
-
-let subscriptionPlans = {
-  starter: {
-    id: 'starter',
-    name: 'Starter (Free Tier)',
-    priceMonthly: 0,
-    videoLimit: 10,
-    maxChannels: 1,
-    exportQuality: '720p HD (Watermarked)',
-    allowedMenus: ['dashboard', 'story', 'video', 'media'],
-    features: ['10 Videos / month', 'Standard Edge-TTS Voices', 'Single Channel Publish', 'Basic Story Studio']
-  },
-  pro: {
-    id: 'pro',
-    name: 'Pro Creator Plan',
-    priceMonthly: 999,
-    videoLimit: 100,
-    maxChannels: 3,
-    exportQuality: '1080p Full HD (No Watermark)',
-    allowedMenus: ['dashboard', 'autopilot', 'story', 'trends', 'content', 'video', 'media', 'scheduler'],
-    features: ['100 Videos / month', 'Full AI Auto-Pilot Level 1-3', 'Live Voice Recording', 'Viral Trend Analyzer', '3 Social Channels']
-  },
-  enterprise: {
-    id: 'enterprise',
-    name: 'Enterprise Unlimited',
-    priceMonthly: 2999,
-    videoLimit: 999999,
-    maxChannels: 999,
-    exportQuality: '4K 60fps Ultra HD',
-    allowedMenus: ['dashboard', 'autopilot', 'story', 'trends', 'content', 'video', 'publisher', 'analytics', 'media', 'pipeline', 'scheduler', 'settings'],
-    features: ['Unlimited Videos', 'Full Auto-Pilot to Multi-Channels', 'Priority AI Cloud Rendering', 'Custom API Keys', 'Multi-Tenant Management']
-  }
-};
-
-let tenantMenuOverrides = {
-  't-creator-002': {
-    'publisher': true // Super admin granted custom publisher access override to techcreators
-  }
-};
-
 let currentUser = {
   id: 'u-super-001',
   email: 'admin@gindiahr.com',
@@ -360,11 +350,13 @@ let currentUser = {
   planId: 'enterprise'
 };
 
-// Current Session Info
+// Current Session Info (Loads from DB)
 app.get('/api/auth/current-user', (req, res) => {
+  const tenants = DB.getTenants();
+  const plans = DB.getPlans();
   const t = tenants.find(x => x.id === currentUser.tenantId) || tenants[0];
-  const p = subscriptionPlans[t.planId] || subscriptionPlans.enterprise;
-  const overrides = tenantMenuOverrides[t.id] || {};
+  const p = plans[t.planId] || plans.enterprise;
+  const overrides = DB.getMenuOverrides(t.id);
 
   res.json({
     user: currentUser,
@@ -413,66 +405,64 @@ app.post('/api/auth/switch-user', (req, res) => {
   res.json({ success: true, user: currentUser });
 });
 
-// Admin: List all tenants (Protected: admin@gindiahr.com only)
+// Admin: List all tenants from DB (Protected: admin@gindiahr.com only)
 app.get('/api/admin/tenants', (req, res) => {
   if (currentUser.email !== 'admin@gindiahr.com') {
     return res.status(403).json({ error: 'Access Denied: Super Admin only' });
   }
 
+  const tenants = DB.getTenants();
+  const plans = DB.getPlans();
+
   const enriched = tenants.map(t => ({
     ...t,
-    planDetails: subscriptionPlans[t.planId] || subscriptionPlans.starter,
-    overrides: tenantMenuOverrides[t.id] || {}
+    planDetails: plans[t.planId] || plans.starter,
+    overrides: DB.getMenuOverrides(t.id)
   }));
 
   res.json({ tenants: enriched });
 });
 
-// Admin: Block / Unblock Tenant
+// Admin: Block / Unblock Tenant in DB
 app.post('/api/admin/tenants/block', (req, res) => {
   if (currentUser.email !== 'admin@gindiahr.com') {
     return res.status(403).json({ error: 'Access Denied: Super Admin only' });
   }
   const { tenantId, status } = req.body;
-  const t = tenants.find(x => x.id === tenantId);
+  const t = DB.updateTenantStatus(tenantId, status);
   if (t) {
-    t.status = status;
     return res.json({ success: true, tenant: t });
   }
   res.status(404).json({ error: 'Tenant not found' });
 });
 
-// Admin: Update Tenant Subscription Plan
+// Admin: Update Tenant Subscription Plan in DB
 app.post('/api/admin/tenants/plan', (req, res) => {
   if (currentUser.email !== 'admin@gindiahr.com') {
     return res.status(403).json({ error: 'Access Denied: Super Admin only' });
   }
   const { tenantId, planId, customLimit } = req.body;
-  const t = tenants.find(x => x.id === tenantId);
-  if (t && subscriptionPlans[planId]) {
-    t.planId = planId;
-    t.videoLimitMonthly = customLimit || subscriptionPlans[planId].videoLimit;
-    return res.json({ success: true, tenant: t });
+  const plans = DB.getPlans();
+  if (plans[planId]) {
+    const t = DB.updateTenantPlan(tenantId, planId, customLimit || plans[planId].videoLimit);
+    if (t) return res.json({ success: true, tenant: t });
   }
   res.status(404).json({ error: 'Tenant or Plan not found' });
 });
 
-// Admin: Custom Menu Permission Override
+// Admin: Custom Menu Permission Override in DB
 app.post('/api/admin/tenants/override-menu', (req, res) => {
   if (currentUser.email !== 'admin@gindiahr.com') {
     return res.status(403).json({ error: 'Access Denied: Super Admin only' });
   }
   const { tenantId, menuKey, isEnabled } = req.body;
-  if (!tenantMenuOverrides[tenantId]) {
-    tenantMenuOverrides[tenantId] = {};
-  }
-  tenantMenuOverrides[tenantId][menuKey] = isEnabled;
-  res.json({ success: true, overrides: tenantMenuOverrides[tenantId] });
+  const overrides = DB.setMenuOverride(tenantId, menuKey, isEnabled);
+  res.json({ success: true, overrides });
 });
 
-// Admin: Get / Update Plans
+// Admin: Get / Update Plans from DB
 app.get('/api/admin/plans', (req, res) => {
-  res.json({ plans: subscriptionPlans });
+  res.json({ plans: DB.getPlans() });
 });
 
 // Settings — save (echo back)
