@@ -1365,3 +1365,21 @@ tbody td:first-child { color: var(--text-primary); font-weight: 600; }
 .hint-card strong {
   color: var(--accent-cyan);
 }
+
+/* ─── Viral Meme Reaction Cam Overlay ──────────────────────── */
+@keyframes reactionPop {
+  0%   { transform: scale(0) rotate(-10deg); opacity: 0; }
+  60%  { transform: scale(1.15) rotate(4deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+.reaction-cam-active {
+  animation: reactionPop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+/* ─── AI Retention Heatmap Timeline ────────────────────────── */
+.retention-zone-hook   { background: linear-gradient(180deg, #10b981, #059669); }
+.retention-zone-middle { background: linear-gradient(180deg, #38bdf8, #0284c7); }
+.retention-zone-spike  { background: linear-gradient(180deg, #f59e0b, #d97706); }
+.retention-zone-loop   { background: linear-gradient(180deg, #ec4899, #be185d); }
+

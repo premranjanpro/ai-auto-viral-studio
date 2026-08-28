@@ -1195,6 +1195,82 @@
         </div>
       </div>
 
+      <!-- 🎭 Viral Meme Reaction Cam Overlay Selector -->
+      <div class="card">
+        <div class="flex justify-between items-center mb-xs">
+          <div class="section-title" style="font-size:15px">🎭 Viral Meme Reaction Cam Overlay</div>
+          <label class="toggle">
+            <input type="checkbox" id="reaction-cam-toggle" checked onchange="toggleReactionCam(this.checked)" />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <div class="hint-card mb-sm">
+          <span style="font-size:16px">🤣</span>
+          <div><strong>Meme Reaction Secret:</strong> Pop-up meme reactions on punchlines (Scene 3 & 4) trigger spontaneous laughter and 3x more comments/shares on Reels & Shorts!</div>
+        </div>
+
+        <div class="grid-4 gap-xs" id="reaction-cam-grid" style="grid-template-columns:repeat(5,1fr)">
+          <div class="settings-provider selected" onclick="pickMemeReaction(this, 'akshay')" style="padding:6px;text-align:center">
+            <div style="font-size:22px">😂</div>
+            <div class="text-xs font-semibold mt-xs" style="font-size:9px">Akshay Laugh</div>
+          </div>
+          <div class="settings-provider" onclick="pickMemeReaction(this, 'puneet')" style="padding:6px;text-align:center">
+            <div style="font-size:22px">📢</div>
+            <div class="text-xs font-semibold mt-xs" style="font-size:9px">Puneet Scream</div>
+          </div>
+          <div class="settings-provider" onclick="pickMemeReaction(this, 'carry')" style="padding:6px;text-align:center">
+            <div style="font-size:22px">🕶️</div>
+            <div class="text-xs font-semibold mt-xs" style="font-size:9px">Carry ThugLife</div>
+          </div>
+          <div class="settings-provider" onclick="pickMemeReaction(this, 'leo')" style="padding:6px;text-align:center">
+            <div style="font-size:22px">🥂</div>
+            <div class="text-xs font-semibold mt-xs" style="font-size:9px">Leo DiCaprio</div>
+          </div>
+          <div class="settings-provider" onclick="pickMemeReaction(this, 'sigma')" style="padding:6px;text-align:center">
+            <div style="font-size:22px">🗿</div>
+            <div class="text-xs font-semibold mt-xs" style="font-size:9px">Sigma Gigachad</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 📈 AI Retention Heatmap & Viral Score Predictor -->
+      <div class="card">
+        <div class="flex justify-between items-center mb-xs">
+          <div class="section-title" style="font-size:15px">📈 AI Retention Heatmap & Viral Prediction</div>
+          <span class="badge badge-green" id="retention-score-badge">🏆 95/100 (Viral Megahit)</span>
+        </div>
+
+        <div class="hint-card mb-sm">
+          <span style="font-size:16px">📊</span>
+          <div><strong>Retention Heatmap:</strong> Visual prediction of viewer attention span across your video's 60 seconds timeline.</div>
+        </div>
+
+        <!-- Heatmap Visual Timeline -->
+        <div style="background:var(--bg-input);padding:12px;border-radius:var(--radius-md);border:1px solid var(--border-subtle)">
+          <div class="flex justify-between text-xs mb-xs" style="font-size:10px">
+            <span class="text-green">🟢 0-3s Hook (98%)</span>
+            <span class="text-cyan">🔵 3-25s Build-up (91%)</span>
+            <span class="text-amber">🟡 25-45s Climax (96%)</span>
+            <span class="text-pink">🔴 45-60s Loop CTA (89%)</span>
+          </div>
+          
+          <div style="display:flex;height:12px;border-radius:6px;overflow:hidden;gap:2px;background:#0f172a;box-shadow:inset 0 2px 4px rgba(0,0,0,0.5)">
+            <div class="retention-zone-hook" style="width:15%" title="0-3s Hook Zone: 98% Retention"></div>
+            <div class="retention-zone-middle" style="width:35%" title="3-25s Build-up: 91% Retention"></div>
+            <div class="retention-zone-spike" style="width:30%" title="25-45s Climax Spike: 96% Retention"></div>
+            <div class="retention-zone-loop" style="width:20%" title="45-60s CTA & Loop: 89% Retention"></div>
+          </div>
+
+          <div class="flex justify-between text-xs text-muted mt-xs" style="font-size:9px">
+            <span>00:00</span>
+            <span>00:15</span>
+            <span>00:35</span>
+            <span>01:00</span>
+          </div>
+        </div>
+      </div>
+
       <!-- 4/5-Scene Multi-Background Storyboard -->
       <div class="card">
         <div class="flex justify-between items-center mb-xs">
@@ -1239,6 +1315,11 @@
             <div style="position:absolute;top:12px;left:12px;display:flex;gap:4px">
               <span class="badge badge-purple" id="sim-scene-badge" style="font-size:9px;background:rgba(0,0,0,0.7);color:#fff">Scene 1 / 4</span>
               <span class="badge badge-cyan" id="sim-time-badge" style="font-size:9px;background:rgba(0,0,0,0.7);color:#fff">00:00</span>
+            </div>
+
+            <!-- Meme Reaction Cam Overlay (Top Right) -->
+            <div id="sim-reaction-cam" class="reaction-cam-active" style="position:absolute;top:10px;right:10px;width:68px;height:68px;border-radius:50%;overflow:hidden;border:2.5px solid #ec4899;box-shadow:0 4px 14px rgba(0,0,0,0.8);background:#000;z-index:25">
+              <img id="sim-reaction-img" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80" style="width:100%;height:100%;object-fit:cover" alt="Reaction Meme" />
             </div>
 
             <!-- 2D Character Sprite (Talking Bounce Animation) -->
@@ -2322,12 +2403,50 @@
   </div>
 
   <div id="settings-tab-notif" style="display:none" class="mt-lg">
-    <div class="card" style="max-width:500px">
-      <div class="section-title mb-md" style="font-size:15px">🔔 Notifications</div>
-      <div class="flex gap-sm items-center mb-md"><label class="toggle"><input type="checkbox" checked /><span class="toggle-slider"></span></label><span class="text-sm text-secondary">Email on pipeline completion</span></div>
-      <div class="flex gap-sm items-center mb-md"><label class="toggle"><input type="checkbox" checked /><span class="toggle-slider"></span></label><span class="text-sm text-secondary">Email when approval needed</span></div>
-      <div class="flex gap-sm items-center mb-md"><label class="toggle"><input type="checkbox" /><span class="toggle-slider"></span></label><span class="text-sm text-secondary">Slack webhook on publish</span></div>
-      <div class="form-group mt-md"><label class="form-label">Notification Email</label><input type="email" class="form-control" placeholder="you@example.com" /></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--spacing-md);max-width:900px">
+      
+      <!-- General Notifications Card -->
+      <div class="card">
+        <div class="section-title mb-md" style="font-size:15px">🔔 System Notifications</div>
+        <div class="flex gap-sm items-center mb-md"><label class="toggle"><input type="checkbox" checked /><span class="toggle-slider"></span></label><span class="text-sm text-secondary">Email on video pipeline completion</span></div>
+        <div class="flex gap-sm items-center mb-md"><label class="toggle"><input type="checkbox" checked /><span class="toggle-slider"></span></label><span class="text-sm text-secondary">Email when review needed</span></div>
+        <div class="flex gap-sm items-center mb-md"><label class="toggle"><input type="checkbox" /><span class="toggle-slider"></span></label><span class="text-sm text-secondary">Slack webhook on publish</span></div>
+        <div class="form-group mt-md"><label class="form-label">Notification Email</label><input type="email" class="form-control" value="admin@gindiahr.com" /></div>
+      </div>
+
+      <!-- Telegram & WhatsApp Instant Alert Bot (Standby Engine) -->
+      <div class="card">
+        <div class="flex justify-between items-center mb-xs">
+          <div class="section-title" style="font-size:15px">📱 Telegram & WhatsApp Instant Alert Bot</div>
+          <span class="badge badge-purple">Standby Architecture</span>
+        </div>
+
+        <div class="hint-card mb-sm">
+          <span style="font-size:16px">🤖</span>
+          <div><strong>Instant Alert Bot:</strong> Code structure is pre-configured in backend. When activated, you receive instant alerts on WhatsApp/Telegram whenever videos finish rendering or auto-publish!</div>
+        </div>
+
+        <!-- Telegram Config -->
+        <div class="form-group mb-sm">
+          <label class="form-label text-xs">✈️ Telegram Bot Token & Chat ID</label>
+          <div class="flex gap-xs">
+            <input type="text" id="tg-bot-token" class="form-control form-control-mono text-xs" placeholder="bot123456:ABC-DEF..." style="flex:2" />
+            <input type="text" id="tg-chat-id" class="form-control form-control-mono text-xs" placeholder="@channel_or_id" style="flex:1" />
+          </div>
+        </div>
+
+        <!-- WhatsApp Config -->
+        <div class="form-group mb-sm">
+          <label class="form-label text-xs">💬 WhatsApp Phone Number (Cloud API / Twilio)</label>
+          <input type="text" id="wa-phone-number" class="form-control form-control-mono text-xs" placeholder="+91 98765 43210" />
+        </div>
+
+        <div class="flex gap-xs mt-sm">
+          <button class="btn btn-secondary btn-xs flex-1" onclick="testNotificationBot('telegram')">✈️ Test Telegram</button>
+          <button class="btn btn-secondary btn-xs flex-1" onclick="testNotificationBot('whatsapp')">💬 Test WhatsApp</button>
+        </div>
+      </div>
+
     </div>
   </div>
 

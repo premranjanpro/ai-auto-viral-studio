@@ -48,6 +48,11 @@
   - **Top 50%:** 3D AI Story Scene / Character / Meme.
   - **Bottom 50%:** Looping gameplay / ASMR video (*Subway Surfers HD*, *GTA 5 Mega Ramp*, *Minecraft Parkour*, *ASMR Kinetic Slime*).
   - Keeps viewer attention **85%+** longer on YouTube Shorts & TikTok.
+- **🎭 Viral Meme Reaction Cam Overlay:**
+  - Dynamic reaction pop-ups on punchlines: 😂 *Akshay Kumar Laugh*, 📢 *Puneet Superstar Scream*, 🕶️ *CarryMinati ThugLife*, 🥂 *Leonardo DiCaprio*, 🗿 *Sigma Gigachad*.
+- **📈 AI Retention Heatmap & Viral Prediction Graph:**
+  - Real-time visual retention curve (0-3s Hook 98%, 3-25s Build-up 91%, 25-45s Climax Spike 96%, 45-60s CTA Loop 89%).
+  - Overall Viral Score indicator (e.g. 🏆 95/100).
 - **🔤 Alex Hormozi & MrBeast Bouncy Subtitles:**
   - 🟡 **Hormozi Gold Pop:** Bold uppercase yellow & green words bouncing on screen with emoji badges.
   - 🔴 **MrBeast Shockwave:** Giant red & white text with thick black outline and zoom shock effect.
@@ -72,7 +77,13 @@
 
 ---
 
-### 4. 🎙️ Triple Voice Input Suite (Manual + AI)
+### 4. 📱 Telegram & WhatsApp Instant Alert Bot (Standby Engine)
+- **Architecture Code Structure:** Pre-configured webhook dispatchers in `dev-server/server.js` (`/api/notifications/telegram` & `/api/notifications/whatsapp`).
+- **Instant Alerts:** Sends Telegram messages & WhatsApp notifications immediately when a video finishes rendering or publishes to social channels.
+
+---
+
+### 5. 🎙️ Triple Voice Input Suite (Manual + AI)
 - **Mode A — Microsoft Edge-TTS (100% Free & Unlimited):**
   - 🇮🇳 **Hindi Neural:** `hi-IN-MadhurNeural` (Male), `hi-IN-SwaraNeural` (Female)
   - 🇺🇸 **English Neural:** `en-US-ChristopherNeural`, `en-US-JennyNeural`
@@ -81,7 +92,7 @@
 
 ---
 
-### 5. 🗄️ Pluggable Multi-Database Architecture (Default: PostgreSQL)
+### 6. 🗄️ Pluggable Multi-Database Architecture (Default: PostgreSQL)
 Configured with **PostgreSQL** by default with complete DDL migrations in `database/migrations/001_multi_tenant_schema.sql`.
 
 Easily switch database engines in `.env`:

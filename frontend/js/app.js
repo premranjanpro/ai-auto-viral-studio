@@ -1170,6 +1170,55 @@ function pickGameplayLoop(el, type) {
   showToast('info', 'Gameplay Loop Changed', item.name);
 }
 
+// Meme Reaction Cam State
+let activeMemeReaction = 'akshay';
+let isReactionCamEnabled = true;
+
+const memeReactionMap = {
+  akshay: { name: '😂 Akshay Kumar Laugh', img: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80' },
+  puneet: { name: '📢 Puneet Superstar Scream', img: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80' },
+  carry:  { name: '🕶️ CarryMinati ThugLife', img: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&q=80' },
+  leo:    { name: '🥂 Leonardo DiCaprio Wine', img: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=200&q=80' },
+  sigma:  { name: '🗿 Sigma Gigachad Aura', img: 'https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=200&q=80' }
+};
+
+function toggleReactionCam(enabled) {
+  isReactionCamEnabled = enabled;
+  const overlay = document.getElementById('sim-reaction-cam');
+  if (overlay) overlay.style.display = enabled ? 'block' : 'none';
+  showToast(enabled ? 'success' : 'info', enabled ? 'Meme Reaction Cam Active' : 'Reaction Cam Disabled',
+    enabled ? 'Pop-up reaction triggers during punchlines' : 'Overlay removed');
+}
+
+function pickMemeReaction(el, type) {
+  document.querySelectorAll('#reaction-cam-grid .settings-provider').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  activeMemeReaction = type;
+
+  const item = memeReactionMap[type] || memeReactionMap.akshay;
+  const img = document.getElementById('sim-reaction-img');
+  if (img) img.src = item.img;
+
+  const overlay = document.getElementById('sim-reaction-cam');
+  if (overlay) {
+    overlay.classList.remove('reaction-cam-active');
+    void overlay.offsetWidth;
+    overlay.classList.add('reaction-cam-active');
+  }
+
+  showToast('info', 'Meme Reaction Selected', item.name);
+}
+
+function testNotificationBot(platform) {
+  if (platform === 'telegram') {
+    showToast('info', '✈️ Telegram Bot Triggered (Standby)', 
+      'Alert dispatch structure ready: "🎬 Video \'Mera Shahzada\' rendered & published to YouTube Shorts!"');
+  } else {
+    showToast('info', '💬 WhatsApp Bot Triggered (Standby)', 
+      'Cloud API webhook structure ready: "✅ Video published successfully to 3 connected channels!"');
+  }
+}
+
 function pickCaptionStyle(el, style) {
   document.querySelectorAll('#caption-style-grid .settings-provider').forEach(c => c.classList.remove('selected'));
   el.classList.add('selected');
