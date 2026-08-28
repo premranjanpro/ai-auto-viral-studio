@@ -1,0 +1,30 @@
+# 🚀 AI-AutoViral-Studio: Python AI Video Engine Dependencies
+# Run: pip install -r requirements.txt
+
+# Web & API Framework
+fastapi>=0.109.0
+uvicorn[standard]>=0.27.0
+pydantic>=2.5.0
+requests>=2.31.0
+aiohttp>=3.9.0
+
+# 🎙️ 100% Free Neural Voice & Audio
+edge-tts>=6.1.9
+pydub>=0.25.1
+
+# 📝 AI Word-Level Transcription & Subtitles
+faster-whisper>=1.0.0
+openai-whisper>=20231117
+
+# 🎬 Video Compositing & Processing (MoviePy + FFmpeg)
+moviepy>=1.0.3
+ffmpeg-python>=0.2.0
+imageio>=2.33.0
+imageio-ffmpeg>=0.4.9
+Pillow>=10.0.0
+numpy>=1.24.0
+
+# 🎨 Color & Font Utilities
+colorama>=0.4.6
+tqdm>=4.66.0
+python-dotenv>=1.0.0

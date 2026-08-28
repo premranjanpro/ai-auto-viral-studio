@@ -115,26 +115,28 @@ git clone https://github.com/premranjanpro/ai-auto-viral-studio.git
 cd ai-auto-viral-studio
 ```
 
-### 2. Install Dependencies
+### 2. Start Web & SaaS Dashboard (Node.js)
 ```bash
 npm install
-```
-
-### 3. Configure Environment
-Create `.env` based on `.env.example`:
-```env
-DEV_PORT=4000
-DB_TYPE=postgres
-AI_PROVIDER=groq
-AI_API_KEY=your_free_groq_key_here
-```
-
-### 4. Start the Development Server
-```bash
 cd dev-server
 node server.js
 ```
 Open **[http://localhost:4000](http://localhost:4000)** in your browser.
+
+---
+
+### 🐍 3. Start Python AI Video Engine (Optional / Advanced GPU Rendering)
+For local word-level **Whisper** transcription, **MoviePy 9:16 vertical video compositing**, and **Edge-TTS**:
+
+```bash
+cd python-core
+# Install dependencies:
+setup_env.bat        # (Or: pip install -r requirements.txt)
+
+# Launch Python API Server (Port 8000):
+start_engine.bat     # (Or: python api_server.py)
+```
+The Python AI engine runs on **`http://localhost:8000`** and is automatically connected with the web platform.
 
 ---
 
