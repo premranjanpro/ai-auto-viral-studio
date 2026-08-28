@@ -1,0 +1,56 @@
+{
+  "id": "sample_06",
+  "title": "3AM Midnight Horror Mystery (The Ghost Train)",
+  "topic": "Supernatural & Midnight Urban Legend",
+  "category": "horror",
+  "aspectRatio": "9:16",
+  "voiceSettings": {
+    "voice": "hi-IN-SwaraNeural",
+    "emotion": "suspense",
+    "speed": 0.9
+  },
+  "music": {
+    "bgm": "suspense",
+    "bgmName": "Eerie Midnight Ghost Ambience",
+    "autoDuckingDb": -16
+  },
+  "subtitles": {
+    "style": "neon",
+    "primaryColor": "#10b981",
+    "accentColor": "#ef4444"
+  },
+  "scenes": [
+    {
+      "sceneNumber": 1,
+      "durationSeconds": 10,
+      "voiceText": "रात के ठीक 3:00 बजे... अगर आप किसी वीरान रेलवे स्टेशन पर अकेले खड़े हों, तो कभी पीछे मत मुड़ना!",
+      "imagePrompt": "Creepy abandoned dark misty railway platform at 3am under dim flickering yellow streetlights, heavy fog, horror movie cinematography, 8k 9:16 vertical",
+      "sfx": "dramatic_thud",
+      "caption": "⚠️ रात के 3 बजे कभी पीछे मत मुड़ना!"
+    },
+    {
+      "sceneNumber": 2,
+      "durationSeconds": 12,
+      "voiceText": "कहते हैं कि उस वक्त एक ऐसी काली ट्रेन आती है, जिसमें कोई ड्राइवर नहीं होता... सिर्फ लाल बत्तियां जलती हैं!",
+      "imagePrompt": "Ghostly vintage black steam train emerging from dense fog with glowing red headlamps on rusty tracks, terrifying atmosphere, 9:16 vertical",
+      "sfx": "whoosh",
+      "caption": "🚂 बिना ड्राइवर की भूतिया ट्रेन!"
+    },
+    {
+      "sceneNumber": 3,
+      "durationSeconds": 14,
+      "voiceText": "और जो भी इंसान उस ट्रेन की खिड़की में झांकता है, वह हमेशा के लिए उस वीराने में खो जाता है!",
+      "imagePrompt": "Pale supernatural shadowy face looking through foggy rain-covered train window glass in the dark, jumpscare horror art, 9:16 vertical",
+      "sfx": "vine_boom",
+      "caption": "😱 खिड़की में झांकने वाला कभी नहीं लौटा!"
+    },
+    {
+      "sceneNumber": 4,
+      "durationSeconds": 10,
+      "voiceText": "क्या आपको भूतों पर विश्वास है? कमेंट में बताओ और रात में अकेले मत देखना!",
+      "imagePrompt": "Dark abandoned railway tracks disappearing into an endless dark tunnel, eerie cold moonlight, 9:16 vertical",
+      "sfx": "dramatic_thud",
+      "caption": "👻 क्या आपको भूतों पर यकीन है? Comment Below!"
+    }
+  ]
+}

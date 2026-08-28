@@ -1,0 +1,57 @@
+{
+  "id": "sample_01",
+  "title": "Attitude Swagger Reel (Royal Dialogue)",
+  "topic": "Swagger & Royal Attitude",
+  "category": "attitude",
+  "aspectRatio": "9:16",
+  "targetAudience": "Instagram Reels & YouTube Shorts viewers (18-35)",
+  "voiceSettings": {
+    "voice": "hi-IN-MadhurNeural",
+    "emotion": "swagger",
+    "speed": 1.05
+  },
+  "music": {
+    "bgm": "royal",
+    "bgmName": "Royal Swagger Attitude Beat",
+    "autoDuckingDb": -18
+  },
+  "subtitles": {
+    "style": "hormozi",
+    "primaryColor": "#facc15",
+    "accentColor": "#22c55e"
+  },
+  "scenes": [
+    {
+      "sceneNumber": 1,
+      "durationSeconds": 10,
+      "voiceText": "लोग अक्सर पूछते हैं— 'आपका बेटा कैसा है?' हमने मुस्कुरा कर कहा— 'बेटा नहीं, वो तो हमारा गुरूर है!'",
+      "imagePrompt": "A dignified Indian father with royal turban standing proudly in front of a majestic palace courtyard, dramatic golden hour lighting, cinematic 8k, 9:16 vertical",
+      "sfx": "dramatic_thud",
+      "caption": "🔥 बेटा नहीं, हमारा गुरूर है! 👑"
+    },
+    {
+      "sceneNumber": 2,
+      "durationSeconds": 12,
+      "voiceText": "जिसके कदमों की आहट से महफिल में सन्नाटा छा जाए... और जिसके तेवर देखकर लोग खुद रास्ता छोड़ दें!",
+      "imagePrompt": "Stylish young modern Indian king wearing luxury black designer suit with glowing neon aura walking in slow motion, hyper-realistic, 9:16 vertical",
+      "sfx": "whoosh",
+      "caption": "👑 जिसके कदमों से सन्नाटा छा जाए!"
+    },
+    {
+      "sceneNumber": 3,
+      "durationSeconds": 15,
+      "voiceText": "बड़ी ही शान से आया है मेरा शहजादा! ना किसी के आगे झुका है, और ना कभी झुकेगा!",
+      "imagePrompt": "Ultra detailed 3D golden lion roaring beside a luxury black sports car in a modern metropolis at night, neon reflections, cinematic unreal engine 5, 9:16 vertical",
+      "sfx": "vine_boom",
+      "caption": "⚡ बड़ी ही शान से आया है मेरा शहजादा!"
+    },
+    {
+      "sceneNumber": 4,
+      "durationSeconds": 11,
+      "voiceText": "अगर बात आत्मसम्मान की हो, तो समझौता हमारे खून में नहीं! लाइक करो अगर आपके तेवर भी रॉयल हैं!",
+      "imagePrompt": "Crown made of pure gold and rubies hovering with floating particles on dark luxury marble background, 8k masterpiece, 9:16 vertical",
+      "sfx": "cash_register",
+      "caption": "💎 समझौता हमारे खून में नहीं! Like & Follow!"
+    }
+  ]
+}

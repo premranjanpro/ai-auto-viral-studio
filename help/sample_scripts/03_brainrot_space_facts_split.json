@@ -1,0 +1,61 @@
+{
+  "id": "sample_03",
+  "title": "Subway Surfers Brain-Rot Split (5 Space Secrets)",
+  "topic": "Mindblowing Space Facts",
+  "category": "brainrot",
+  "aspectRatio": "9:16",
+  "splitScreen": {
+    "enabled": true,
+    "topContent": "ai_visual_story",
+    "bottomContent": "subway_surfers_hd"
+  },
+  "voiceSettings": {
+    "voice": "en-US-ChristopherNeural",
+    "emotion": "hype",
+    "speed": 1.15
+  },
+  "music": {
+    "bgm": "phonk",
+    "bgmName": "Sigma Drift Phonk Beat",
+    "autoDuckingDb": -18
+  },
+  "subtitles": {
+    "style": "mrbeast",
+    "primaryColor": "#ef4444",
+    "accentColor": "#ffffff"
+  },
+  "scenes": [
+    {
+      "sceneNumber": 1,
+      "durationSeconds": 12,
+      "voiceText": "Wait! Stop scrolling right now because space is way more terrifying than you were ever taught in school!",
+      "imagePrompt": "Massive hyper-realistic black hole tearing apart a glowing blue star with violent cosmic accretion disk, cinematic 8k NASA style, 9:16 vertical",
+      "sfx": "vine_boom",
+      "caption": "⚠️ SPACE IS TERRIFYING! 🌌"
+    },
+    {
+      "sceneNumber": 2,
+      "durationSeconds": 15,
+      "voiceText": "Fact number one: One single day on Venus is actually LONGER than an entire year on Earth!",
+      "imagePrompt": "Glowing yellow toxic atmosphere of planet Venus orbiting next to fiery sun with orbital lines in deep space, photorealistic 8k, 9:16 vertical",
+      "sfx": "whoosh",
+      "caption": "🪐 1 Day on Venus > 1 Whole Year!"
+    },
+    {
+      "sceneNumber": 3,
+      "durationSeconds": 16,
+      "voiceText": "And if two pieces of metal touch in deep space, they will instantly weld together forever! It's called Cold Welding.",
+      "imagePrompt": "Astronaut gloves holding two glowing metallic blocks welding together with sparks in zero gravity outside ISS space station, 9:16 vertical",
+      "sfx": "dramatic_thud",
+      "caption": "⚡ Metals Perm-Weld in Space! 🤯"
+    },
+    {
+      "sceneNumber": 4,
+      "durationSeconds": 15,
+      "voiceText": "Subscribe right now or a rogue asteroid might just visit your backyard tomorrow!",
+      "imagePrompt": "Giant flaming meteorite entering Earth's atmosphere with red glowing plasma trail over nighttime planet Earth, 9:16 vertical",
+      "sfx": "vine_boom",
+      "caption": "🔴 Subscribe for Daily Mind-Blowing Facts! 🚀"
+    }
+  ]
+}

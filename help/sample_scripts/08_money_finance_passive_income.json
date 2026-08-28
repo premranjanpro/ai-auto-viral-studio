@@ -1,0 +1,56 @@
+{
+  "id": "sample_08",
+  "title": "Zero-Investment Passive Income (Student AI Hack)",
+  "topic": "Make Money with AI Tools",
+  "category": "money",
+  "aspectRatio": "9:16",
+  "voiceSettings": {
+    "voice": "hi-IN-MadhurNeural",
+    "emotion": "hype",
+    "speed": 1.05
+  },
+  "music": {
+    "bgm": "royal",
+    "bgmName": "Upbeat Cash Success Beat",
+    "autoDuckingDb": -18
+  },
+  "subtitles": {
+    "style": "hormozi",
+    "primaryColor": "#22c55e",
+    "accentColor": "#facc15"
+  },
+  "scenes": [
+    {
+      "sceneNumber": 1,
+      "durationSeconds": 10,
+      "voiceText": "अगर आपके पास एक मोबाइल और इंटरनेट है, तो आप बिना ₹1 लगाए महीने के ₹50,000 कमा सकते हैं!",
+      "imagePrompt": "Modern smartphone floating in air with 3D gold coins, rupee notes, and success graph exploding outwards, vibrant 3D art, 9:16 vertical",
+      "sfx": "cash_register",
+      "caption": "💰 मोबाइल से ₹50,000/महीना कैसे कमाएं?!"
+    },
+    {
+      "sceneNumber": 2,
+      "durationSeconds": 13,
+      "voiceText": "स्टेप 1: इस AI स्टूडियो का इस्तेमाल करके ट्रेंडिंग विषयों पर 9:16 शॉर्ट्स वीडियो जनरेट करो।",
+      "imagePrompt": "Futuristic laptop dashboard showing automated viral video creator interface with high view counters, sleek UI, 9:16 vertical",
+      "sfx": "whoosh",
+      "caption": "⚡ Step 1: AI Auto-Pilot से वीडियो बनाओ!"
+    },
+    {
+      "sceneNumber": 3,
+      "durationSeconds": 14,
+      "voiceText": "स्टेप 2: YouTube Shorts और Instagram Reels पर रोज़ 2 वीडियो शेड्यूल कर दो। व्यूज और एफिलिएट से पैसा बरसेगा!",
+      "imagePrompt": "Happy young Indian student sitting on rooftop cafe smiling while looking at smartphone banking app showing income alerts, warm sunlight, 9:16 vertical",
+      "sfx": "vine_boom",
+      "caption": "💸 Step 2: 1-Click Multi-Channel Publish करो!"
+    },
+    {
+      "sceneNumber": 4,
+      "durationSeconds": 11,
+      "voiceText": "कमेंट में 'AI HACK' लिखो, मैं आपको फ्री टूल का डायरेक्ट लिंक भेजूंगा। फॉलो जरूर करें!",
+      "imagePrompt": "Golden treasure chest opening with radiant beam of light, glowing particles, 8k 9:16 vertical",
+      "sfx": "cash_register",
+      "caption": "👇 Comment 'AI HACK' for Free Direct Link! 🚀"
+    }
+  ]
+}

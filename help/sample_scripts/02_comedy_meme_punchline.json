@@ -1,0 +1,56 @@
+{
+  "id": "sample_02",
+  "title": "Relatable Indian Comedy Meme (Amir vs Garib)",
+  "topic": "Middle Class vs Rich Comedy",
+  "category": "comedy",
+  "aspectRatio": "9:16",
+  "voiceSettings": {
+    "voice": "hi-IN-MadhurNeural",
+    "emotion": "playful",
+    "speed": 1.1
+  },
+  "music": {
+    "bgm": "comedy",
+    "bgmName": "Funny Comedy Whistle",
+    "autoDuckingDb": -16
+  },
+  "subtitles": {
+    "style": "hormozi",
+    "primaryColor": "#38bdf8",
+    "accentColor": "#f59e0b"
+  },
+  "scenes": [
+    {
+      "sceneNumber": 1,
+      "durationSeconds": 10,
+      "voiceText": "अमीर और गरीब में सबसे बड़ा फर्क क्या होता है, जानते हैं आप?",
+      "imagePrompt": "Funny cartoon comparison 3D render, left side ultra luxury rich dog with sunglasses, right side funny desi naughty kid eating samosa, vibrant colors, 9:16 vertical",
+      "sfx": "whoosh",
+      "caption": "🤔 अमीर और गरीब में असली फर्क?!"
+    },
+    {
+      "sceneNumber": 2,
+      "durationSeconds": 13,
+      "voiceText": "अमीर अपने कुत्ते को प्यार से 'मेरा बच्चा' कहते हैं और उसे AC गाड़ी में घुमाते हैं!",
+      "imagePrompt": "Hilarious cute fluffy golden retriever dog wearing gold chain and diamond collar sitting inside Rolls Royce car, Pixar 3D style, 9:16 vertical",
+      "sfx": "cash_register",
+      "caption": "🐶 अमीर: 'मेरा टॉमी तो मेरा बच्चा है!' 🐕"
+    },
+    {
+      "sceneNumber": 3,
+      "durationSeconds": 14,
+      "voiceText": "और गरीब बेचारा अपने असली बच्चे को दिन में 10 बार बोलता है— 'अरे ओ कुत्ते, इधर आ!'",
+      "imagePrompt": "Funny Indian middle class mom scolding mischievous cartoon boy with broom, hilarious comic facial expression, 3d render, 9:16 vertical",
+      "sfx": "vine_boom",
+      "caption": "😂 गरीब: 'अरे ओ कुत्ते, इधर आ!' 🤣"
+    },
+    {
+      "sceneNumber": 4,
+      "durationSeconds": 11,
+      "voiceText": "अगर बात में दम लगा हो, तो कमेंट में 'सच है' लिखो और दोस्तों को टैग करो!",
+      "imagePrompt": "Funny 3D cat wearing sunglasses laughing out loud with tears of joy, colorful party background, 9:16 vertical",
+      "sfx": "laugh_track",
+      "caption": "👇 Comment 'Sach Hai' & Share with Friends! 😂"
+    }
+  ]
+}

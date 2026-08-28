@@ -1,0 +1,56 @@
+{
+  "id": "sample_10",
+  "title": "Unstoppable Warrior (Dark Motivation Speech)",
+  "topic": "Gym & High-Performance Mindset",
+  "category": "motivation",
+  "aspectRatio": "9:16",
+  "voiceSettings": {
+    "voice": "hi-IN-MadhurNeural",
+    "emotion": "swagger",
+    "speed": 1.0
+  },
+  "music": {
+    "bgm": "royal",
+    "bgmName": "Epic Cinematic Battle Drum Drop",
+    "autoDuckingDb": -20
+  },
+  "subtitles": {
+    "style": "hormozi",
+    "primaryColor": "#f59e0b",
+    "accentColor": "#ffffff"
+  },
+  "scenes": [
+    {
+      "sceneNumber": 1,
+      "durationSeconds": 11,
+      "voiceText": "जब दुनिया तुम पर हंस रही हो और कोई साथ देने वाला ना हो... तो याद रखना!",
+      "imagePrompt": "A lone powerful ancient warrior standing in rain at midnight with determined glowing eyes, dark atmospheric cinematic art, 8k 9:16 vertical",
+      "sfx": "dramatic_thud",
+      "caption": "🌧️ जब कोई साथ देने वाला ना हो..."
+    },
+    {
+      "sceneNumber": 2,
+      "durationSeconds": 13,
+      "voiceText": "शेर कभी भेड़ों के झुंड में नहीं चलता! अकेले लड़ना और अकेले जीतना ही असली मर्द की पहचान है!",
+      "imagePrompt": "Majestic massive golden lion walking through dense misty jungle with piercing focused gaze, cinematic unreal engine 5, 9:16 vertical",
+      "sfx": "whoosh",
+      "caption": "🦁 शेर कभी झुंड में नहीं चलता!"
+    },
+    {
+      "sceneNumber": 3,
+      "durationSeconds": 15,
+      "voiceText": "मेहनत इतनी खामोशी से करो कि तुम्हारी कामयाबी महफिल में तूफान ला दे! रुकना मना है!",
+      "imagePrompt": "Muscular athlete lifting heavy iron chains in dark underground gym with sweat and chalk dust flying, dramatic rim lighting, 9:16 vertical",
+      "sfx": "vine_boom",
+      "caption": "⚡ कामयाबी ऐसा तूफान लाएगी कि सब देखते रह जाएंगे!"
+    },
+    {
+      "sceneNumber": 4,
+      "durationSeconds": 11,
+      "voiceText": "अगर तुम्हारे अंदर भी जीतने की आग है, तो कमेंट में 'WARRIOR' लिखो और चैनल से जुड़ जाओ!",
+      "imagePrompt": "Blazing golden phoenix rising from ashes and fire into dark starry cosmos, hyper-detailed epic digital art, 9:16 vertical",
+      "sfx": "cash_register",
+      "caption": "🔥 Comment 'WARRIOR' if you never give up! 💪"
+    }
+  ]
+}

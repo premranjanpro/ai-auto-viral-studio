@@ -1,0 +1,56 @@
+{
+  "id": "sample_07",
+  "title": "Future Tech 2050 (When AI Takes Over)",
+  "topic": "AI Singularity & Cybernetics",
+  "category": "tech",
+  "aspectRatio": "9:16",
+  "voiceSettings": {
+    "voice": "hi-IN-MadhurNeural",
+    "emotion": "hype",
+    "speed": 1.1
+  },
+  "music": {
+    "bgm": "phonk",
+    "bgmName": "Cyberpunk Synthwave",
+    "autoDuckingDb": -18
+  },
+  "subtitles": {
+    "style": "neon",
+    "primaryColor": "#38bdf8",
+    "accentColor": "#ec4899"
+  },
+  "scenes": [
+    {
+      "sceneNumber": 1,
+      "durationSeconds": 11,
+      "voiceText": "साल 2050 में दुनिया कैसी होगी? जो आप सोच रहे हैं, हकीकत उससे 10 गुना ज्यादा हैरान करने वाली है!",
+      "imagePrompt": "Futuristic cyberpunk megacity in year 2050 with flying autonomous vehicles, holographic billboards, and neon skyscrapers, hyper-detailed 8k, 9:16 vertical",
+      "sfx": "whoosh",
+      "caption": "🤖 2050 में दुनिया कैसी होगी?!"
+    },
+    {
+      "sceneNumber": 2,
+      "durationSeconds": 14,
+      "voiceText": "इंसान के दिमाग में 'न्यूरालिंक' चिप होगी, जिससे आप बिना बोले सिर्फ सोचकर अपने फोन और कंप्यूटर चला पाएंगे!",
+      "imagePrompt": "Futuristic cyborg human with glowing blue neural interface cybernetic implant on temple, sleek high-tech laboratory, photorealistic 9:16 vertical",
+      "sfx": "cash_register",
+      "caption": "🧠 सिर्फ सोचकर चलेंगे मोबाइल & लैपटॉप!"
+    },
+    {
+      "sceneNumber": 3,
+      "durationSeconds": 15,
+      "voiceText": "और डॉक्टर, वकील, ड्राइवर जैसे 80% काम केवल AI रोबोट्स संभालेंगे। इंसान सिर्फ मौज करेंगे!",
+      "imagePrompt": "Humanoid white AI android robot in medical suit performing futuristic holographic health scan, cinematic lighting, 9:16 vertical",
+      "sfx": "vine_boom",
+      "caption": "⚡ 80% नौकरियां AI रोबोट्स के हाथ में!"
+    },
+    {
+      "sceneNumber": 4,
+      "durationSeconds": 12,
+      "voiceText": "क्या आप 2050 में जीने के लिए तैयार हैं? टेक लवर्स चैनल को अभी सब्सक्राइब करें!",
+      "imagePrompt": "First human colony city domes on surface of red planet Mars under starry starry sky, awe-inspiring sci-fi art, 9:16 vertical",
+      "sfx": "whoosh",
+      "caption": "🚀 Subscribe for Daily Future Tech Breakthroughs!"
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "id": "sample_04",
+  "title": "Billionaire Mindset (Steve Jobs Brutal Truth)",
+  "topic": "Focus & Career Mastery",
+  "category": "motivation",
+  "aspectRatio": "9:16",
+  "voiceSettings": {
+    "voice": "hi-IN-MadhurNeural",
+    "emotion": "swagger",
+    "speed": 1.0
+  },
+  "music": {
+    "bgm": "suspense",
+    "bgmName": "Dramatic Suspense Strings",
+    "autoDuckingDb": -20
+  },
+  "subtitles": {
+    "style": "clean",
+    "primaryColor": "#ffffff",
+    "accentColor": "#38bdf8"
+  },
+  "scenes": [
+    {
+      "sceneNumber": 1,
+      "durationSeconds": 10,
+      "voiceText": "लोग सोचते हैं कि 'फोकस' का मतलब है उस चीज़ को हाँ कहना जिस पर आपको काम करना है...",
+      "imagePrompt": "A solitary businessman silhouette standing in a high-rise luxury office overlooking glowing skyscraper skyline at dusk, cinematic film grain, 9:16 vertical",
+      "sfx": "whoosh",
+      "caption": "🎯 फोकस का असली मतलब क्या है?"
+    },
+    {
+      "sceneNumber": 2,
+      "durationSeconds": 12,
+      "voiceText": "लेकिन स्टीव जॉब्स ने कहा था— असली फोकस का मतलब है उन 1000 बेहतरीन आइडियाज को 'ना' बोलना जो आपका ध्यान भटकाते हैं!",
+      "imagePrompt": "Dramatic close-up portrait of visionary tech founder wearing black turtleneck glasses with serious intense expression, studio dramatic lighting, 9:16 vertical",
+      "sfx": "dramatic_thud",
+      "caption": "❌ 1000 अच्छी चीज़ों को 'ना' बोलो!"
+    },
+    {
+      "sceneNumber": 3,
+      "durationSeconds": 14,
+      "voiceText": "जब तक आप ना कहना नहीं सीखेंगे, तब तक आप किसी भी एक चीज़ में दुनिया के सबसे बेहतरीन नहीं बन सकते!",
+      "imagePrompt": "A single sharp laser beam cutting through darkness, particles floating in air, high contrast minimalist art, 9:16 vertical",
+      "sfx": "whoosh",
+      "caption": "⚡ जब तक 'ना' नहीं कहोगे, मास्टर नहीं बनोगे!"
+    },
+    {
+      "sceneNumber": 4,
+      "durationSeconds": 10,
+      "voiceText": "अगर जिंदगी में बड़ा मुकाम हासिल करना है, तो आज से ही ध्यान भटकाने वाली चीज़ों को अलविदा कहो। फॉलो करो सफलता के लिए!",
+      "imagePrompt": "Golden eagle soaring above mountain peaks into radiant sunrise sky, inspiring majestic scenery, 8k 9:16 vertical",
+      "sfx": "cash_register",
+      "caption": "🦅 Follow for Daily High-Value Mindset!"
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "id": "sample_09",
+  "title": "Shocking Health & Diet Truth (Sugar vs Fat)",
+  "topic": "Nutrition & Fitness Mythbusting",
+  "category": "health",
+  "aspectRatio": "9:16",
+  "voiceSettings": {
+    "voice": "hi-IN-SwaraNeural",
+    "emotion": "aggressive",
+    "speed": 1.05
+  },
+  "music": {
+    "bgm": "suspense",
+    "bgmName": "Fast Upbeat Pulse",
+    "autoDuckingDb": -18
+  },
+  "subtitles": {
+    "style": "hormozi",
+    "primaryColor": "#ef4444",
+    "accentColor": "#22c55e"
+  },
+  "scenes": [
+    {
+      "sceneNumber": 1,
+      "durationSeconds": 10,
+      "voiceText": "क्या आप भी सोचते हैं कि घी और मक्खन खाने से मोटापा बढ़ता है? तो आप सबसे बड़े झूठ के शिकार हैं!",
+      "imagePrompt": "A bowl of pure traditional golden Indian desi cow ghee with wooden ladle next to fresh green herbs, hyper-realistic macro shot, 8k 9:16 vertical",
+      "sfx": "dramatic_thud",
+      "caption": "❌ घी खाने से मोटापा नहीं बढ़ता!"
+    },
+    {
+      "sceneNumber": 2,
+      "durationSeconds": 13,
+      "voiceText": "असली विलेन घी नहीं, बल्कि कोल्ड ड्रिंक्स और पैकेट वाले बिस्कुट में छिपी हुई 'रिफाइंड चीनी' है!",
+      "imagePrompt": "Dramatic close-up of sugar cubes crashing into a dark carbonated soda drink with exploding splashes, high-speed photography, 9:16 vertical",
+      "sfx": "vine_boom",
+      "caption": "⚠️ असली जहर है 'रिफाइंड चीनी'!"
+    },
+    {
+      "sceneNumber": 3,
+      "durationSeconds": 14,
+      "voiceText": "शुगर आपके लिवर को फैटी बनाती है और पेट की चर्बी 3 गुना तेजी से बढ़ाती है। देसी घी तो ताकत देता है!",
+      "imagePrompt": "Athletic healthy fit person jogging along a lush green forest trail in morning golden sunlight, vibrant health energy, 9:16 vertical",
+      "sfx": "whoosh",
+      "caption": "💪 देसी घी ताकत देता है, फैट घटाता है!"
+    },
+    {
+      "sceneNumber": 4,
+      "durationSeconds": 11,
+      "voiceText": "अपनी सेहत से प्यार है तो आज ही चीनी छोड़ो और यह वीडियो अपने परिवार के साथ शेयर करो!",
+      "imagePrompt": "Fresh vibrant colorful bowl of organic fruits, berries, and almonds on rustic wooden kitchen table, appetizing 9:16 vertical",
+      "sfx": "cash_register",
+      "caption": "❤️ Share this with your Family & Friends!"
+    }
+  ]
+}
