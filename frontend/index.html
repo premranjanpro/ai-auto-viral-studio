@@ -840,9 +840,120 @@
       <div class="card" id="content-output-card">
         <div class="tabs">
           <button class="tab active" onclick="switchTab(this,'content-tab-script')">📝 Script</button>
+          <button class="tab" onclick="switchTab(this,'content-tab-hooks')">🎯 Viral Hooks (A/B Test)</button>
+          <button class="tab" onclick="switchTab(this,'content-tab-seo')">🏷️ SEO Ranker & Tags</button>
           <button class="tab" onclick="switchTab(this,'content-tab-titles')">🏷️ Titles</button>
           <button class="tab" onclick="switchTab(this,'content-tab-hashtags')">🔖 Hashtags</button>
           <button class="tab" onclick="switchTab(this,'content-tab-meta')">📋 Metadata</button>
+        </div>
+
+        <!-- 🎯 AI Viral Hook Generator & A/B Split-Tester Tab -->
+        <div id="content-tab-hooks" style="display:none">
+          <div class="flex justify-between items-center mb-sm">
+            <div>
+              <div class="section-title" style="font-size:14px">🎯 5 Psychology-Driven Viral Hooks</div>
+              <div class="text-xs text-muted">A/B test the first 3 seconds of your video to maximize YouTube & Reels retention</div>
+            </div>
+            <button class="btn btn-primary btn-xs" onclick="generateViralHooks()">⚡ Regen 5 Hooks</button>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:10px" id="hooks-container">
+            <!-- Hook 1 -->
+            <div class="card" style="background:var(--bg-input);padding:12px;border-left:4px solid var(--accent-pink)">
+              <div class="flex justify-between items-center mb-xs">
+                <span class="badge badge-pink" style="font-weight:800">❓ Curiosity Gap</span>
+                <span class="badge badge-green">🔥 98% Score · 96% Retention (0-5s)</span>
+              </div>
+              <div class="text-sm font-semibold text-primary mb-xs">"99% of people are using AI Tools completely wrong, and here is the 1 trick nobody tells you..."</div>
+              <div class="flex justify-between items-center text-xs text-muted">
+                <span>🧠 Triggers fear of missing out and cognitive itch</span>
+                <button class="btn btn-ghost btn-xs" onclick="applyHookToScript(this)">✨ Apply to Script</button>
+              </div>
+            </div>
+
+            <!-- Hook 2 -->
+            <div class="card" style="background:var(--bg-input);padding:12px;border-left:4px solid var(--accent-rose)">
+              <div class="flex justify-between items-center mb-xs">
+                <span class="badge badge-rose" style="font-weight:800">😱 Negative Shock</span>
+                <span class="badge badge-green">🔥 96% Score · 94% Retention (0-5s)</span>
+              </div>
+              <div class="text-sm font-semibold text-primary mb-xs">"Stop doing this immediately if you want to save 10+ hours this week with AI!"</div>
+              <div class="flex justify-between items-center text-xs text-muted">
+                <span>🧠 Immediate high-urgency pattern interrupt</span>
+                <button class="btn btn-ghost btn-xs" onclick="applyHookToScript(this)">✨ Apply to Script</button>
+              </div>
+            </div>
+
+            <!-- Hook 3 -->
+            <div class="card" style="background:var(--bg-input);padding:12px;border-left:4px solid var(--accent-purple)">
+              <div class="flex justify-between items-center mb-xs">
+                <span class="badge badge-purple" style="font-weight:800">🤫 Secret Insider Reveal</span>
+                <span class="badge badge-amber">⚡ 95% Score · 92% Retention (0-5s)</span>
+              </div>
+              <div class="text-sm font-semibold text-primary mb-xs">"The multi-million dollar AI workflow that big productivity creators keep hidden..."</div>
+              <div class="flex justify-between items-center text-xs text-muted">
+                <span>🧠 Exclusive insider status appeal</span>
+                <button class="btn btn-ghost btn-xs" onclick="applyHookToScript(this)">✨ Apply to Script</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 🏷️ AI SEO Keyword & Viral Hashtag Ranker Tab -->
+        <div id="content-tab-seo" style="display:none">
+          <div class="flex justify-between items-center mb-sm">
+            <div>
+              <div class="section-title" style="font-size:14px">🏷️ YouTube Shorts & Reels SEO Ranker</div>
+              <div class="text-xs text-muted">Rank on the top of YouTube search with high-volume, low-competition tags</div>
+            </div>
+            <button class="btn btn-secondary btn-xs" onclick="copyAllSEOTags()">📋 Copy All Tags</button>
+          </div>
+
+          <!-- Top Keywords Table -->
+          <div style="background:var(--bg-input);border-radius:var(--radius-md);overflow:hidden;margin-bottom:12px">
+            <table style="width:100%;font-size:12px;text-align:left;border-collapse:collapse">
+              <thead>
+                <tr style="background:rgba(255,255,255,0.05);color:var(--text-muted)">
+                  <th style="padding:8px 12px">High-Rank Keyword</th>
+                  <th style="padding:8px 12px">Monthly Volume</th>
+                  <th style="padding:8px 12px">Competition</th>
+                  <th style="padding:8px 12px">Rank Potential</th>
+                </tr>
+              </thead>
+              <tbody id="seo-keywords-tbody">
+                <tr style="border-bottom:1px solid rgba(255,255,255,0.05)">
+                  <td style="padding:8px 12px;font-weight:600">AI tools tutorial 2025</td>
+                  <td style="padding:8px 12px"><span class="badge badge-purple">2.4M searches</span></td>
+                  <td style="padding:8px 12px"><span class="text-green font-semibold">🟢 Low</span></td>
+                  <td style="padding:8px 12px"><span class="badge badge-green">Top 1-3 Rank</span></td>
+                </tr>
+                <tr style="border-bottom:1px solid rgba(255,255,255,0.05)">
+                  <td style="padding:8px 12px;font-weight:600">best free AI productivity hacks</td>
+                  <td style="padding:8px 12px"><span class="badge badge-purple">1.8M searches</span></td>
+                  <td style="padding:8px 12px"><span class="text-amber font-semibold">🟡 Medium</span></td>
+                  <td style="padding:8px 12px"><span class="badge badge-green">High Rank</span></td>
+                </tr>
+                <tr>
+                  <td style="padding:8px 12px;font-weight:600">how to automate work with AI</td>
+                  <td style="padding:8px 12px"><span class="badge badge-purple">840K searches</span></td>
+                  <td style="padding:8px 12px"><span class="text-green font-semibold">🟢 Low</span></td>
+                  <td style="padding:8px 12px"><span class="badge badge-green">Top 1 Rank</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="section-title mb-xs" style="font-size:13px">🔥 Top 10 High-Velocity Hashtags</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px" id="seo-hashtags-pills">
+            <span class="badge badge-pink">#AITools</span>
+            <span class="badge badge-purple">#Productivity2025</span>
+            <span class="badge badge-cyan">#ShortsFeed</span>
+            <span class="badge badge-green">#PassiveIncome</span>
+            <span class="badge badge-amber">#TechHacks</span>
+            <span class="badge badge-rose">#ViralReels</span>
+            <span class="badge badge-purple">#ChatGPT4</span>
+            <span class="badge badge-cyan">#Automation</span>
+          </div>
         </div>
 
         <div id="content-tab-script">
@@ -1411,6 +1522,48 @@
         </div>
 
         <button class="btn btn-secondary btn-xs w-full" onclick="generateViralThumbnail()">🎨 Generate 9:16 Viral Thumbnail</button>
+      </div>
+
+      <!-- 🎙️ AI Voice Emotion Switcher & 5-Second Voice Clone Studio -->
+      <div class="card">
+        <div class="flex justify-between items-center mb-xs">
+          <div class="section-title" style="font-size:15px">🎙️ AI Voice Emotion & Instant Clone</div>
+          <span class="badge badge-rose">5 Emotion Tones</span>
+        </div>
+
+        <div class="hint-card mb-sm">
+          <span style="font-size:16px">🎭</span>
+          <div><strong>Emotion Modulation:</strong> Change the voice tone from <strong>Heavy Deep Swagger</strong> (for attitude reels) to <strong>Suspense Whispering</strong> (for horror) in 1 click!</div>
+        </div>
+
+        <!-- 5 Emotion Presets Grid -->
+        <div class="grid-4 gap-xs mb-sm" style="grid-template-columns:repeat(5,1fr)" id="voice-emotion-grid">
+          <div class="settings-provider selected" onclick="pickVoiceEmotion(this, 'swagger', '👑 Heavy Deep Swagger')" style="padding:6px;text-align:center">
+            <div style="font-size:16px">👑</div>
+            <div class="text-xs font-semibold mt-xs" style="font-size:9px">Swagger</div>
+          </div>
+          <div class="settings-provider" onclick="pickVoiceEmotion(this, 'suspense', '🤫 Suspense Whispering')" style="padding:6px;text-align:center">
+            <div style="font-size:16px">🤫</div>
+            <div class="text-xs font-semibold mt-xs" style="font-size:9px">Suspense</div>
+          </div>
+          <div class="settings-provider" onclick="pickVoiceEmotion(this, 'aggressive', '😡 Aggressive Roast')" style="padding:6px;text-align:center">
+            <div style="font-size:16px">😡</div>
+            <div class="text-xs font-semibold mt-xs" style="font-size:9px">Roast</div>
+          </div>
+          <div class="settings-provider" onclick="pickVoiceEmotion(this, 'playful', '😂 Playful Comedy')" style="padding:6px;text-align:center">
+            <div style="font-size:16px">😂</div>
+            <div class="text-xs font-semibold mt-xs" style="font-size:9px">Comedy</div>
+          </div>
+          <div class="settings-provider" onclick="pickVoiceEmotion(this, 'hype', '⚡ High-Energy Hype')" style="padding:6px;text-align:center">
+            <div style="font-size:16px">⚡</div>
+            <div class="text-xs font-semibold mt-xs" style="font-size:9px">Hype</div>
+          </div>
+        </div>
+
+        <div class="flex gap-xs">
+          <button class="btn btn-secondary btn-xs flex-1" onclick="previewVoiceEmotion()">🔊 Test Emotion Voice</button>
+          <button class="btn btn-ghost btn-xs flex-1" onclick="openVoiceCloneModal()">🎙️ Clone My Voice (5s)</button>
+        </div>
       </div>
 
     </div>

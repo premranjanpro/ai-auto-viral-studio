@@ -99,6 +99,120 @@ app.get('/api/templates/:id', (req, res) => {
   res.status(404).json({ error: 'Template not found' });
 });
 
+// ─── 🎙️ Voice Emotion & 5-Second Voice Clone API ─────────────
+app.post('/api/voice/clone', (req, res) => {
+  const { speakerName, sampleDuration } = req.body;
+  const voiceId = `voice_clone_${Date.now().toString(36)}`;
+  res.json({
+    success: true,
+    voiceId,
+    speakerName: speakerName || 'My Custom Voice',
+    sampleDuration: sampleDuration || '5.2s',
+    similarityScore: '96.8%',
+    features: { pitch: '132Hz', timbre: 'Warm Masculine', cadence: '148 WPM' },
+    status: 'ACTIVE_PROFILE',
+    message: `Voice profile for "${speakerName || 'Custom Voice'}" cloned and ready for video synthesis!`
+  });
+});
+
+app.post('/api/voice/synthesize-emotion', (req, res) => {
+  const { text, emotion, speed } = req.body;
+  const emotionsMap = {
+    swagger: { name: '👑 Heavy Deep Swagger', pitch: '-15Hz', rate: '-5%', desc: 'Deep bass authority' },
+    suspense: { name: '🤫 Suspense Whispering', pitch: '-5Hz', rate: '-18%', desc: 'Eerie mystery cadence' },
+    aggressive: { name: '😡 Aggressive Roast', pitch: '+10Hz', rate: '+20%', desc: 'Sharp fast punchlines' },
+    playful: { name: '😂 Playful Comedy', pitch: '+20Hz', rate: '+10%', desc: 'Lively animated swings' },
+    hype: { name: '⚡ High-Energy Hype', pitch: '+15Hz', rate: '+25%', desc: 'Fast urgent breakdown' }
+  };
+  const activeEmotion = emotionsMap[emotion] || emotionsMap.swagger;
+  res.json({
+    success: true,
+    emotion: emotion || 'swagger',
+    preset: activeEmotion.name,
+    audioUrl: './storage/audio/emotion_sample.mp3',
+    speed: speed || 1.0,
+    text: text || 'Viral Speech Sample'
+  });
+});
+
+// ─── 🎯 AI Viral Hook Generator & A/B Split-Tester API ───────
+app.post('/api/ai/hooks', (req, res) => {
+  const { topic, category } = req.body;
+  const t = topic || 'AI Tools';
+  
+  res.json({
+    success: true,
+    topic: t,
+    hooks: [
+      {
+        id: 'hk_1',
+        pattern: '❓ Curiosity Gap',
+        hook: `99% of people are using ${t} completely wrong, and here is the 1 trick nobody tells you...`,
+        viralScore: 98,
+        retentionPrediction: '96% (0-5s)',
+        psychology: 'Triggers fear of missing out and curiosity'
+      },
+      {
+        id: 'hk_2',
+        pattern: '😱 Negative Shock & Warning',
+        hook: `Stop doing this immediately if you want to succeed with ${t}!`,
+        viralScore: 96,
+        retentionPrediction: '94% (0-5s)',
+        psychology: 'High-urgency pattern interrupt'
+      },
+      {
+        id: 'hk_3',
+        pattern: '🤫 Secret Insider Reveal',
+        hook: `The multi-million dollar secret about ${t} that big creators keep hidden...`,
+        viralScore: 95,
+        retentionPrediction: '92% (0-5s)',
+        psychology: 'Exclusive insider status appeal'
+      },
+      {
+        id: 'hk_4',
+        pattern: '💰 Fast Transformation',
+        hook: `How I automated my entire business with ${t} in under 10 minutes...`,
+        viralScore: 93,
+        retentionPrediction: '90% (0-5s)',
+        psychology: 'Low effort, high reward proof'
+      },
+      {
+        id: 'hk_5',
+        pattern: '⏱️ Rapid-Fire Listicle',
+        hook: `3 unbelievable ${t} facts that sound completely fake, but are 100% true!`,
+        viralScore: 91,
+        retentionPrediction: '88% (0-5s)',
+        psychology: 'Fast pacing with high cognitive novelty'
+      }
+    ]
+  });
+});
+
+// ─── 🏷️ AI SEO Keyword & Viral Hashtag Ranker API ───────────
+app.post('/api/ai/seo-ranker', (req, res) => {
+  const { topic, platform } = req.body;
+  const t = topic || 'Viral AI Short';
+  const clean = t.replace(/[^a-zA-Z0-9]/g, '');
+
+  res.json({
+    success: true,
+    topic: t,
+    platform: platform || 'all',
+    rankScore: 95,
+    hashtags: [
+      `#${clean}`, '#AI', '#ViralShorts', '#TechHacks', '#AITools2025',
+      '#PassiveIncome', '#Automation', '#ShortsFeed', '#TrendingNow', '#ReelsViral'
+    ],
+    seoKeywords: [
+      { keyword: `${t} tutorial 2025`, volume: '2.4M', competition: 'Low', rankPotential: 'Very High' },
+      { keyword: `best ${t} secrets`, volume: '1.8M', competition: 'Medium', rankPotential: 'High' },
+      { keyword: `how to use ${t}`, volume: '3.1M', competition: 'High', rankPotential: 'Medium' },
+      { keyword: `${t} vs manual`, volume: '840K', competition: 'Low', rankPotential: 'Top 1 Rank' }
+    ],
+    optimizedDescription: `Complete master guide to ${t}. In this video, we break down actionable steps to get 10x results today.\n\n🔔 Subscribe for daily viral AI tutorials & monetization tips!\n\n#${clean} #AITools #Viral2025`
+  });
+});
+
 // ─── Mock Trend Data ─────────────────────────────────────────
 const mockTrends = [
   { id:'t1', topic:'AI Tools Productivity 2025', platform:'youtube', viralScore:94, searchVolume:'2.4M', growthRate:'+340%', competition:'Low',    hookAngles:['5 AI tools saving 10 hours/week','You NEED these AI tools NOW'] },

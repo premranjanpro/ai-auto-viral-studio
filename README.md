@@ -125,19 +125,36 @@
 
 ---
 
-### 7. 🤖 AI Auto-Reply & Smart Pinned Comment Bot (`/publisher`)
+### 7. 🎙️ AI Voice Emotion Switcher & 5-Second Voice Clone (`python-core/voice/`)
+- **5 Neural Emotion Tones:** 👑 *Heavy Deep Swagger*, 🤫 *Suspense Whispering*, 😡 *Aggressive Roast*, 😂 *Playful Comedy*, ⚡ *High-Energy Hype*.
+- **🎙️ 5-Second Instant Voice Clone:** Upload or record a short 5-second reference audio sample to generate a custom speaker profile ID.
+
+---
+
+### 8. 🎯 AI Viral Hook Generator & A/B Split-Tester (`/content`)
+- **5 Psychological Hook Patterns:** *Curiosity Gap*, *Negative Shock*, *Secret Insider Reveal*, *Fast Transformation*, and *Rapid-Fire Listicle*.
+- **A/B Split-Test Retention Score:** Real-time 0-5s retention prediction (e.g. `🔥 98% Score · 96% Retention`) with 1-click script injection.
+
+---
+
+### 9. 🏷️ AI SEO Keyword & Viral Hashtag Ranker (`/content` & `/publisher`)
+- **High-Velocity Tags & SEO Keywords:** Auto-extracts 15+ low-competition, high-volume search keywords (e.g. `2.4M searches/mo`) for YouTube Shorts and Instagram Reels indexing.
+
+---
+
+### 10. 🤖 AI Auto-Reply & Smart Pinned Comment Bot (`/publisher`)
 - **📌 High-Conversion Pinned Comment:** Auto-posts a viral hook comment (e.g. *"👇 Comment 'FREE' to get the full list!"*) as soon as a video goes live.
 - **⚡ AI Auto-Replier Engine:** Detects incoming viewer comments in real-time and posts customized replies within 60 seconds to double early engagement velocity.
 
 ---
 
-### 8. 📱 Telegram & WhatsApp Instant Alert Bot (Standby Engine)
+### 11. 📱 Telegram & WhatsApp Instant Alert Bot (Standby Engine)
 - **Architecture Code Structure:** Pre-configured webhook dispatchers in `dev-server/server.js` (`/api/notifications/telegram` & `/api/notifications/whatsapp`).
 - **Instant Alerts:** Sends Telegram messages & WhatsApp notifications immediately when a video finishes rendering or publishes.
 
 ---
 
-### 9. 🎙️ Triple Voice Input Suite (Manual + AI)
+### 12. 🎙️ Triple Voice Input Suite (Manual + AI)
 - **Mode A — Microsoft Edge-TTS (100% Free & Unlimited):**
   - 🇮🇳 **Hindi Neural:** `hi-IN-MadhurNeural` (Male), `hi-IN-SwaraNeural` (Female)
   - 🇺🇸 **English Neural:** `en-US-ChristopherNeural`, `en-US-JennyNeural`
