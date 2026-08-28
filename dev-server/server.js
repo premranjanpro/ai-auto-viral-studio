@@ -236,7 +236,7 @@ const mockAnalytics = {
 // ─── AI (proxy to real provider or return mock) ───────────────
 const aiProvider = process.env.AI_PROVIDER || 'groq';
 const aiKey      = process.env.AI_API_KEY  || '';
-const aiModel    = process.env.AI_MODEL    || 'llama-3.3-70b-versatile';
+const aiModel    = process.env.AI_MODEL    || 'qwen/qwen3.6-27b';
 
 // ─── API Routes ───────────────────────────────────────────────
 

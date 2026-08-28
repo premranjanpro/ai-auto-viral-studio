@@ -135,7 +135,7 @@
   ],
   "api_keys": {
     "t-master-001": {
-      "groq": "gsk_master_demo_key_998124",
+      "groq": "ENV_CONFIGURED",
       "openrouter": "",
       "google": "",
       "activeProvider": "groq"

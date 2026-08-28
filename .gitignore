@@ -19,6 +19,11 @@ temp/
 dist/
 build/
 
+# Database storage with private keys
+database/*.json
+database/*.db
+
 # OS files
 .DS_Store
 Thumbs.db
+
