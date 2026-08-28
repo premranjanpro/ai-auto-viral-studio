@@ -1279,3 +1279,89 @@ tbody td:first-child { color: var(--text-primary); font-weight: 600; }
   0%, 100% { opacity: 1; transform: scale(1); }
   50% { opacity: 0.4; transform: scale(1.2); }
 }
+
+/* ─── Alex Hormozi & MrBeast Bouncy Caption Styles ─────────── */
+.caption-hormozi {
+  background: rgba(0,0,0,0.85);
+  color: #facc15 !important;
+  font-family: 'Montserrat', sans-serif, system-ui;
+  font-size: 15px !important;
+  font-weight: 900 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border: 3px solid #facc15 !important;
+  border-radius: 10px !important;
+  text-shadow: 0 3px 6px #000, 0 0 12px rgba(250,204,21,0.6);
+  animation: hormoziPop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.caption-mrbeast {
+  background: #ff0055 !important;
+  color: #ffffff !important;
+  font-size: 16px !important;
+  font-weight: 900 !important;
+  text-transform: uppercase;
+  border: 3px solid #ffffff !important;
+  border-radius: 8px !important;
+  text-shadow: -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000, 0 4px 10px rgba(0,0,0,0.8);
+  animation: beastShock 0.25s ease-out;
+}
+
+.caption-neon {
+  background: rgba(10, 10, 26, 0.9) !important;
+  color: #38bdf8 !important;
+  font-size: 14px !important;
+  font-weight: 800 !important;
+  border: 2px solid #38bdf8 !important;
+  box-shadow: 0 0 16px rgba(56,189,248,0.5), inset 0 0 10px rgba(56,189,248,0.2) !important;
+  text-shadow: 0 0 8px #38bdf8;
+}
+
+.caption-clean {
+  background: rgba(0,0,0,0.8) !important;
+  color: #ffffff !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  border: 1.5px solid #6366f1 !important;
+}
+
+@keyframes hormoziPop {
+  0%   { transform: scale(0.85); opacity: 0.7; }
+  70%  { transform: scale(1.1); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes beastShock {
+  0%   { transform: scale(1.25) rotate(-2deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+/* ─── Lip-Sync Talking Head Animation ──────────────────────── */
+@keyframes lipSyncTalk {
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  25%       { transform: translateY(-4px) scaleY(1.06); }
+  50%       { transform: translateY(0) scaleY(0.96); }
+  75%       { transform: translateY(-3px) scaleY(1.04); }
+}
+
+.talking-head-active {
+  animation: lipSyncTalk 0.4s ease-in-out infinite;
+}
+
+/* ─── Beginner Help Hint Cards ─────────────────────────────── */
+.hint-card {
+  background: rgba(99, 102, 241, 0.05);
+  border: 1px dashed rgba(99, 102, 241, 0.3);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  font-size: 11px;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.hint-card strong {
+  color: var(--accent-cyan);
+}

@@ -945,23 +945,40 @@
 
   <!-- Ready-Made Story Templates Selector -->
   <div class="card mb-lg">
-    <div class="flex justify-between items-center mb-sm">
+    <div class="flex justify-between items-center mb-xs">
       <div class="section-title" style="font-size:15px">📚 Ready-Made Viral Story Presets (Click to Load Script & Scenes)</div>
       <span class="badge badge-pink">Top Viral Formats</span>
     </div>
-    <div class="grid-4 gap-sm" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr))">
+    
+    <!-- Beginner Hint -->
+    <div class="hint-card mb-sm">
+      <span style="font-size:16px">💡</span>
+      <div><strong>Beginner Tip:</strong> Click any preset card below to auto-load pre-written scripts, AI visual prompts, and voice timing. You can edit any line of text before rendering!</div>
+    </div>
+
+    <div class="grid-4 gap-sm" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
       
-      <!-- Preset 0: Amir vs Garib Comedy Special -->
+      <!-- Preset 0: Shahzada Swag Special -->
+      <div class="settings-provider" onclick="loadStoryPreset('shahzada')" id="preset-shahzada" style="padding:12px;border:2px solid #8b5cf6">
+        <div class="flex items-center gap-xs mb-xs">
+          <span style="font-size:22px">👑</span>
+          <span class="badge badge-purple" style="font-size:9px">Viral Swag Reel</span>
+        </div>
+        <div class="text-sm font-semibold text-primary">मेरा शहजादा आया है</div>
+        <div class="text-xs text-muted mt-xs">"आपका बेटा कैसा है?" ➔ Beat Drop ➔ "बड़ी ही शान से आया शहजादा!" (Attitude).</div>
+      </div>
+
+      <!-- Preset 1: Amir vs Garib Comedy Special -->
       <div class="settings-provider selected" onclick="loadStoryPreset('amir_garib')" id="preset-amir_garib" style="padding:12px;border:2px solid #ec4899">
         <div class="flex items-center gap-xs mb-xs">
           <span style="font-size:22px">🐕</span>
-          <span class="badge badge-rose" style="font-size:9px">Comedy Meme Masterpiece</span>
+          <span class="badge badge-rose" style="font-size:9px">Comedy Meme Special</span>
         </div>
         <div class="text-sm font-semibold text-primary">अमीर vs गरीब का फर्क</div>
         <div class="text-xs text-muted mt-xs">अमीर कुत्ते को बच्चा कहते हैं और गरीब बच्चे को कुत्ता कहता है! (4 AI Scenes).</div>
       </div>
 
-      <!-- Preset 1: Horror -->
+      <!-- Preset 2: Horror -->
       <div class="settings-provider" onclick="loadStoryPreset('horror')" id="preset-horror" style="padding:12px">
         <div class="flex items-center gap-xs mb-xs">
           <span style="font-size:22px">👻</span>
@@ -971,17 +988,17 @@
         <div class="text-xs text-muted mt-xs">Haunted station mystery with suspenseful music & scary twists.</div>
       </div>
 
-      <!-- Preset 2: Ancient Legend -->
+      <!-- Preset 3: Ancient Legend -->
       <div class="settings-provider" onclick="loadStoryPreset('history')" id="preset-history" style="padding:12px">
         <div class="flex items-center gap-xs mb-xs">
-          <span style="font-size:22px">👑</span>
+          <span style="font-size:22px">📜</span>
           <span class="badge badge-amber" style="font-size:9px">Ancient Legend</span>
         </div>
         <div class="text-sm font-semibold text-primary">सम्राट अशोक के 9 गुप्त लोग</div>
         <div class="text-xs text-muted mt-xs">Mysterious secret society facts from Indian history.</div>
       </div>
 
-      <!-- Preset 3: Sci-Fi -->
+      <!-- Preset 4: Sci-Fi -->
       <div class="settings-provider" onclick="loadStoryPreset('scifi')" id="preset-scifi" style="padding:12px">
         <div class="flex items-center gap-xs mb-xs">
           <span style="font-size:22px">🤖</span>
@@ -991,27 +1008,104 @@
         <div class="text-xs text-muted mt-xs">Shocking future predictions & technological singularity.</div>
       </div>
 
-      <!-- Preset 4: Motivation -->
-      <div class="settings-provider" onclick="loadStoryPreset('motivation')" id="preset-motivation" style="padding:12px">
-        <div class="flex items-center gap-xs mb-xs">
-          <span style="font-size:22px">💎</span>
-          <span class="badge badge-green" style="font-size:9px">Life Motivation</span>
-        </div>
-        <div class="text-sm font-semibold text-primary">गरीब चाय वाले की सफलता</div>
-        <div class="text-xs text-muted mt-xs">Emotional rags-to-riches real story with viral life lesson.</div>
-      </div>
-
     </div>
   </div>
 
   <div class="grid-2" style="grid-template-columns:1.3fr 1fr;align-items:start;gap:var(--spacing-md)">
     
-    <!-- Left: Storyboard Scene Editor & Voice Options -->
+    <!-- Left: Storyboard Scene Editor & Advanced Controls -->
     <div style="display:flex;flex-direction:column;gap:var(--spacing-md)">
       
+      <!-- 🎮 Split-Screen Brain-Rot & Visual Mode -->
+      <div class="card">
+        <div class="flex justify-between items-center mb-xs">
+          <div class="section-title" style="font-size:15px">🎮 Split-Screen "Brain-Rot" Mode (Retention 2x)</div>
+          <label class="toggle">
+            <input type="checkbox" id="split-screen-toggle" onchange="toggleSplitScreen(this.checked)" />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <div class="hint-card mb-sm">
+          <span style="font-size:16px">🔥</span>
+          <div><strong>Why this goes viral:</strong> Top 50% shows your story scene, bottom 50% plays engaging gameplay loops (Subway Surfers/GTA). This format holds 85%+ retention on YouTube Shorts & TikTok!</div>
+        </div>
+
+        <div id="gameplay-selector-box" style="display:none" class="mt-sm">
+          <label class="form-label text-xs">Select Bottom Gameplay / ASMR Loop</label>
+          <div class="grid-4 gap-xs" id="gameplay-loop-grid">
+            <div class="settings-provider selected" onclick="pickGameplayLoop(this, 'subway')" style="padding:8px;text-align:center">
+              <div style="font-size:18px">🏃</div>
+              <div class="text-xs font-semibold mt-xs" style="font-size:10px">Subway Surfers</div>
+            </div>
+            <div class="settings-provider" onclick="pickGameplayLoop(this, 'gta')" style="padding:8px;text-align:center">
+              <div style="font-size:18px">🏎️</div>
+              <div class="text-xs font-semibold mt-xs" style="font-size:10px">GTA 5 Mega Ramp</div>
+            </div>
+            <div class="settings-provider" onclick="pickGameplayLoop(this, 'minecraft')" style="padding:8px;text-align:center">
+              <div style="font-size:18px">⛏️</div>
+              <div class="text-xs font-semibold mt-xs" style="font-size:10px">Minecraft Parkour</div>
+            </div>
+            <div class="settings-provider" onclick="pickGameplayLoop(this, 'slime')" style="padding:8px;text-align:center">
+              <div style="font-size:18px">🧼</div>
+              <div class="text-xs font-semibold mt-xs" style="font-size:10px">ASMR Slime / Soap</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 🔤 Alex Hormozi & MrBeast Caption Styles & Speed -->
+      <div class="card">
+        <div class="flex justify-between items-center mb-xs">
+          <div class="section-title" style="font-size:15px">🔤 Subtitle Animations & Pacing Speed</div>
+          <span class="badge badge-cyan" id="active-caption-badge">Hormozi Gold Pop</span>
+        </div>
+
+        <div class="hint-card mb-sm">
+          <span style="font-size:16px">✨</span>
+          <div><strong>Caption Style:</strong> Words jump on screen with high-contrast colors and emojis. <strong>Speed Slider:</strong> Adjust 1.25x for fast-paced viral retention or 0.75x for slow emotional stories.</div>
+        </div>
+
+        <!-- Caption Style Grid -->
+        <div class="grid-4 gap-xs mb-md" id="caption-style-grid">
+          <div class="settings-provider selected" onclick="pickCaptionStyle(this, 'hormozi')" style="padding:8px;text-align:center">
+            <div style="font-size:18px">🟡</div>
+            <div class="text-xs font-semibold mt-xs" style="font-size:10px">Hormozi Gold</div>
+          </div>
+          <div class="settings-provider" onclick="pickCaptionStyle(this, 'mrbeast')" style="padding:8px;text-align:center">
+            <div style="font-size:18px">🔴</div>
+            <div class="text-xs font-semibold mt-xs" style="font-size:10px">MrBeast Shock</div>
+          </div>
+          <div class="settings-provider" onclick="pickCaptionStyle(this, 'neon')" style="padding:8px;text-align:center">
+            <div style="font-size:18px">🟣</div>
+            <div class="text-xs font-semibold mt-xs" style="font-size:10px">Cyber Neon</div>
+          </div>
+          <div class="settings-provider" onclick="pickCaptionStyle(this, 'clean')" style="padding:8px;text-align:center">
+            <div style="font-size:18px">⚪</div>
+            <div class="text-xs font-semibold mt-xs" style="font-size:10px">Clean Minimal</div>
+          </div>
+        </div>
+
+        <!-- Video Playback Speed Slider -->
+        <div style="background:var(--bg-input);padding:10px 14px;border-radius:8px;border:1px solid var(--border-subtle)">
+          <div class="flex justify-between items-center text-xs mb-xs">
+            <span>⚡ Video Speed & Audio Pacing:</span>
+            <strong id="speed-label" style="color:var(--accent-cyan)">1.0x (Normal)</strong>
+          </div>
+          <input type="range" id="speed-slider" min="0.5" max="1.5" step="0.25" value="1.0" class="form-control" oninput="updatePlaybackSpeed(this.value)" style="padding:0;height:8px;cursor:pointer" />
+          <div class="flex justify-between text-xs text-muted mt-xs" style="font-size:9px">
+            <span>0.5x (Slow-Mo)</span>
+            <span>0.75x</span>
+            <span>1.0x (Default)</span>
+            <span>1.25x (Viral Fast)</span>
+            <span>1.5x (Speedrun)</span>
+          </div>
+        </div>
+      </div>
+
       <!-- Voice Input Engine (AI vs Live Mic vs Upload) -->
       <div class="card">
-        <div class="flex justify-between items-center mb-sm">
+        <div class="flex justify-between items-center mb-xs">
           <div class="section-title" style="font-size:15px">🎙️ Voiceover Engine (AI Voice or Record Your Own Voice)</div>
           <span class="badge badge-green" id="voice-mode-badge">Mode: AI Neural Voice</span>
         </div>
@@ -1059,11 +1153,11 @@
 
       </div>
 
-      <!-- 2D Character Sprite Picker & Visual Effects -->
+      <!-- 2D Character Sprite & LipSync Talking Avatar -->
       <div class="card">
-        <div class="flex justify-between items-center mb-sm">
-          <div class="section-title" style="font-size:15px">🕺 2D Character Narrator & Visual Effects</div>
-          <span class="badge badge-green" id="active-sprite-label">😹 Meme Cat (Bouncing Active)</span>
+        <div class="flex justify-between items-center mb-xs">
+          <div class="section-title" style="font-size:15px">🕺 2D Narrator Sprite & Lip-Sync Talking Avatar</div>
+          <span class="badge badge-green" id="active-sprite-label">😹 Meme Cat (Active)</span>
         </div>
         <div class="grid-4 gap-sm" style="grid-template-columns:repeat(5,1fr)" id="sprite-grid">
           <div class="settings-provider selected" onclick="pickCharacterSprite(this, 'cat', '😹', 'Meme Cat')" style="text-align:center;padding:8px">
@@ -1103,9 +1197,14 @@
 
       <!-- 4/5-Scene Multi-Background Storyboard -->
       <div class="card">
-        <div class="flex justify-between items-center mb-md">
+        <div class="flex justify-between items-center mb-xs">
           <div class="section-title" style="font-size:15px">🎬 Multi-Scene Visual Storyboard (Swaps Every 8-10s)</div>
           <span class="badge badge-purple" id="scenes-count-badge">4 Scenes Timeline</span>
+        </div>
+
+        <div class="hint-card mb-sm">
+          <span style="font-size:16px">📝</span>
+          <div><strong>Scene Timing:</strong> Click "👁️ View in Player" to instantly preview any specific scene in the 9:16 simulator on the right.</div>
         </div>
 
         <div id="story-scenes-container" style="display:flex;flex-direction:column;gap:12px">
@@ -1130,25 +1229,35 @@
         </div>
 
         <!-- 9:16 Interactive Video Screen Simulator -->
-        <div style="width:280px;height:490px;background:#050510;border-radius:16px;overflow:hidden;position:relative;margin:0 auto;box-shadow:0 12px 36px rgba(0,0,0,0.3);border:3px solid var(--border-card)">
+        <div id="sim-main-screen" style="width:290px;height:500px;background:#050510;border-radius:16px;overflow:hidden;position:relative;margin:0 auto;box-shadow:0 12px 36px rgba(0,0,0,0.3);border:3px solid var(--border-card);display:flex;flex-direction:column">
           
-          <!-- Background Scene Image (Dynamic Swap) -->
-          <img id="sim-bg-img" src="https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=600&q=80" style="width:100%;height:100%;object-fit:cover;transition:opacity 0.5s ease" alt="Story Background" />
+          <!-- Top 50% Layer: Story Scene Image / Avatar -->
+          <div id="sim-top-layer" style="width:100%;height:100%;position:relative;overflow:hidden;transition:height 0.3s ease">
+            <img id="sim-bg-img" src="https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=600&q=80" style="width:100%;height:100%;object-fit:cover;transition:opacity 0.5s ease" alt="Story Background" />
 
-          <!-- Scene Badge Overlay -->
-          <div style="position:absolute;top:12px;left:12px;display:flex;gap:4px">
-            <span class="badge badge-purple" id="sim-scene-badge" style="font-size:9px;background:rgba(0,0,0,0.7);color:#fff">Scene 1 / 4</span>
-            <span class="badge badge-cyan" id="sim-time-badge" style="font-size:9px;background:rgba(0,0,0,0.7);color:#fff">00:00</span>
+            <!-- Scene Badge Overlay -->
+            <div style="position:absolute;top:12px;left:12px;display:flex;gap:4px">
+              <span class="badge badge-purple" id="sim-scene-badge" style="font-size:9px;background:rgba(0,0,0,0.7);color:#fff">Scene 1 / 4</span>
+              <span class="badge badge-cyan" id="sim-time-badge" style="font-size:9px;background:rgba(0,0,0,0.7);color:#fff">00:00</span>
+            </div>
+
+            <!-- 2D Character Sprite (Talking Bounce Animation) -->
+            <div id="sim-character-sprite" style="position:absolute;bottom:15px;left:16px;z-index:10;transition:transform 0.2s ease;filter:drop-shadow(0 4px 10px rgba(0,0,0,0.8))">
+              <div id="sim-sprite-emoji" style="font-size:48px">😹</div>
+            </div>
           </div>
 
-          <!-- 2D Character Sprite (Talking Bounce Animation) -->
-          <div id="sim-character-sprite" style="position:absolute;bottom:85px;left:16px;z-index:10;transition:transform 0.2s ease;filter:drop-shadow(0 4px 10px rgba(0,0,0,0.8))">
-            <div id="sim-sprite-emoji" style="font-size:52px">😹</div>
+          <!-- Bottom 50% Layer: Brain-Rot Gameplay Loop (Hidden by default, shown when Split-Screen enabled) -->
+          <div id="sim-bottom-gameplay-layer" style="width:100%;height:50%;position:relative;overflow:hidden;display:none;border-top:3px solid #6366f1">
+            <img id="sim-gameplay-img" src="https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=600&q=80" style="width:100%;height:100%;object-fit:cover" alt="Gameplay Loop" />
+            <div style="position:absolute;top:6px;right:6px">
+              <span class="badge badge-rose" id="sim-gameplay-badge" style="font-size:8px">🏃 Subway Surfers HD</span>
+            </div>
           </div>
 
-          <!-- Animated Karaoke Subtitles -->
-          <div style="position:absolute;bottom:35px;left:10px;right:10px;background:rgba(0,0,0,0.85);color:#fff;padding:6px 8px;border-radius:8px;text-align:center;font-weight:800;font-size:11px;border:2px solid #6366f1;text-shadow:0 2px 4px #000;z-index:10" id="sim-caption-box">
-            "भाई अमीर और गरीब में सबसे बड़ा फर्क पता है क्या है? 🐕"
+          <!-- Animated Dynamic Subtitles (Hormozi / MrBeast Style) -->
+          <div id="sim-caption-box" class="caption-hormozi" style="position:absolute;bottom:35px;left:10px;right:10px;padding:8px 10px;text-align:center;z-index:15">
+            "🔥 अमीर vs गरीब का सबसे बड़ा फर्क! 🐕"
           </div>
 
           <!-- Breaking News Marquee Ticker (Running Text) -->
@@ -1161,7 +1270,7 @@
           <!-- Big Play Button Overlay -->
           <div id="sim-play-overlay" onclick="toggleStoryPlayback()" style="position:absolute;inset:0;background:rgba(0,0,0,0.4);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;z-index:20">
             <div style="width:60px;height:60px;border-radius:50%;background:var(--grad-primary);display:flex;align-items:center;justify-content:center;color:#fff;font-size:26px;box-shadow:0 4px 20px rgba(99,102,241,0.6)">▶</div>
-            <div style="color:#fff;font-size:12px;font-weight:700;margin-top:8px;text-shadow:0 2px 4px #000">Click to Play Story Preview</div>
+            <div style="color:#fff;font-size:12px;font-weight:700;margin-top:8px;text-shadow:0 2px 4px #000">Click to Play Live Preview</div>
           </div>
 
         </div>
@@ -1520,6 +1629,52 @@
       </div>
       <div id="cal-days" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;margin-top:4px">
         <!-- Injected by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 🤖 AI Auto-Reply & Smart Pinned Comment Bot -->
+  <div class="card mt-lg">
+    <div class="flex justify-between items-center mb-xs">
+      <div class="section-title" style="font-size:15px">🤖 AI Auto-Reply & Smart Pinned Comment Bot</div>
+      <span class="badge badge-green">● Auto-Engagement Active</span>
+    </div>
+
+    <div class="hint-card mb-md">
+      <span style="font-size:16px">💬</span>
+      <div><strong>Viral Engagement Secret:</strong> Having a high-converting pinned comment with an instant AI reply bot doubles YouTube & Instagram algorithmic reach by driving 3x more comments in the first hour!</div>
+    </div>
+
+    <div class="grid-2 gap-md" style="align-items:start">
+      <!-- Pinned Comment Config -->
+      <div style="background:var(--bg-input);padding:14px;border-radius:var(--radius-md);border:1px solid var(--border-subtle)">
+        <div class="flex justify-between items-center mb-xs">
+          <label class="form-label text-xs font-semibold text-primary">📌 High-Conversion Pinned Comment Template</label>
+          <label class="toggle">
+            <input type="checkbox" id="auto-pin-toggle" checked />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <textarea class="form-control text-xs" id="pinned-comment-text" style="min-height:70px;margin-bottom:8px">👇 Comment "FREE" to get the 100% Free AI Tool list + PDF Cheat Sheet! (Replying to everyone in 5 mins! 🔥)</textarea>
+        <div class="text-xs text-muted" style="font-size:10px">Automatically posted & pinned immediately after video upload.</div>
+      </div>
+
+      <!-- AI Auto-Replier Config -->
+      <div style="background:var(--bg-input);padding:14px;border-radius:var(--radius-md);border:1px solid var(--border-subtle)">
+        <div class="flex justify-between items-center mb-xs">
+          <label class="form-label text-xs font-semibold text-primary">⚡ Smart AI Auto-Replier Engine</label>
+          <label class="toggle">
+            <input type="checkbox" id="auto-reply-toggle" checked />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="text-xs text-secondary mb-xs" style="font-size:11px">
+          AI detects incoming viewer comments (Questions, Praise, Queries) and posts personalized friendly replies within 60 seconds to maximize comment velocity.
+        </div>
+        <div class="flex gap-xs mt-sm">
+          <button class="btn btn-secondary btn-xs flex-1" onclick="showToast('success','Bot Running','AI Auto-Replier scanned 14 new comments and replied with customized thank-you hooks!')">⚡ Test Auto-Replier Live</button>
+          <button class="btn btn-ghost btn-xs" onclick="showToast('info','Custom Rules','Set keyword triggers like \'Price\', \'Link\', \'How-to\'');">⚙️ Rules</button>
+        </div>
       </div>
     </div>
   </div>

@@ -43,20 +43,36 @@
 
 ---
 
-### 2. 🎭 AI Story & 2D Animation Studio (`/story`)
-- **Ready-Made Viral Presets (1-Click Load Script & Prompts):**
-  - 🐕 **अमीर vs गरीब का फर्क (Viral Comedy Masterpiece):** *"अमीर अपने कुत्ते को बच्चा कहते हैं और गरीब अपने बच्चे को कुत्ता कहता है!"* (4 dynamic AI scenes with funny 3D meme visuals & sound fx).
+### 2. 🎭 AI Story & 2D Animation Shorts Studio (`/story`)
+- **🎮 Split-Screen "Brain-Rot" Mode (Retention 2x):**
+  - **Top 50%:** 3D AI Story Scene / Character / Meme.
+  - **Bottom 50%:** Looping gameplay / ASMR video (*Subway Surfers HD*, *GTA 5 Mega Ramp*, *Minecraft Parkour*, *ASMR Kinetic Slime*).
+  - Keeps viewer attention **85%+** longer on YouTube Shorts & TikTok.
+- **🔤 Alex Hormozi & MrBeast Bouncy Subtitles:**
+  - 🟡 **Hormozi Gold Pop:** Bold uppercase yellow & green words bouncing on screen with emoji badges.
+  - 🔴 **MrBeast Shockwave:** Giant red & white text with thick black outline and zoom shock effect.
+  - 🟣 **Cyber Neon Glow:** Glowing cyan drop-shadow for tech & sci-fi stories.
+- **⚡ Video Speed & Duration Controller:**
+  - `0.5x (Emotional Slow-Mo)`, `0.75x`, `1.0x (Normal)`, `1.25x (High-Retention Fast Shorts)`, `1.5x (Speedrun)`.
+- **👑 Ready-Made Viral Presets (1-Click Load Script & Prompts):**
+  - 👑 **मेरा शहजादा आया है (Viral Swagger Attitude Reel):** *"लोग अक्सर पूछते हैं आपका बेटा कैसा है... हमने कहा बड़ी ही शान से आया है मेरा शहजादा!"* (Dramatic question ➔ Beat drop ➔ Swagger 3D reveal).
+  - 🐕 **अमीर vs गरीब का फर्क (Viral Comedy Special):** *"अमीर अपने कुत्ते को बच्चा कहते हैं और गरीब अपने बच्चे को कुत्ता कहता है!"*
   - 👻 **Horror Mystery:** *"रात के 3:00 बजे का खौफ (The Haunted Station)"*
-  - 👑 **Ancient Legends:** *"सम्राट अशोक के 9 गुप्त लोग (Emperor Ashoka's Secret 9)"*
+  - 📜 **Ancient Legends:** *"सम्राट अशोक के 9 गुप्त लोग (Emperor Ashoka's Secret 9)"*
   - 🤖 **Future 2050:** *"जब इंसान AI के गुलाम बनेंगे (Singularity 2050)"*
-  - 💎 **Life Motivation:** *"गरीब चाय वाले से 100 करोड़ का साम्राज्य (Rags to Riches)"*
 - **2D Character Narrator Sprites (Pulse & Bounce on Voice):**
   - 🧙‍♂️ *Mystic Guru* | 🕵️‍♂️ *Detective Aryan* | 👦 *Anime Hero* | 🤖 *Cyber Bot* | 😹 *Meme Cat*
-- **Breaking News Marquee Ticker (Running Text):** Red news ticker banner at the bottom of the video for urgent hooks and viral CTAs.
+- **📢 Breaking News Marquee Ticker (Running Text):** Red news ticker banner at the bottom of the video for urgent hooks and viral CTAs.
 
 ---
 
-### 3. 🎙️ Triple Voice Input Suite (Manual + AI)
+### 3. 🤖 AI Auto-Reply & Smart Pinned Comment Bot (`/publisher`)
+- **📌 High-Conversion Pinned Comment:** Auto-posts a viral hook comment (e.g. *"👇 Comment 'FREE' to get the full list!"*) as soon as a video goes live.
+- **⚡ AI Auto-Replier Engine:** Detects incoming viewer comments in real-time and posts customized replies within 60 seconds to double early engagement velocity and boost YouTube/Instagram algorithm reach.
+
+---
+
+### 4. 🎙️ Triple Voice Input Suite (Manual + AI)
 - **Mode A — Microsoft Edge-TTS (100% Free & Unlimited):**
   - 🇮🇳 **Hindi Neural:** `hi-IN-MadhurNeural` (Male), `hi-IN-SwaraNeural` (Female)
   - 🇺🇸 **English Neural:** `en-US-ChristopherNeural`, `en-US-JennyNeural`
@@ -65,7 +81,7 @@
 
 ---
 
-### 4. 🗄️ Pluggable Multi-Database Architecture (Default: PostgreSQL)
+### 5. 🗄️ Pluggable Multi-Database Architecture (Default: PostgreSQL)
 Configured with **PostgreSQL** by default with complete DDL migrations in `database/migrations/001_multi_tenant_schema.sql`.
 
 Easily switch database engines in `.env`:

@@ -713,6 +713,12 @@ let storySimInterval = null;
 let currentStoryScene = 0;
 let isMarqueeEnabled = true;
 
+// Viral Engine States
+let isSplitScreen = false;
+let activeGameplayLoop = 'subway';
+let activeCaptionStyle = 'hormozi';
+let speedMultiplier = 1.0;
+
 // Microphone Recording State
 let activeVoiceMode = 'ai'; // 'ai', 'mic', 'upload'
 let mediaRecorder = null;
@@ -723,6 +729,42 @@ let micSeconds = 0;
 let micTimerInterval = null;
 
 const storyPresets = {
+  shahzada: {
+    title: 'मेरा शहजादा आया है (Viral Swagger Attitude Reel)',
+    category: 'Viral Swag Reel',
+    sprite: '👦',
+    spriteName: 'Anime Hero',
+    scenes: [
+      {
+        title: 'Scene 1: लोग पूछते हैं (00:00 - 00:10)',
+        dialogue: '"लोग अक्सर हमसे पूछते हैं— \'सुनाइए, आपका बेटा कैसा है?\' 🤨"',
+        prompt: 'curious neighbors talking gossiping questioning cinematic 3d portrait dramatic',
+        fallback: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80',
+        duration: '10s'
+      },
+      {
+        title: 'Scene 2: हमारा गुरूर (00:10 - 00:25)',
+        dialogue: '"हमने मुस्कुरा कर कहा— \'बेटा नहीं... वो तो हमारा गुरूर और शान है!\' ✨"',
+        prompt: 'proud smiling father mother standing with golden royal aura cinematic 3d',
+        fallback: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80',
+        duration: '15s'
+      },
+      {
+        title: 'Scene 3: शहजादे की एंट्री [BEAT DROP] (00:25 - 00:45)',
+        dialogue: '"बड़ी ही शान से आया है मेरा शहजादा! झुकती है दुनिया जिसके आगे! 👑🔥"',
+        prompt: 'ultra stylish handsome young man wearing black sunglasses luxury sports car golden light swagger 3d render',
+        fallback: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=600&q=80',
+        duration: '20s'
+      },
+      {
+        title: 'Scene 4: शेयर & फॉलो (00:45 - 01:00)',
+        dialogue: '"अगर आपको भी अपने भाई/बेटे पर गर्व है तो इस वीडियो को शेयर करो और फॉलो करो! 🚀"',
+        prompt: 'golden crown sparkling diamonds winner victory celebration 3d render vibrant',
+        fallback: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=600&q=80',
+        duration: '15s'
+      }
+    ]
+  },
   amir_garib: {
     title: 'अमीर vs गरीब: कुत्ता vs बच्चा (Viral Comedy Masterpiece)',
     category: 'Comedy Meme',
@@ -1074,19 +1116,99 @@ function previewStoryScene(idx) {
   if (badge) badge.textContent = `Scene ${idx+1} / ${p.scenes.length}`;
 
   const cap = document.getElementById('sim-caption-box');
-  if (cap) cap.textContent = s.dialogue;
+  if (cap) {
+    cap.textContent = s.dialogue;
+    cap.className = `caption-${activeCaptionStyle}`;
+  }
+}
+
+function toggleSplitScreen(enabled) {
+  isSplitScreen = enabled;
+  const topLayer = document.getElementById('sim-top-layer');
+  const bottomLayer = document.getElementById('sim-bottom-gameplay-layer');
+  const selectorBox = document.getElementById('gameplay-selector-box');
+
+  if (topLayer) topLayer.style.height = enabled ? '50%' : '100%';
+  if (bottomLayer) bottomLayer.style.display = enabled ? 'block' : 'none';
+  if (selectorBox) selectorBox.style.display = enabled ? 'block' : 'none';
+
+  showToast(enabled ? 'success' : 'info', enabled ? 'Split-Screen Activated' : 'Split-Screen Disabled', 
+    enabled ? 'Top: 3D Story Visual | Bottom: HD Gameplay Loop' : 'Full-screen single video mode');
+}
+
+function pickGameplayLoop(el, type) {
+  document.querySelectorAll('#gameplay-loop-grid .settings-provider').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  activeGameplayLoop = type;
+
+  const gameplayImg = document.getElementById('sim-gameplay-img');
+  const badge = document.getElementById('sim-gameplay-badge');
+
+  const gameplayMap = {
+    subway: {
+      name: '🏃 Subway Surfers HD',
+      img: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=600&q=80'
+    },
+    gta: {
+      name: '🏎️ GTA 5 Mega Ramp',
+      img: 'https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=600&q=80'
+    },
+    minecraft: {
+      name: '⛏️ Minecraft Parkour',
+      img: 'https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?auto=format&fit=crop&w=600&q=80'
+    },
+    slime: {
+      name: '🧼 ASMR Kinetic Slime',
+      img: 'https://images.unsplash.com/photo-1513542789411-b6a5d4f31634?auto=format&fit=crop&w=600&q=80'
+    }
+  };
+
+  const item = gameplayMap[type] || gameplayMap.subway;
+  if (gameplayImg) gameplayImg.src = item.img;
+  if (badge) badge.textContent = item.name;
+
+  showToast('info', 'Gameplay Loop Changed', item.name);
+}
+
+function pickCaptionStyle(el, style) {
+  document.querySelectorAll('#caption-style-grid .settings-provider').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  activeCaptionStyle = style;
+
+  const badge = document.getElementById('active-caption-badge');
+  const cap = document.getElementById('sim-caption-box');
+
+  const labelMap = {
+    hormozi: 'Hormozi Gold Pop',
+    mrbeast: 'MrBeast Shockwave',
+    neon: 'Cyber Neon Glow',
+    clean: 'Clean Minimalist'
+  };
+
+  if (badge) badge.textContent = labelMap[style] || 'Dynamic Captions';
+  if (cap) cap.className = `caption-${style}`;
+
+  showToast('success', 'Subtitle Style Updated', labelMap[style]);
+}
+
+function updatePlaybackSpeed(val) {
+  speedMultiplier = parseFloat(val) || 1.0;
+  const lbl = document.getElementById('speed-label');
+  if (lbl) {
+    lbl.textContent = `${speedMultiplier}x ${speedMultiplier === 1.0 ? '(Normal)' : speedMultiplier > 1.0 ? '(Fast Paced)' : '(Slow-Mo)'}`;
+  }
 }
 
 function loadStoryPreset(key) {
   activeStoryKey = key;
-  document.querySelectorAll('#preset-horror, #preset-history, #preset-scifi, #preset-motivation, #preset-comedy').forEach(c => {
-    c.classList.remove('selected');
+  document.querySelectorAll('#preset-shahzada, #preset-amir_garib, #preset-horror, #preset-history, #preset-scifi, #preset-motivation').forEach(c => {
+    if (c) c.classList.remove('selected');
   });
   const sel = document.getElementById(`preset-${key}`);
   if (sel) sel.classList.add('selected');
 
   renderStoryScenes();
-  showToast('success', 'Story Template Loaded', storyPresets[key].title);
+  showToast('success', 'Story Preset Loaded', storyPresets[key].title);
 }
 
 function pickCharacterSprite(el, id, emoji, name) {
@@ -1095,12 +1217,11 @@ function pickCharacterSprite(el, id, emoji, name) {
   activeSpriteEmoji = emoji;
   
   const lbl = document.getElementById('active-sprite-label');
-  if (lbl) lbl.textContent = `${emoji} ${name} (Bouncing Active)`;
+  if (lbl) lbl.textContent = `${emoji} ${name} (Active)`;
 
   const simEmoji = document.getElementById('sim-sprite-emoji');
   if (simEmoji) simEmoji.textContent = emoji;
 
-  // Trigger bounce animation
   const sprite = document.getElementById('sim-character-sprite');
   if (sprite) {
     sprite.style.transform = 'translateY(-12px) scale(1.15)';
@@ -1110,29 +1231,12 @@ function pickCharacterSprite(el, id, emoji, name) {
   showToast('info', '2D Character Selected', `${emoji} ${name} set as Narrator Sprite`);
 }
 
-function previewStoryScene(idx) {
-  const p = storyPresets[activeStoryKey];
-  if (!p || !p.scenes[idx]) return;
-  const s = p.scenes[idx];
-
-  currentStoryScene = idx;
-  const img = document.getElementById('sim-bg-img');
-  if (img) {
-    img.src = `https://image.pollinations.ai/prompt/${encodeURIComponent(s.prompt)}?width=720&height=1280&nologo=true`;
-  }
-
-  const badge = document.getElementById('sim-scene-badge');
-  if (badge) badge.textContent = `Scene ${idx+1} / 5`;
-
-  const cap = document.getElementById('sim-caption-box');
-  if (cap) cap.textContent = s.dialogue;
-}
-
 function toggleStoryPlayback() {
   const overlay = document.getElementById('sim-play-overlay');
   const btn = document.getElementById('story-play-btn');
   const badge = document.getElementById('story-sim-badge');
   const sprite = document.getElementById('sim-character-sprite');
+  const p = storyPresets[activeStoryKey];
 
   if (isStoryPlaying) {
     // Stop
@@ -1148,12 +1252,13 @@ function toggleStoryPlayback() {
     if (overlay) overlay.style.display = 'none';
     if (btn) btn.textContent = '⏸️ Pause';
     if (badge) { badge.className = 'badge badge-cyan'; badge.textContent = '● Playing Story'; }
-    showToast('success', 'Story Simulator Live', 'Auto-swapping 5 scenes & animated sprite!');
+    showToast('success', 'Story Simulator Live', `Playing ${p.scenes.length} scenes at ${speedMultiplier}x speed!`);
 
     playSyntheticMusic('dramatic');
 
-    // Bounce sprite
     let bounceCount = 0;
+    const intervalMs = Math.round(1000 / speedMultiplier);
+
     storySimInterval = setInterval(() => {
       bounceCount++;
       
@@ -1164,11 +1269,11 @@ function toggleStoryPlayback() {
 
       // Transition to next scene every 4 seconds
       if (bounceCount % 4 === 0) {
-        currentStoryScene = (currentStoryScene + 1) % 5;
+        currentStoryScene = (currentStoryScene + 1) % p.scenes.length;
         previewStoryScene(currentStoryScene);
         playSyntheticMusic('lofi');
       }
-    }, 1000);
+    }, intervalMs);
   }
 }
 
