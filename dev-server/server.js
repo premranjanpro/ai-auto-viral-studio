@@ -221,6 +221,218 @@ app.post('/api/autopilot/run', async (req, res) => {
   });
 });
 
+// ─── Multi-Tenant SaaS & RBAC Backend Engine ─────────────────
+let tenants = [
+  {
+    id: 't-master-001',
+    companyName: 'GIndiaHR Global Master (HQ)',
+    subdomain: 'master',
+    planId: 'enterprise',
+    status: 'ACTIVE',
+    videoLimitMonthly: 999999,
+    videosUsedCurrentMonth: 14,
+    adminEmail: 'admin@gindiahr.com',
+    createdAt: '2026-08-01T00:00:00Z'
+  },
+  {
+    id: 't-creator-002',
+    companyName: 'Tech Creators Studio India',
+    subdomain: 'techcreators',
+    planId: 'pro',
+    status: 'ACTIVE',
+    videoLimitMonthly: 100,
+    videosUsedCurrentMonth: 42,
+    adminEmail: 'creator@techstudio.com',
+    createdAt: '2026-08-10T10:30:00Z'
+  },
+  {
+    id: 't-meme-003',
+    companyName: 'Meme Shorts Daily Agency',
+    subdomain: 'memedaily',
+    planId: 'starter',
+    status: 'ACTIVE',
+    videoLimitMonthly: 10,
+    videosUsedCurrentMonth: 8,
+    adminEmail: 'user@memedaily.com',
+    createdAt: '2026-08-18T14:15:00Z'
+  },
+  {
+    id: 't-spam-004',
+    companyName: 'Spam Bot Network (Flagged)',
+    subdomain: 'spambot',
+    planId: 'starter',
+    status: 'BLOCKED',
+    videoLimitMonthly: 10,
+    videosUsedCurrentMonth: 10,
+    adminEmail: 'bot@spamnetwork.xyz',
+    createdAt: '2026-08-20T09:00:00Z'
+  }
+];
+
+let subscriptionPlans = {
+  starter: {
+    id: 'starter',
+    name: 'Starter (Free Tier)',
+    priceMonthly: 0,
+    videoLimit: 10,
+    maxChannels: 1,
+    exportQuality: '720p HD (Watermarked)',
+    allowedMenus: ['dashboard', 'story', 'video', 'media'],
+    features: ['10 Videos / month', 'Standard Edge-TTS Voices', 'Single Channel Publish', 'Basic Story Studio']
+  },
+  pro: {
+    id: 'pro',
+    name: 'Pro Creator Plan',
+    priceMonthly: 999,
+    videoLimit: 100,
+    maxChannels: 3,
+    exportQuality: '1080p Full HD (No Watermark)',
+    allowedMenus: ['dashboard', 'autopilot', 'story', 'trends', 'content', 'video', 'media', 'scheduler'],
+    features: ['100 Videos / month', 'Full AI Auto-Pilot Level 1-3', 'Live Voice Recording', 'Viral Trend Analyzer', '3 Social Channels']
+  },
+  enterprise: {
+    id: 'enterprise',
+    name: 'Enterprise Unlimited',
+    priceMonthly: 2999,
+    videoLimit: 999999,
+    maxChannels: 999,
+    exportQuality: '4K 60fps Ultra HD',
+    allowedMenus: ['dashboard', 'autopilot', 'story', 'trends', 'content', 'video', 'publisher', 'analytics', 'media', 'pipeline', 'scheduler', 'settings'],
+    features: ['Unlimited Videos', 'Full Auto-Pilot to Multi-Channels', 'Priority AI Cloud Rendering', 'Custom API Keys', 'Multi-Tenant Management']
+  }
+};
+
+let tenantMenuOverrides = {
+  't-creator-002': {
+    'publisher': true // Super admin granted custom publisher access override to techcreators
+  }
+};
+
+let currentUser = {
+  id: 'u-super-001',
+  email: 'admin@gindiahr.com',
+  fullName: 'Super Administrator',
+  role: 'SUPER_ADMIN',
+  tenantId: 't-master-001',
+  tenantName: 'GIndiaHR Global Master (HQ)',
+  planId: 'enterprise'
+};
+
+// Current Session Info
+app.get('/api/auth/current-user', (req, res) => {
+  const t = tenants.find(x => x.id === currentUser.tenantId) || tenants[0];
+  const p = subscriptionPlans[t.planId] || subscriptionPlans.enterprise;
+  const overrides = tenantMenuOverrides[t.id] || {};
+
+  res.json({
+    user: currentUser,
+    tenant: t,
+    plan: p,
+    isSuperAdmin: currentUser.email === 'admin@gindiahr.com' && currentUser.role === 'SUPER_ADMIN',
+    overrides: overrides
+  });
+});
+
+// Switch Active Demo User / Role
+app.post('/api/auth/switch-user', (req, res) => {
+  const { email } = req.body;
+  if (email === 'admin@gindiahr.com') {
+    currentUser = {
+      id: 'u-super-001',
+      email: 'admin@gindiahr.com',
+      fullName: 'Super Administrator',
+      role: 'SUPER_ADMIN',
+      tenantId: 't-master-001',
+      tenantName: 'GIndiaHR Global Master (HQ)',
+      planId: 'enterprise'
+    };
+  } else if (email === 'creator@techstudio.com') {
+    currentUser = {
+      id: 'u-tech-002',
+      email: 'creator@techstudio.com',
+      fullName: 'Vikram Sharma (Pro Creator)',
+      role: 'TENANT_ADMIN',
+      tenantId: 't-creator-002',
+      tenantName: 'Tech Creators Studio India',
+      planId: 'pro'
+    };
+  } else {
+    currentUser = {
+      id: 'u-meme-003',
+      email: 'user@memedaily.com',
+      fullName: 'Rahul Verma (Free User)',
+      role: 'CREATOR',
+      tenantId: 't-meme-003',
+      tenantName: 'Meme Shorts Daily Agency',
+      planId: 'starter'
+    };
+  }
+
+  res.json({ success: true, user: currentUser });
+});
+
+// Admin: List all tenants (Protected: admin@gindiahr.com only)
+app.get('/api/admin/tenants', (req, res) => {
+  if (currentUser.email !== 'admin@gindiahr.com') {
+    return res.status(403).json({ error: 'Access Denied: Super Admin only' });
+  }
+
+  const enriched = tenants.map(t => ({
+    ...t,
+    planDetails: subscriptionPlans[t.planId] || subscriptionPlans.starter,
+    overrides: tenantMenuOverrides[t.id] || {}
+  }));
+
+  res.json({ tenants: enriched });
+});
+
+// Admin: Block / Unblock Tenant
+app.post('/api/admin/tenants/block', (req, res) => {
+  if (currentUser.email !== 'admin@gindiahr.com') {
+    return res.status(403).json({ error: 'Access Denied: Super Admin only' });
+  }
+  const { tenantId, status } = req.body;
+  const t = tenants.find(x => x.id === tenantId);
+  if (t) {
+    t.status = status;
+    return res.json({ success: true, tenant: t });
+  }
+  res.status(404).json({ error: 'Tenant not found' });
+});
+
+// Admin: Update Tenant Subscription Plan
+app.post('/api/admin/tenants/plan', (req, res) => {
+  if (currentUser.email !== 'admin@gindiahr.com') {
+    return res.status(403).json({ error: 'Access Denied: Super Admin only' });
+  }
+  const { tenantId, planId, customLimit } = req.body;
+  const t = tenants.find(x => x.id === tenantId);
+  if (t && subscriptionPlans[planId]) {
+    t.planId = planId;
+    t.videoLimitMonthly = customLimit || subscriptionPlans[planId].videoLimit;
+    return res.json({ success: true, tenant: t });
+  }
+  res.status(404).json({ error: 'Tenant or Plan not found' });
+});
+
+// Admin: Custom Menu Permission Override
+app.post('/api/admin/tenants/override-menu', (req, res) => {
+  if (currentUser.email !== 'admin@gindiahr.com') {
+    return res.status(403).json({ error: 'Access Denied: Super Admin only' });
+  }
+  const { tenantId, menuKey, isEnabled } = req.body;
+  if (!tenantMenuOverrides[tenantId]) {
+    tenantMenuOverrides[tenantId] = {};
+  }
+  tenantMenuOverrides[tenantId][menuKey] = isEnabled;
+  res.json({ success: true, overrides: tenantMenuOverrides[tenantId] });
+});
+
+// Admin: Get / Update Plans
+app.get('/api/admin/plans', (req, res) => {
+  res.json({ plans: subscriptionPlans });
+});
+
 // Settings — save (echo back)
 app.post('/api/settings/save', (req, res) => {
   res.json({ success: true, message: 'Settings saved. Restart server to apply .env changes.' });

@@ -51,6 +51,8 @@ const pageConfig = {
   pipeline:   { title: 'Live Pipeline',      subtitle: 'Orchestrator status & job queue',       tpl: 'tpl-pipeline' },
   scheduler:  { title: 'Scheduler',          subtitle: 'Automate your content pipeline',        tpl: 'tpl-scheduler' },
   settings:   { title: 'Settings',           subtitle: 'API keys, connections & config',        tpl: 'tpl-settings' },
+  tenants:    { title: 'Multi-Tenant Management', subtitle: 'Manage tenant organizations, assign plans & menu access', tpl: 'tpl-tenants' },
+  plans:      { title: 'Subscription Plans',      subtitle: 'Video limits, export tiers & pricing matrix',       tpl: 'tpl-plans' },
 };
 
 function normalizePageName(page) {
@@ -59,6 +61,8 @@ function normalizePageName(page) {
   if (page === 'setting') return 'settings';
   if (page === 'trend')   return 'trends';
   if (page === 'dash')    return 'dashboard';
+  if (page === 'tenant')  return 'tenants';
+  if (page === 'plan')    return 'plans';
   return page;
 }
 
@@ -117,6 +121,7 @@ function afterRender(page) {
   if (page === 'media')      renderMedia();
   if (page === 'publisher')  renderCalendar();
   if (page === 'settings')   initSettingsView();
+  if (page === 'tenants')    renderTenantsTable();
 }
 
 function initSettingsView() {
@@ -701,13 +706,59 @@ function restartModalVideo() {
 }
 
 /* ─── AI Story & 2D Animation Studio Engine ───────────────── */
-let activeStoryKey = 'horror';
-let activeSpriteEmoji = '🧙‍♂️';
+let activeStoryKey = 'amir_garib';
+let activeSpriteEmoji = '😹';
 let isStoryPlaying = false;
 let storySimInterval = null;
 let currentStoryScene = 0;
+let isMarqueeEnabled = true;
+
+// Microphone Recording State
+let activeVoiceMode = 'ai'; // 'ai', 'mic', 'upload'
+let mediaRecorder = null;
+let audioChunks = [];
+let recordedAudioBlob = null;
+let isRecordingMic = false;
+let micSeconds = 0;
+let micTimerInterval = null;
 
 const storyPresets = {
+  amir_garib: {
+    title: 'अमीर vs गरीब: कुत्ता vs बच्चा (Viral Comedy Masterpiece)',
+    category: 'Comedy Meme',
+    sprite: '😹',
+    spriteName: 'Meme Cat',
+    scenes: [
+      {
+        title: 'Scene 1: अमीर का लैविश घर (00:00 - 00:10)',
+        dialogue: '"भाई अमीर और गरीब में सबसे बड़ा फर्क पता है क्या है? 🐕"',
+        prompt: 'luxury mansion living room rich cute pug dog wearing golden sunglasses on velvet sofa 3d',
+        fallback: 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=600&q=80',
+        duration: '10s'
+      },
+      {
+        title: 'Scene 2: अमीर और उनका पालतू कुत्ता (00:10 - 00:25)',
+        dialogue: '"अमीर लोग अपने पालतू कुत्ते को बड़े प्यार से कहते हैं— \'अरे मेरा बाबू, मेरा बच्चा!\' 🐶"',
+        prompt: 'funny rich woman feeding gourmet food to pampered dog in luxury sports car 3d render',
+        fallback: 'https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=600&q=80',
+        duration: '15s'
+      },
+      {
+        title: 'Scene 3: गरीब और उनका शरारती बच्चा (00:25 - 00:45)',
+        dialogue: '"और वहीं गरीब अपने 10 साल के बच्चे को चिल्लाकर कहते हैं— \'अबे इधर आ कुत्ते, दिनभर भौंकता रहता है!\' 🤣"',
+        prompt: 'funny indian mother holding slipper running after naughty boy funny cartoon comedy 3d',
+        fallback: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80',
+        duration: '20s'
+      },
+      {
+        title: 'Scene 4: महा-सत्य & CTA (00:45 - 01:00)',
+        dialogue: '"बात तो 100% सच है ना भाई? अगर हंसी आई तो दोस्तों को शेयर करो और फॉलो करो! 😂"',
+        prompt: 'funny laughing cartoon characters crying with tears of laughter meme 3d colorful',
+        fallback: 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=600&q=80',
+        duration: '15s'
+      }
+    ]
+  },
   horror: {
     title: 'रात के 3:00 बजे का खौफनाक रहस्य (The Haunted Station)',
     category: 'Horror Mystery',
@@ -879,51 +930,89 @@ const storyPresets = {
         duration: '8s'
       }
     ]
-  },
-  comedy: {
-    title: 'चालाक पति और गुस्से वाली पत्नी (Funny Comedy Banter)',
-    category: 'Funny Cartoon',
-    sprite: '😹',
-    spriteName: 'Meme Cat',
-    scenes: [
-      {
-        title: 'Scene 1: पत्नी का तीखा सवाल (00:00 - 00:10)',
-        dialogue: '"पत्नी ने गुस्से में पूछा— \'अगर मैं खो गई तो तुम क्या करोगे?\'"',
-        prompt: 'funny angry cartoon wife shouting funny expression 3d render vibrant',
-        fallback: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80',
-        duration: '10s'
-      },
-      {
-        title: 'Scene 2: पति का मासूम जवाब (00:10 - 00:25)',
-        dialogue: '"पति ने कहा— \'अरे मैं तो अखबार में बड़ा सा विज्ञापन दूंगा!\'"',
-        prompt: 'funny cartoon husband smiling wearing sunglasses funny meme 3d',
-        fallback: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80',
-        duration: '15s'
-      },
-      {
-        title: 'Scene 3: विज्ञापन में क्या लिखोगे? (00:25 - 00:40)',
-        dialogue: '"पत्नी खुश होकर बोली— \'सच में? क्या लिखोगे विज्ञापन में?\'"',
-        prompt: 'curious happy cartoon wife smiling meme expression 3d colorful',
-        fallback: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=600&q=80',
-        duration: '15s'
-      },
-      {
-        title: 'Scene 4: महा-मजेदार पंचलाइन (00:40 - 00:52)',
-        dialogue: '"पति बोला— \'जो भी इसे ढूंढे... वो इसे हमेशा अपने पास ही रखे!\' 🤣"',
-        prompt: 'hilarious running cartoon husband funny reaction meme explosion 3d',
-        fallback: 'https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?auto=format&fit=crop&w=600&q=80',
-        duration: '12s'
-      },
-      {
-        title: 'Scene 5: सब्सक्राइब करो (00:52 - 01:00)',
-        dialogue: '"हंसते-हंसते लोटपोट हो गए? अपने दोस्तों को शेयर करो और फॉलो करो!"',
-        prompt: 'funny laughing cartoon characters crying with tears of joy meme 3d',
-        fallback: 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=600&q=80',
-        duration: '8s'
-      }
-    ]
   }
 };
+
+function setVoiceInputMode(mode) {
+  activeVoiceMode = mode;
+  document.querySelectorAll('#vmode-ai, #vmode-mic, #vmode-upload').forEach(el => el.classList.remove('selected'));
+  const btn = document.getElementById(`vmode-${mode}`);
+  if (btn) btn.classList.add('selected');
+
+  const micPanel = document.getElementById('mic-recorder-panel');
+  const uploadPanel = document.getElementById('upload-audio-panel');
+  const badge = document.getElementById('voice-mode-badge');
+
+  if (micPanel) micPanel.style.display = mode === 'mic' ? 'block' : 'none';
+  if (uploadPanel) uploadPanel.style.display = mode === 'upload' ? 'block' : 'none';
+  
+  if (badge) {
+    badge.textContent = mode === 'ai' ? 'Mode: AI Neural Voice' : mode === 'mic' ? 'Mode: Live Microphone Voice' : 'Mode: Custom Audio File';
+  }
+
+  showToast('info', 'Voice Engine Switched', `Active Voice: ${mode.toUpperCase()}`);
+}
+
+async function toggleMicrophoneRecording() {
+  const recordBtn = document.getElementById('mic-record-btn');
+  const statusDot = document.getElementById('mic-status-dot');
+  const statusTxt = document.getElementById('mic-status-text');
+  const playBtn   = document.getElementById('mic-play-btn');
+  const timer     = document.getElementById('mic-timer');
+
+  if (isRecordingMic) {
+    // Stop Recording
+    isRecordingMic = false;
+    if (micTimerInterval) clearInterval(micTimerInterval);
+    if (recordBtn) { recordBtn.textContent = '🔴 Record Again'; recordBtn.style.background = '#ef4444'; }
+    if (statusDot) { statusDot.style.background = '#10b981'; statusDot.style.animation = 'none'; }
+    if (statusTxt) statusTxt.textContent = '✅ Voice Recorded Successfully!';
+    if (playBtn) playBtn.style.display = 'inline-flex';
+    
+    showToast('success', 'Voice Recording Saved', 'Your custom voice track is synced with 9:16 scenes');
+  } else {
+    // Start Recording
+    try {
+      isRecordingMic = true;
+      micSeconds = 0;
+      if (recordBtn) { recordBtn.textContent = '⏹️ Stop Recording'; recordBtn.style.background = '#1e293b'; }
+      if (statusDot) { statusDot.style.background = '#ef4444'; statusDot.style.animation = 'pulseRecord 1s infinite'; }
+      if (statusTxt) statusTxt.textContent = '🎙️ Recording voice... Speak clearly';
+
+      micTimerInterval = setInterval(() => {
+        micSeconds++;
+        const s = micSeconds < 10 ? '0' + micSeconds : micSeconds;
+        if (timer) timer.textContent = `00:${s}`;
+      }, 1000);
+
+      showToast('info', 'Recording Started', 'Speak dialogue for your video');
+    } catch(e) {
+      showToast('error', 'Microphone Error', 'Please allow microphone access in browser');
+    }
+  }
+}
+
+function playRecordedAudio() {
+  showToast('info', 'Playing Recorded Audio', 'Testing microphone audio sync');
+  playSyntheticMusic('dramatic');
+}
+
+function handleAudioUpload(input) {
+  if (input.files && input.files[0]) {
+    showToast('success', 'Audio File Attached', input.files[0].name);
+  }
+}
+
+function toggleMarqueeTicker(enabled) {
+  isMarqueeEnabled = enabled;
+  const bar = document.getElementById('sim-marquee-bar');
+  if (bar) bar.style.display = enabled ? 'block' : 'none';
+}
+
+function updateMarqueeText(text) {
+  const el = document.getElementById('sim-marquee-text');
+  if (el) el.textContent = text;
+}
 
 function renderStoryScenes() {
   const container = document.getElementById('story-scenes-container');
@@ -932,13 +1021,16 @@ function renderStoryScenes() {
   const p = storyPresets[activeStoryKey];
   if (!p) return;
 
+  const countBadge = document.getElementById('scenes-count-badge');
+  if (countBadge) countBadge.textContent = `${p.scenes.length} Scenes Timeline`;
+
   container.innerHTML = '';
   p.scenes.forEach((s, idx) => {
     const card = document.createElement('div');
     card.style.cssText = 'background:var(--bg-input);border:1px solid var(--border-subtle);border-radius:var(--radius-md);padding:12px;display:flex;gap:12px;align-items:center';
     
     const primaryImg = `https://image.pollinations.ai/prompt/${encodeURIComponent(s.prompt)}?width=300&height=500&nologo=true`;
-    const fallbackImg = s.fallback || 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=600&q=80';
+    const fallbackImg = s.fallback || 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=600&q=80';
 
     card.innerHTML = `
       <div style="width:75px;height:105px;border-radius:var(--radius-sm);overflow:hidden;background:#0f172a;flex-shrink:0;position:relative;box-shadow:0 2px 6px rgba(0,0,0,0.15)">
@@ -970,7 +1062,7 @@ function previewStoryScene(idx) {
   const img = document.getElementById('sim-bg-img');
   if (img) {
     const primaryImg = `https://image.pollinations.ai/prompt/${encodeURIComponent(s.prompt)}?width=720&height=1280&nologo=true`;
-    const fallbackImg = s.fallback || 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=600&q=80';
+    const fallbackImg = s.fallback || 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=600&q=80';
     img.onerror = function() {
       this.onerror = null;
       this.src = fallbackImg;
@@ -979,7 +1071,7 @@ function previewStoryScene(idx) {
   }
 
   const badge = document.getElementById('sim-scene-badge');
-  if (badge) badge.textContent = `Scene ${idx+1} / 5`;
+  if (badge) badge.textContent = `Scene ${idx+1} / ${p.scenes.length}`;
 
   const cap = document.getElementById('sim-caption-box');
   if (cap) cap.textContent = s.dialogue;
@@ -1669,9 +1761,412 @@ function copyText(btn) {
   }
 }
 
+/* ═══════════════════════════════════════════════════════════════════
+   🏢 MULTI-TENANT SAAS & SUPER ADMIN RBAC ENGINE
+   ═══════════════════════════════════════════════════════════════════ */
+const saasState = {
+  currentUser: {
+    email: 'admin@gindiahr.com',
+    fullName: 'Super Administrator',
+    role: 'SUPER_ADMIN',
+    tenantId: 't-master-001',
+    planId: 'enterprise'
+  },
+  tenants: [
+    {
+      id: 't-master-001',
+      name: 'GIndiaHR Global Master (HQ)',
+      domain: 'master.autoviral.studio',
+      email: 'admin@gindiahr.com',
+      plan: 'enterprise',
+      used: 14,
+      limit: 999999,
+      status: 'ACTIVE',
+      overrides: {}
+    },
+    {
+      id: 't-creator-002',
+      name: 'Tech Creators Studio India',
+      domain: 'techcreators.autoviral.studio',
+      email: 'creator@techstudio.com',
+      plan: 'pro',
+      used: 42,
+      limit: 100,
+      status: 'ACTIVE',
+      overrides: { publisher: true }
+    },
+    {
+      id: 't-meme-003',
+      name: 'Meme Shorts Daily Agency',
+      domain: 'memedaily.autoviral.studio',
+      email: 'user@memedaily.com',
+      plan: 'starter',
+      used: 8,
+      limit: 10,
+      status: 'ACTIVE',
+      overrides: {}
+    },
+    {
+      id: 't-spam-004',
+      name: 'Spam Bot Network (Flagged)',
+      domain: 'spambot.autoviral.studio',
+      email: 'bot@spamnetwork.xyz',
+      plan: 'starter',
+      used: 10,
+      limit: 10,
+      status: 'BLOCKED',
+      overrides: {}
+    }
+  ],
+  plans: {
+    starter:    { name: 'Starter Free',        limit: 10,     menus: ['dashboard', 'story', 'video', 'media'] },
+    pro:        { name: 'Pro Creator',         limit: 100,    menus: ['dashboard', 'autopilot', 'story', 'trends', 'content', 'video', 'media', 'scheduler'] },
+    enterprise: { name: 'Enterprise Unlimited',limit: 999999, menus: ['dashboard', 'autopilot', 'story', 'trends', 'content', 'video', 'publisher', 'analytics', 'media', 'pipeline', 'scheduler', 'settings'] }
+  }
+};
+
+function switchUserRole(email) {
+  if (email === 'admin@gindiahr.com') {
+    saasState.currentUser = {
+      email: 'admin@gindiahr.com',
+      fullName: 'Super Administrator',
+      role: 'SUPER_ADMIN',
+      tenantId: 't-master-001',
+      planId: 'enterprise'
+    };
+  } else if (email === 'creator@techstudio.com') {
+    saasState.currentUser = {
+      email: 'creator@techstudio.com',
+      fullName: 'Vikram Sharma (Pro Creator)',
+      role: 'TENANT_ADMIN',
+      tenantId: 't-creator-002',
+      planId: 'pro'
+    };
+  } else {
+    saasState.currentUser = {
+      email: 'user@memedaily.com',
+      fullName: 'Rahul Verma (Free User)',
+      role: 'CREATOR',
+      tenantId: 't-meme-003',
+      planId: 'starter'
+    };
+  }
+
+  // Update backend
+  fetch('/api/auth/switch-user', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email })
+  }).catch(() => {});
+
+  applyMenuPermissions();
+  showToast('success', 'Switched Session User', `Logged in as ${saasState.currentUser.fullName}`);
+}
+
+function applyMenuPermissions() {
+  const u = saasState.currentUser;
+  const isSuperAdmin = u.email === 'admin@gindiahr.com' && u.role === 'SUPER_ADMIN';
+  
+  // Find current tenant
+  const tenant = saasState.tenants.find(t => t.id === u.tenantId) || saasState.tenants[0];
+  const plan = saasState.plans[tenant.plan] || saasState.plans.enterprise;
+  const overrides = tenant.overrides || {};
+
+  // Update profile badges
+  const nameEl = document.getElementById('sidebar-user-name');
+  const planEl = document.getElementById('sidebar-user-plan');
+  const quotaText = document.getElementById('topbar-quota-text');
+  const switcher = document.getElementById('user-role-switcher');
+
+  if (nameEl) nameEl.textContent = isSuperAdmin ? 'Super Admin' : u.fullName.split(' ')[0];
+  if (planEl) planEl.textContent = plan.name;
+  if (switcher) switcher.value = u.email;
+  if (quotaText) {
+    quotaText.textContent = `${tenant.used} / ${tenant.limit > 9000 ? '∞' : tenant.limit} Videos`;
+  }
+
+  // Show/Hide Super Admin Section
+  const adminLabel = document.getElementById('section-admin-label');
+  const navTenants = document.getElementById('nav-tenants');
+  const navPlans   = document.getElementById('nav-plans');
+  if (adminLabel) adminLabel.style.display = isSuperAdmin ? 'block' : 'none';
+  if (navTenants) navTenants.style.display = isSuperAdmin ? 'flex' : 'none';
+  if (navPlans)   navPlans.style.display   = isSuperAdmin ? 'flex' : 'none';
+
+  // Toggle individual menus according to plan + overrides
+  const allMenus = ['dashboard', 'autopilot', 'story', 'trends', 'content', 'video', 'publisher', 'analytics', 'media', 'pipeline', 'scheduler', 'settings'];
+  
+  allMenus.forEach(m => {
+    const el = document.getElementById(`nav-${m}`);
+    if (el) {
+      let isAllowed = false;
+      if (isSuperAdmin) {
+        isAllowed = true;
+      } else if (overrides[m] !== undefined) {
+        isAllowed = overrides[m];
+      } else {
+        isAllowed = plan.menus.includes(m);
+      }
+      el.style.display = isAllowed ? 'flex' : 'none';
+    }
+  });
+}
+
+function renderTenantsTable() {
+  const tbody = document.getElementById('tenants-tbody');
+  if (!tbody) return;
+
+  tbody.innerHTML = saasState.tenants.map(t => {
+    const isMaster = t.id === 't-master-001';
+    const isBlocked = t.status === 'BLOCKED';
+    const planBadge = t.plan === 'enterprise' ? 'badge-pink' : t.plan === 'pro' ? 'badge-cyan' : 'badge-purple';
+    const pct = Math.min(100, Math.round((t.used / (t.limit > 9000 ? 100 : t.limit)) * 100));
+
+    return `
+      <tr>
+        <td>
+          <div class="font-semibold text-primary text-sm">${t.name}</div>
+          <div class="text-xs text-muted">🌐 ${t.domain}</div>
+        </td>
+        <td>
+          <div class="text-xs font-mono">${t.email}</div>
+        </td>
+        <td>
+          <span class="badge ${planBadge}" style="text-transform:uppercase">${t.plan}</span>
+        </td>
+        <td style="min-width:140px">
+          <div class="flex justify-between text-xs mb-xs">
+            <span><strong>${t.used}</strong> / ${t.limit > 9000 ? '∞' : t.limit}</span>
+            <span class="text-muted">${pct}%</span>
+          </div>
+          <div class="progress" style="height:5px"><div class="progress-bar" style="width:${pct}%"></div></div>
+        </td>
+        <td>
+          <span class="badge ${isBlocked ? 'badge-rose' : 'badge-green'}">${t.status}</span>
+        </td>
+        <td>
+          <span class="badge badge-purple" style="font-size:9px">${Object.keys(t.overrides).length > 0 ? `${Object.keys(t.overrides).length} Custom` : 'Plan Default'}</span>
+        </td>
+        <td>
+          ${isMaster ? '<span class="text-xs text-muted">Master Admin (Protected)</span>' : `
+            <div class="flex gap-xs">
+              <button class="btn btn-ghost btn-xs" onclick="openChangePlanModal('${t.id}')">💳 Plan</button>
+              <button class="btn btn-ghost btn-xs" onclick="openTenantMenuOverrideModal('${t.id}')">⚙️ Menus</button>
+              <button class="btn ${isBlocked ? 'btn-secondary' : 'btn-ghost'} btn-xs" style="${isBlocked ? 'color:var(--accent-green)' : 'color:var(--accent-pink)'}" onclick="toggleTenantBlock('${t.id}')">
+                ${isBlocked ? '✅ Unblock' : '🚫 Block'}
+              </button>
+            </div>
+          `}
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function filterTenantsTable(query) {
+  const q = (query || '').toLowerCase();
+  document.querySelectorAll('#tenants-tbody tr').forEach(row => {
+    row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+
+function toggleTenantBlock(tenantId) {
+  const t = saasState.tenants.find(x => x.id === tenantId);
+  if (!t) return;
+  t.status = t.status === 'BLOCKED' ? 'ACTIVE' : 'BLOCKED';
+  
+  fetch('/api/admin/tenants/block', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ tenantId, status: t.status })
+  }).catch(() => {});
+
+  renderTenantsTable();
+  showToast(t.status === 'BLOCKED' ? 'error' : 'success', `Tenant ${t.status}`, `${t.name} is now ${t.status}`);
+}
+
+function openChangePlanModal(tenantId) {
+  const t = saasState.tenants.find(x => x.id === tenantId);
+  if (!t) return;
+
+  showModal(`💳 Update Subscription Plan: ${t.name}`, `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+      <div class="form-group">
+        <label class="form-label">Select Subscription Plan</label>
+        <select class="form-control" id="modal-plan-select">
+          <option value="starter" ${t.plan === 'starter' ? 'selected' : ''}>🥉 Starter Free Tier (10 videos/mo)</option>
+          <option value="pro" ${t.plan === 'pro' ? 'selected' : ''}>🥈 Pro Creator Tier (100 videos/mo)</option>
+          <option value="enterprise" ${t.plan === 'enterprise' ? 'selected' : ''}>🥇 Enterprise Unlimited</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Custom Video Limit (Optional)</label>
+        <input type="number" id="modal-plan-limit" class="form-control" value="${t.limit}" />
+        <div class="text-xs text-muted mt-xs">Override default plan limit with custom bonus videos.</div>
+      </div>
+    </div>
+  `, `
+    <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+    <button class="btn btn-primary" onclick="saveTenantPlan('${t.id}')">💾 Save Plan Changes</button>
+  `);
+}
+
+function saveTenantPlan(tenantId) {
+  const t = saasState.tenants.find(x => x.id === tenantId);
+  const planSel = document.getElementById('modal-plan-select');
+  const limitInput = document.getElementById('modal-plan-limit');
+  if (t && planSel) {
+    t.plan = planSel.value;
+    t.limit = parseInt(limitInput.value, 10) || saasState.plans[t.plan].limit;
+    
+    fetch('/api/admin/tenants/plan', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ tenantId, planId: t.plan, customLimit: t.limit })
+    }).catch(() => {});
+
+    closeModal();
+    renderTenantsTable();
+    showToast('success', 'Plan Updated', `${t.name} updated to ${t.plan.toUpperCase()}`);
+  }
+}
+
+function openTenantMenuOverrideModal(tenantId) {
+  const t = saasState.tenants.find(x => x.id === tenantId);
+  if (!t) return;
+  const p = saasState.plans[t.plan];
+  const overrides = t.overrides || {};
+
+  const menuList = [
+    { key: 'autopilot',  name: '🚀 AI Auto-Pilot Studio' },
+    { key: 'story',      name: '🎭 AI Story & 2D Animation' },
+    { key: 'trends',     name: '🔥 Viral Analyzer' },
+    { key: 'content',    name: '✍️ Content Generator' },
+    { key: 'video',      name: '🎬 Video Generator' },
+    { key: 'publisher',  name: '📤 Multi-Channel Publisher' },
+    { key: 'analytics',  name: '📊 Analytics' },
+    { key: 'media',      name: '🗄️ Media Library' },
+    { key: 'scheduler',  name: '⏰ Scheduler' },
+    { key: 'pipeline',   name: '🔄 Live Pipeline' },
+    { key: 'settings',   name: '⚙️ Settings & API Keys' }
+  ];
+
+  const togglesHtml = menuList.map(m => {
+    let checked = false;
+    if (overrides[m.key] !== undefined) {
+      checked = overrides[m.key];
+    } else {
+      checked = p.menus.includes(m.key);
+    }
+
+    return `
+      <div style="background:var(--bg-input);padding:8px 12px;border-radius:6px;border:1px solid var(--border-subtle);display:flex;justify-content:space-between;align-items:center">
+        <span class="text-xs font-semibold text-primary">${m.name}</span>
+        <label class="toggle">
+          <input type="checkbox" id="override-menu-${m.key}" ${checked ? 'checked' : ''} />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+    `;
+  }).join('');
+
+  showModal(`⚙️ Custom Menu Overrides: ${t.name}`, `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      ${togglesHtml}
+    </div>
+  `, `
+    <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+    <button class="btn btn-primary" onclick="saveMenuOverrides('${t.id}')">💾 Apply Menu Overrides</button>
+  `);
+}
+
+function saveMenuOverrides(tenantId) {
+  const t = saasState.tenants.find(x => x.id === tenantId);
+  if (!t) return;
+
+  const menuList = ['autopilot', 'story', 'trends', 'content', 'video', 'publisher', 'analytics', 'media', 'scheduler', 'pipeline', 'settings'];
+  menuList.forEach(m => {
+    const chk = document.getElementById(`override-menu-${m}`);
+    if (chk) {
+      t.overrides[m] = chk.checked;
+      fetch('/api/admin/tenants/override-menu', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tenantId, menuKey: m, isEnabled: chk.checked })
+      }).catch(() => {});
+    }
+  });
+
+  closeModal();
+  renderTenantsTable();
+  applyMenuPermissions();
+  showToast('success', 'Overrides Applied', `Custom menu permissions updated for ${t.name}`);
+}
+
+function openAddTenantModal() {
+  showModal('➕ Register New Tenant Organization', `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="form-group">
+        <label class="form-label">Organization / Company Name</label>
+        <input type="text" id="new-tenant-name" class="form-control" placeholder="e.g. Media Viral Agency" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Subdomain</label>
+        <input type="text" id="new-tenant-domain" class="form-control form-control-mono" placeholder="mediaviral" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Admin Email</label>
+        <input type="email" id="new-tenant-email" class="form-control" placeholder="admin@mediaviral.com" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Initial Subscription Plan</label>
+        <select class="form-control" id="new-tenant-plan">
+          <option value="starter">🥉 Starter Plan (10 videos/mo)</option>
+          <option value="pro" selected>🥈 Pro Creator Plan (100 videos/mo)</option>
+          <option value="enterprise">🥇 Enterprise Unlimited</option>
+        </select>
+      </div>
+    </div>
+  `, `
+    <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+    <button class="btn btn-primary" onclick="createNewTenant()">➕ Create Tenant</button>
+  `);
+}
+
+function createNewTenant() {
+  const name = document.getElementById('new-tenant-name').value.trim();
+  const domain = document.getElementById('new-tenant-domain').value.trim() || 'neworg';
+  const email = document.getElementById('new-tenant-email').value.trim() || 'admin@neworg.com';
+  const plan = document.getElementById('new-tenant-plan').value;
+
+  if (!name) {
+    showToast('error', 'Validation Error', 'Please enter an organization name');
+    return;
+  }
+
+  const newId = 't-' + Date.now();
+  saasState.tenants.push({
+    id: newId,
+    name,
+    domain: `${domain}.autoviral.studio`,
+    email,
+    plan,
+    used: 0,
+    limit: saasState.plans[plan].limit,
+    status: 'ACTIVE',
+    overrides: {}
+  });
+
+  closeModal();
+  renderTenantsTable();
+  showToast('success', 'Tenant Created', `${name} registered on ${plan.toUpperCase()} plan`);
+}
+
 /* ─── Global Router Listener & Initialization ────────────── */
 function handleInitialRoute() {
   initTheme();
+  applyMenuPermissions();
 
   let route = 'dashboard';
   let tab = null;
@@ -1713,3 +2208,4 @@ window.addEventListener('hashchange', () => {
 
 // Start app
 handleInitialRoute();
+

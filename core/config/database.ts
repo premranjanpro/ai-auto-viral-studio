@@ -36,7 +36,7 @@ import { MediaAssetEntity }       from '../dal/entities/MediaAsset.entity';
 import { PipelineRunEntity }      from '../dal/entities/PipelineRun.entity';
 
 // ─── Database Config ─────────────────────────────────────────
-const dbType = (process.env.DB_TYPE || 'mssql') as DataSourceOptions['type'];
+const dbType = (process.env.DB_TYPE || 'postgres') as DataSourceOptions['type'];
 
 const baseConfig = {
   type: dbType,

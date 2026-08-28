@@ -86,15 +86,36 @@
         <span class="nav-icon">📖</span>
         <span>Setup Guide</span>
       </a>
+
+      <!-- Super Admin Multi-Tenant Section (admin@gindiahr.com only) -->
+      <div class="nav-section-label" id="section-admin-label" style="color:var(--accent-pink);font-weight:700">🏢 Multi-Tenant SaaS</div>
+      <a class="nav-item" id="nav-tenants" onclick="navigate('tenants')">
+        <span class="nav-icon">👥</span>
+        <span>Tenants & RBAC</span>
+        <span class="nav-badge" style="background:var(--grad-fire)">ADMIN</span>
+      </a>
+      <a class="nav-item" id="nav-plans" onclick="navigate('plans')">
+        <span class="nav-icon">💳</span>
+        <span>Subscription Plans</span>
+        <span class="nav-badge">3</span>
+      </a>
     </nav>
 
     <div class="sidebar-bottom">
-      <div class="sidebar-profile">
-        <div class="profile-avatar">A</div>
-        <div class="profile-info">
-          <div class="profile-name">Admin</div>
-          <div class="profile-plan">Pro Plan</div>
+      <div class="sidebar-profile" style="flex-direction:column;align-items:stretch;gap:6px">
+        <div class="flex items-center gap-xs">
+          <div class="profile-avatar" id="sidebar-avatar">👑</div>
+          <div class="profile-info" style="flex:1">
+            <div class="profile-name" id="sidebar-user-name">Super Admin</div>
+            <div class="profile-plan" id="sidebar-user-plan" style="color:var(--accent-cyan);font-weight:700">Enterprise Unlimited</div>
+          </div>
         </div>
+        <!-- Role / User Switcher -->
+        <select class="form-control" id="user-role-switcher" onchange="switchUserRole(this.value)" style="font-size:10px;padding:4px 6px;height:auto;background:var(--bg-card)">
+          <option value="admin@gindiahr.com">👑 Super Admin (admin@gindiahr.com)</option>
+          <option value="creator@techstudio.com">🥈 Pro Creator (100 Videos/mo)</option>
+          <option value="user@memedaily.com">🥉 Free User (10 Videos/mo)</option>
+        </select>
       </div>
     </div>
   </aside>
@@ -109,6 +130,11 @@
         <div class="topbar-subtitle" id="page-subtitle">Real-time pipeline overview</div>
       </div>
       <div class="topbar-actions">
+        <!-- Active Tenant Quota Pill -->
+        <div id="tenant-quota-pill" class="badge badge-purple" style="padding:6px 10px;font-size:11px">
+          📊 Quota: <strong id="topbar-quota-text">14 / ∞ Videos</strong>
+        </div>
+
         <button class="theme-toggle-btn" id="theme-toggle-btn" onclick="toggleTheme()" title="Toggle Light/Dark Theme">
           ☀️ <span id="theme-text">Light</span>
         </button>
@@ -925,8 +951,18 @@
     </div>
     <div class="grid-4 gap-sm" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr))">
       
+      <!-- Preset 0: Amir vs Garib Comedy Special -->
+      <div class="settings-provider selected" onclick="loadStoryPreset('amir_garib')" id="preset-amir_garib" style="padding:12px;border:2px solid #ec4899">
+        <div class="flex items-center gap-xs mb-xs">
+          <span style="font-size:22px">🐕</span>
+          <span class="badge badge-rose" style="font-size:9px">Comedy Meme Masterpiece</span>
+        </div>
+        <div class="text-sm font-semibold text-primary">अमीर vs गरीब का फर्क</div>
+        <div class="text-xs text-muted mt-xs">अमीर कुत्ते को बच्चा कहते हैं और गरीब बच्चे को कुत्ता कहता है! (4 AI Scenes).</div>
+      </div>
+
       <!-- Preset 1: Horror -->
-      <div class="settings-provider selected" onclick="loadStoryPreset('horror')" id="preset-horror" style="padding:12px">
+      <div class="settings-provider" onclick="loadStoryPreset('horror')" id="preset-horror" style="padding:12px">
         <div class="flex items-center gap-xs mb-xs">
           <span style="font-size:22px">👻</span>
           <span class="badge badge-rose" style="font-size:9px">Horror Mystery</span>
@@ -965,32 +1001,76 @@
         <div class="text-xs text-muted mt-xs">Emotional rags-to-riches real story with viral life lesson.</div>
       </div>
 
-      <!-- Preset 5: Funny Cartoon -->
-      <div class="settings-provider" onclick="loadStoryPreset('comedy')" id="preset-comedy" style="padding:12px">
-        <div class="flex items-center gap-xs mb-xs">
-          <span style="font-size:22px">😹</span>
-          <span class="badge badge-purple" style="font-size:9px">Funny Cartoon</span>
-        </div>
-        <div class="text-sm font-semibold text-primary">चालाक पति और गुस्से वाली पत्नी</div>
-        <div class="text-xs text-muted mt-xs">Hilarious comedy banter with cartoon reaction memes.</div>
-      </div>
-
     </div>
   </div>
 
   <div class="grid-2" style="grid-template-columns:1.3fr 1fr;align-items:start;gap:var(--spacing-md)">
     
-    <!-- Left: Storyboard Scene Editor & 2D Character -->
+    <!-- Left: Storyboard Scene Editor & Voice Options -->
     <div style="display:flex;flex-direction:column;gap:var(--spacing-md)">
       
-      <!-- 2D Character Sprite Picker -->
+      <!-- Voice Input Engine (AI vs Live Mic vs Upload) -->
       <div class="card">
         <div class="flex justify-between items-center mb-sm">
-          <div class="section-title" style="font-size:15px">🕺 2D Animated Character Sprite (Narrator)</div>
-          <span class="badge badge-green" id="active-sprite-label">🧙‍♂️ Mystic Guru (Bouncing Active)</span>
+          <div class="section-title" style="font-size:15px">🎙️ Voiceover Engine (AI Voice or Record Your Own Voice)</div>
+          <span class="badge badge-green" id="voice-mode-badge">Mode: AI Neural Voice</span>
+        </div>
+        
+        <div class="grid-3 gap-sm mb-md">
+          <div class="settings-provider selected" id="vmode-ai" onclick="setVoiceInputMode('ai')" style="padding:10px;text-align:center">
+            <div style="font-size:20px">🤖</div>
+            <div class="text-xs font-semibold mt-xs">AI Edge-TTS (Free)</div>
+            <div class="text-xs text-muted" style="font-size:9px">Hindi / English Neural</div>
+          </div>
+          <div class="settings-provider" id="vmode-mic" onclick="setVoiceInputMode('mic')" style="padding:10px;text-align:center">
+            <div style="font-size:20px">🎙️</div>
+            <div class="text-xs font-semibold mt-xs">Record Own Voice</div>
+            <div class="text-xs text-muted" style="font-size:9px">Live Browser Microphone</div>
+          </div>
+          <div class="settings-provider" id="vmode-upload" onclick="setVoiceInputMode('upload')" style="padding:10px;text-align:center">
+            <div style="font-size:20px">📁</div>
+            <div class="text-xs font-semibold mt-xs">Upload MP3 Audio</div>
+            <div class="text-xs text-muted" style="font-size:9px">Custom voice track</div>
+          </div>
+        </div>
+
+        <!-- Live Microphone Recording Panel -->
+        <div id="mic-recorder-panel" style="display:none;background:rgba(239,68,68,0.06);border:1.5px solid rgba(239,68,68,0.3);border-radius:var(--radius-md);padding:14px;margin-bottom:10px">
+          <div class="flex justify-between items-center mb-sm">
+            <div class="flex items-center gap-xs">
+              <span id="mic-status-dot" style="width:10px;height:10px;border-radius:50%;background:#ef4444;display:inline-block"></span>
+              <strong class="text-xs" id="mic-status-text">Microphone Ready</strong>
+            </div>
+            <span class="badge badge-rose" id="mic-timer">00:00</span>
+          </div>
+
+          <div class="flex gap-sm items-center">
+            <button class="btn btn-primary btn-sm" id="mic-record-btn" onclick="toggleMicrophoneRecording()" style="background:#ef4444">🔴 Start Recording</button>
+            <button class="btn btn-secondary btn-sm" id="mic-play-btn" onclick="playRecordedAudio()" style="display:none">▶ Play Recording</button>
+            <span class="text-xs text-muted flex-1" id="mic-hint-text">Speak naturally into your mic. Your voice will replace the AI narration.</span>
+          </div>
+        </div>
+
+        <!-- Upload Audio Panel -->
+        <div id="upload-audio-panel" style="display:none;background:var(--bg-input);border:1px dashed var(--border-subtle);border-radius:var(--radius-md);padding:14px;margin-bottom:10px">
+          <input type="file" id="audio-file-input" accept="audio/*" class="form-control text-xs" onchange="handleAudioUpload(this)" />
+          <div class="text-xs text-muted mt-xs">Upload WAV, MP3, or M4A file (Max 10MB).</div>
+        </div>
+
+      </div>
+
+      <!-- 2D Character Sprite Picker & Visual Effects -->
+      <div class="card">
+        <div class="flex justify-between items-center mb-sm">
+          <div class="section-title" style="font-size:15px">🕺 2D Character Narrator & Visual Effects</div>
+          <span class="badge badge-green" id="active-sprite-label">😹 Meme Cat (Bouncing Active)</span>
         </div>
         <div class="grid-4 gap-sm" style="grid-template-columns:repeat(5,1fr)" id="sprite-grid">
-          <div class="settings-provider selected" onclick="pickCharacterSprite(this, 'guru', '🧙‍♂️', 'Mystic Guru')" style="text-align:center;padding:8px">
+          <div class="settings-provider selected" onclick="pickCharacterSprite(this, 'cat', '😹', 'Meme Cat')" style="text-align:center;padding:8px">
+            <div style="font-size:28px">😹</div>
+            <div class="text-xs font-semibold mt-xs">Meme Cat</div>
+          </div>
+          <div class="settings-provider" onclick="pickCharacterSprite(this, 'guru', '🧙‍♂️', 'Mystic Guru')" style="text-align:center;padding:8px">
             <div style="font-size:28px">🧙‍♂️</div>
             <div class="text-xs font-semibold mt-xs">Guru</div>
           </div>
@@ -1006,18 +1086,26 @@
             <div style="font-size:28px">🤖</div>
             <div class="text-xs font-semibold mt-xs">Cyber Bot</div>
           </div>
-          <div class="settings-provider" onclick="pickCharacterSprite(this, 'anime_girl', '👧', 'Anime Girl')" style="text-align:center;padding:8px">
-            <div style="font-size:28px">👧</div>
-            <div class="text-xs font-semibold mt-xs">Anime Girl</div>
+        </div>
+
+        <!-- Marquee Ticker & Effects Settings -->
+        <div class="mt-md" style="background:var(--bg-input);padding:10px 12px;border-radius:8px;border:1px solid var(--border-subtle)">
+          <div class="flex justify-between items-center mb-xs">
+            <label class="flex items-center gap-xs text-xs font-semibold text-primary" style="cursor:pointer">
+              <input type="checkbox" id="enable-marquee-check" checked onchange="toggleMarqueeTicker(this.checked)" />
+              📢 Enable Breaking News Marquee Ticker (Running Text)
+            </label>
+            <span class="badge badge-amber" style="font-size:8px">Viral Retention 2x</span>
           </div>
+          <input type="text" id="marquee-text-input" class="form-control text-xs" value="🔥 वायरल मीम: अमीर अपने कुत्ते को बच्चा और गरीब अपने बच्चे को कुत्ता कहता है! 😂" oninput="updateMarqueeText(this.value)" />
         </div>
       </div>
 
-      <!-- 5-Scene Multi-Background Storyboard -->
+      <!-- 4/5-Scene Multi-Background Storyboard -->
       <div class="card">
         <div class="flex justify-between items-center mb-md">
           <div class="section-title" style="font-size:15px">🎬 Multi-Scene Visual Storyboard (Swaps Every 8-10s)</div>
-          <span class="badge badge-purple">5 Scenes Timeline</span>
+          <span class="badge badge-purple" id="scenes-count-badge">4 Scenes Timeline</span>
         </div>
 
         <div id="story-scenes-container" style="display:flex;flex-direction:column;gap:12px">
@@ -1026,7 +1114,7 @@
 
         <div class="flex gap-sm mt-md">
           <button class="btn btn-secondary btn-sm flex-1" onclick="regenerateAllSceneImages()">🔄 Regenerate All Scene Visuals</button>
-          <button class="btn btn-ghost btn-sm" onclick="showToast('info','Custom Scene Added','Added Scene #6 to your story');">➕ Add Scene</button>
+          <button class="btn btn-ghost btn-sm" onclick="showToast('info','Custom Scene Added','Added Scene to your story');">➕ Add Scene</button>
         </div>
       </div>
 
@@ -1045,22 +1133,29 @@
         <div style="width:280px;height:490px;background:#050510;border-radius:16px;overflow:hidden;position:relative;margin:0 auto;box-shadow:0 12px 36px rgba(0,0,0,0.3);border:3px solid var(--border-card)">
           
           <!-- Background Scene Image (Dynamic Swap) -->
-          <img id="sim-bg-img" src="https://image.pollinations.ai/prompt/spooky%20abandoned%20train%20station%20at%20midnight%20fog%20glowing%20red%20lights%20cinematic%20horror%203d?width=720&height=1280&nologo=true" style="width:100%;height:100%;object-fit:cover;transition:opacity 0.5s ease" alt="Story Background" />
+          <img id="sim-bg-img" src="https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=600&q=80" style="width:100%;height:100%;object-fit:cover;transition:opacity 0.5s ease" alt="Story Background" />
 
           <!-- Scene Badge Overlay -->
           <div style="position:absolute;top:12px;left:12px;display:flex;gap:4px">
-            <span class="badge badge-purple" id="sim-scene-badge" style="font-size:9px;background:rgba(0,0,0,0.7);color:#fff">Scene 1 / 5</span>
+            <span class="badge badge-purple" id="sim-scene-badge" style="font-size:9px;background:rgba(0,0,0,0.7);color:#fff">Scene 1 / 4</span>
             <span class="badge badge-cyan" id="sim-time-badge" style="font-size:9px;background:rgba(0,0,0,0.7);color:#fff">00:00</span>
           </div>
 
           <!-- 2D Character Sprite (Talking Bounce Animation) -->
-          <div id="sim-character-sprite" style="position:absolute;bottom:75px;left:16px;z-index:10;transition:transform 0.2s ease;filter:drop-shadow(0 4px 10px rgba(0,0,0,0.8))">
-            <div id="sim-sprite-emoji" style="font-size:52px">🧙‍♂️</div>
+          <div id="sim-character-sprite" style="position:absolute;bottom:85px;left:16px;z-index:10;transition:transform 0.2s ease;filter:drop-shadow(0 4px 10px rgba(0,0,0,0.8))">
+            <div id="sim-sprite-emoji" style="font-size:52px">😹</div>
           </div>
 
           <!-- Animated Karaoke Subtitles -->
-          <div style="position:absolute;bottom:20px;left:12px;right:12px;background:rgba(0,0,0,0.85);color:#fff;padding:8px 10px;border-radius:8px;text-align:center;font-weight:800;font-size:12px;border:2px solid #6366f1;text-shadow:0 2px 4px #000;z-index:10" id="sim-caption-box">
-            "रात के ठीक 3:00 बजे उस पुराने स्टेशन पर घंटी बजी..."
+          <div style="position:absolute;bottom:35px;left:10px;right:10px;background:rgba(0,0,0,0.85);color:#fff;padding:6px 8px;border-radius:8px;text-align:center;font-weight:800;font-size:11px;border:2px solid #6366f1;text-shadow:0 2px 4px #000;z-index:10" id="sim-caption-box">
+            "भाई अमीर और गरीब में सबसे बड़ा फर्क पता है क्या है? 🐕"
+          </div>
+
+          <!-- Breaking News Marquee Ticker (Running Text) -->
+          <div id="sim-marquee-bar" style="position:absolute;bottom:0;left:0;right:0;background:#ef4444;color:#fff;font-size:10px;font-weight:800;padding:4px 0;white-space:nowrap;overflow:hidden;z-index:15;box-shadow:0 -2px 8px rgba(0,0,0,0.4)">
+            <div id="sim-marquee-text" style="display:inline-block;padding-left:100%;animation:marqueeScroll 12s linear infinite">
+              🔥 वायरल मीम: अमीर अपने कुत्ते को बच्चा और गरीब अपने बच्चे को कुत्ता कहता है! 😂
+            </div>
           </div>
 
           <!-- Big Play Button Overlay -->
@@ -2085,34 +2180,176 @@
     <div class="card" style="max-width:500px">
       <div class="section-title mb-md" style="font-size:15px">⚡ System</div>
       <div class="form-group"><label class="form-label">API Gateway Port</label><input type="number" class="form-control" value="3000" /></div>
-      <div class="form-group"><label class="form-label">Redis URL</label><input type="text" class="form-control form-control-mono" value="redis://localhost:6379" /></div>
-      <div class="flex gap-sm items-center mb-md"><label class="toggle"><input type="checkbox" checked /><span class="toggle-slider"></span></label><span class="text-sm text-secondary">Enable real-time WebSocket</span></div>
-      <div class="flex gap-sm items-center"><label class="toggle"><input type="checkbox" /><span class="toggle-slider"></span></label><span class="text-sm text-secondary">Debug mode (verbose logs)</span></div>
-      <div class="divider"></div>
-      <button class="btn btn-danger btn-sm">🗑️ Clear All Data</button>
-    </div>
-  </div>
-
-</template>:500px">
-      <div class="section-title mb-md" style="font-size:15px">🔔 Notifications</div>
-      <div class="flex gap-sm items-center mb-md"><label class="toggle"><input type="checkbox" checked /><span class="toggle-slider"></span></label><span class="text-sm text-secondary">Email on pipeline completion</span></div>
-      <div class="flex gap-sm items-center mb-md"><label class="toggle"><input type="checkbox" checked /><span class="toggle-slider"></span></label><span class="text-sm text-secondary">Email when approval needed</span></div>
-      <div class="flex gap-sm items-center mb-md"><label class="toggle"><input type="checkbox" /><span class="toggle-slider"></span></label><span class="text-sm text-secondary">Slack webhook on publish</span></div>
-      <div class="form-group mt-md"><label class="form-label">Notification Email</label><input type="email" class="form-control" placeholder="you@example.com" /></div>
-      <div class="form-group"><label class="form-label">Slack Webhook URL (optional)</label><input type="text" class="form-control form-control-mono" placeholder="https://hooks.slack.com/..." /></div>
-    </div>
-  </div>
-
-  <div id="settings-tab-system" style="display:none" class="mt-lg">
-    <div class="card" style="max-width:500px">
-      <div class="section-title mb-md" style="font-size:15px">⚡ System</div>
-      <div class="form-group"><label class="form-label">API Gateway Port</label><input type="number" class="form-control" value="3000" /></div>
       <div class="form-group"><label class="form-label">Redis URL (for BullMQ)</label><input type="text" class="form-control form-control-mono" value="redis://localhost:6379" /></div>
       <div class="flex gap-sm items-center mb-md"><label class="toggle"><input type="checkbox" checked /><span class="toggle-slider"></span></label><span class="text-sm text-secondary">Enable real-time WebSocket</span></div>
       <div class="flex gap-sm items-center"><label class="toggle"><input type="checkbox" /><span class="toggle-slider"></span></label><span class="text-sm text-secondary">Debug mode (verbose logs)</span></div>
       <div class="divider"></div>
       <button class="btn btn-danger btn-sm">🗑️ Clear All Data</button>
     </div>
+  </div>
+</template>
+
+<!-- ─── MULTI-TENANT MANAGEMENT (SUPER ADMIN: admin@gindiahr.com) ─── -->
+<template id="tpl-tenants">
+  <div class="section-header">
+    <div>
+      <div class="section-title">🏢 Multi-Tenant SaaS Management</div>
+      <div class="section-subtitle">Manage tenant organizations, assign subscription plans, override menu access & control user blocking</div>
+    </div>
+    <div class="flex gap-sm">
+      <span class="badge badge-purple" style="font-size:11px;padding:6px 12px">👑 Super Admin: admin@gindiahr.com</span>
+      <button class="btn btn-primary btn-sm" onclick="openAddTenantModal()">➕ Add New Tenant</button>
+    </div>
+  </div>
+
+  <!-- SaaS Metrics Overview -->
+  <div class="grid-4 mb-lg">
+    <div class="stat-card">
+      <div class="stat-label">Total Organizations</div>
+      <div class="stat-value" id="saas-total-tenants">4</div>
+      <div class="stat-sub text-green">▲ 100% active infrastructure</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Active Subscribers</div>
+      <div class="stat-value" id="saas-active-tenants">3</div>
+      <div class="stat-sub text-cyan">1 Enterprise, 1 Pro, 1 Free</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Monthly Video Usage</div>
+      <div class="stat-value">74 <span style="font-size:14px;color:var(--text-muted)">/ Unlimited</span></div>
+      <div class="stat-sub text-purple">Across all tenant pipelines</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Monthly Recurring Rev</div>
+      <div class="stat-value" style="color:var(--accent-green)">₹12,988</div>
+      <div class="stat-sub text-green">▲ 24% this month</div>
+    </div>
+  </div>
+
+  <!-- Tenant Organizations Table -->
+  <div class="card">
+    <div class="flex justify-between items-center mb-md">
+      <div>
+        <div class="section-title" style="font-size:15px">👥 Registered Tenant Organizations & Permissions</div>
+        <div class="text-xs text-muted">Super Admin has complete authority to block/unblock tenants and customize sidebar menus per tenant.</div>
+      </div>
+      <div class="flex gap-xs">
+        <input type="text" id="tenant-search-input" class="form-control text-xs" placeholder="🔍 Search organization..." oninput="filterTenantsTable(this.value)" style="width:200px" />
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="table" id="tenants-table">
+        <thead>
+          <tr>
+            <th>Organization / Domain</th>
+            <th>Admin Email</th>
+            <th>Subscription Plan</th>
+            <th>Video Quota</th>
+            <th>Status</th>
+            <th>Menu Overrides</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="tenants-tbody">
+          <!-- Injected dynamically by app.js -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+</template>
+
+<!-- ─── SUBSCRIPTION PLANS MANAGEMENT ─────────────────────────────── -->
+<template id="tpl-plans">
+  <div class="section-header">
+    <div>
+      <div class="section-title">💳 Subscription Plans & Feature Tiers</div>
+      <div class="section-subtitle">Configure video quotas, allowed sidebar modules, export quality & pricing matrix</div>
+    </div>
+    <span class="badge badge-green">Default DB: PostgreSQL</span>
+  </div>
+
+  <div class="grid-3 gap-md">
+    
+    <!-- Plan 1: Starter -->
+    <div class="card" style="border:1.5px solid var(--border-subtle);display:flex;flex-direction:column;justify-content:between">
+      <div>
+        <div class="flex justify-between items-center mb-xs">
+          <span class="badge badge-purple">🥉 Free Tier</span>
+          <span class="text-xs text-muted">Tier 1</span>
+        </div>
+        <div class="section-title" style="font-size:18px">Starter Plan</div>
+        <div class="flex items-baseline gap-xs my-sm">
+          <span style="font-size:26px;font-weight:800;color:var(--text-primary)">₹0</span>
+          <span class="text-xs text-muted">/ month</span>
+        </div>
+        <div class="divider"></div>
+        <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px;font-size:12px">
+          <li>✅ <strong>10 Videos / month</strong> quota</li>
+          <li>✅ 720p HD (With Watermark)</li>
+          <li>✅ Microsoft Edge-TTS Standard Voices</li>
+          <li>✅ 1 Connected Social Channel</li>
+          <li>✅ Allowed Menus: <strong>Dashboard, Story, Video, Media</strong></li>
+          <li class="text-muted">❌ No Auto-Pilot Level 4 (Auto-Post)</li>
+          <li class="text-muted">❌ No Custom API Keys</li>
+        </ul>
+      </div>
+      <button class="btn btn-secondary btn-sm mt-lg" onclick="showToast('info','Plan Details','Starter tier is default for all new signups')">Active Tier</button>
+    </div>
+
+    <!-- Plan 2: Pro Creator -->
+    <div class="card" style="border:2px solid #6366f1;display:flex;flex-direction:column;justify-content:between;position:relative">
+      <div style="position:absolute;top:-10px;right:20px"><span class="badge badge-cyan" style="background:var(--grad-primary);color:#fff">POPULAR</span></div>
+      <div>
+        <div class="flex justify-between items-center mb-xs">
+          <span class="badge badge-cyan">🥈 Creator Tier</span>
+          <span class="text-xs text-muted">Tier 2</span>
+        </div>
+        <div class="section-title" style="font-size:18px">Pro Creator Plan</div>
+        <div class="flex items-baseline gap-xs my-sm">
+          <span style="font-size:26px;font-weight:800;color:var(--accent-cyan)">₹999</span>
+          <span class="text-xs text-muted">/ month</span>
+        </div>
+        <div class="divider"></div>
+        <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px;font-size:12px">
+          <li>✅ <strong>100 Videos / month</strong> quota</li>
+          <li>✅ 1080p Full HD (No Watermark)</li>
+          <li>✅ AI Auto-Pilot (Level 1, 2, 3)</li>
+          <li>✅ Live Microphone Voice Recording</li>
+          <li>✅ 3 Connected Social Channels per platform</li>
+          <li>✅ Allowed Menus: <strong>+ Trends, Content Gen, Scheduler</strong></li>
+          <li class="text-muted">❌ No Multi-Tenant White Label</li>
+        </ul>
+      </div>
+      <button class="btn btn-primary btn-sm mt-lg" onclick="showToast('success','Pro Plan Active','Configured for Tech Creators Studio')">Configured Plan</button>
+    </div>
+
+    <!-- Plan 3: Enterprise Unlimited -->
+    <div class="card" style="border:2px solid #ec4899;display:flex;flex-direction:column;justify-content:between">
+      <div>
+        <div class="flex justify-between items-center mb-xs">
+          <span class="badge badge-pink">🥇 Master Tier</span>
+          <span class="text-xs text-muted">Tier 3</span>
+        </div>
+        <div class="section-title" style="font-size:18px">Enterprise Unlimited</div>
+        <div class="flex items-baseline gap-xs my-sm">
+          <span style="font-size:26px;font-weight:800;color:var(--accent-pink)">₹2,999</span>
+          <span class="text-xs text-muted">/ month</span>
+        </div>
+        <div class="divider"></div>
+        <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px;font-size:12px">
+          <li>✅ <strong>UNLIMITED Videos / month</strong></li>
+          <li>✅ 4K 60fps Ultra HD Rendering</li>
+          <li>✅ Full Auto-Pilot Level 4 (Auto-Post Directly)</li>
+          <li>✅ Unlimited Social Media Channels</li>
+          <li>✅ All Menus + <strong>Multi-Tenant Management</strong></li>
+          <li>✅ Custom PostgreSQL Database / API Keys</li>
+          <li>✅ 24/7 Dedicated Server Worker Priority</li>
+        </ul>
+      </div>
+      <button class="btn btn-secondary btn-sm mt-lg" onclick="showToast('info','Master Account','admin@gindiahr.com has Enterprise Unlimited by default')">Super Admin Plan</button>
+    </div>
+
   </div>
 </template>
 
