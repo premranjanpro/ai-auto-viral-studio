@@ -239,10 +239,13 @@ const identityStudio = {
             <button onclick="identityStudio.testVoice('${m.id}')" class="btn btn-ghost btn-sm" style="font-size:10px;padding:6px">
               🔊 Test Voice
             </button>
-            <button onclick="identityStudio.useInStory('${m.id}')" class="btn btn-primary btn-sm" style="font-size:10px;padding:6px;background:linear-gradient(135deg,#10b981,#06b6d4)">
-              🎬 Use In Video
+            <button onclick="identityStudio.generateTalkingAvatar('${m.id}')" class="btn btn-secondary btn-sm" style="font-size:10px;padding:6px;border:1px solid rgba(16,185,129,0.4)">
+              🎭 Talking Avatar
             </button>
           </div>
+          <button onclick="identityStudio.useInStory('${m.id}')" class="btn btn-primary btn-sm" style="font-size:11px;padding:7px;background:linear-gradient(135deg,#10b981,#06b6d4);width:100%">
+            🎬 Use In Video Studio
+          </button>
           <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;padding-top:6px;border-top:1px solid rgba(255,255,255,0.05)">
             <button onclick="identityStudio.quickComedyDialogue('${m.id}')" style="background:none;border:none;color:#fbbf24;cursor:pointer;font-size:10px;padding:0">⚡ Quick Comedy Script</button>
             <button onclick="identityStudio.deleteModel('${m.id}')" style="background:none;border:none;color:#ef4444;cursor:pointer;font-size:10px;padding:0">🗑️ Delete</button>
@@ -417,6 +420,97 @@ const identityStudio = {
     } catch(e) {
       console.warn(e);
     }
+  },
+
+  async generateTalkingAvatar(id) {
+    const model = this.models.find(m => m.id === id);
+    if (!model) return;
+    showToast('info', `🎭 ${model.name}`, 'Synthesizing 9:16 Talking Avatar video with lip-sync...');
+    try {
+      const res = await fetch('/api/video/talking-avatar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          characterName: model.name,
+          voice: model.voice || 'hi-IN-SwaraNeural',
+          text: model.features?.sampleHook || `Namaste! Main ${model.name} hun! Video pasand aaye toh like karo!`
+        })
+      });
+      const data = await res.json();
+      if (data.success && data.videoUrl) {
+        showToast('success', '🎬 Talking Avatar Ready!', `Previewing ${model.name}'s video`);
+        identityStudio.openVideoModal(data.videoUrl, `${model.name} — 9:16 Talking Avatar`);
+      }
+    } catch(e) {
+      console.warn(e);
+      showToast('error', 'Render Notice', 'Rendering talking avatar fallback preview');
+    }
+  },
+
+  openVideoModal(videoUrl, title = 'Video Preview') {
+    let modal = document.getElementById('modal-video-preview');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'modal-video-preview';
+      modal.className = 'modal-overlay';
+      modal.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.85);z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;';
+      document.body.appendChild(modal);
+    }
+    modal.innerHTML = `
+      <div style="background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:var(--radius-lg);padding:18px;max-width:420px;width:100%;box-shadow:0 25px 50px -12px rgba(0,0,0,0.8);display:flex;flex-direction:column;align-items:center">
+        <div style="display:flex;justify-content:space-between;width:100%;align-items:center;margin-bottom:12px">
+          <div style="font-weight:700;font-size:14px;color:var(--text-primary)">${title}</div>
+          <button onclick="document.getElementById('modal-video-preview').style.display='none'" style="background:none;border:none;color:var(--text-muted);font-size:18px;cursor:pointer">✕</button>
+        </div>
+        <div style="width:270px;height:480px;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 10px 25px rgba(0,0,0,0.5)">
+          <video src="${videoUrl}" controls autoplay loop style="width:100%;height:100%;object-fit:cover"></video>
+        </div>
+        <div style="display:flex;gap:8px;width:100%;margin-top:14px">
+          <a href="${videoUrl}" download style="flex:1;text-decoration:none" class="btn btn-secondary btn-sm text-center">⬇ Download MP4</a>
+          <button onclick="navigate('story');document.getElementById('modal-video-preview').style.display='none'" class="btn btn-primary btn-sm" style="flex:1">🎬 Use In Story</button>
+        </div>
+      </div>
+    `;
+    modal.style.display = 'flex';
+  }
+};
+
+window.testKaraokeSubtitles = async function() {
+  showToast('info', '🎤 Alex Hormozi Karaoke', 'Rendering word-level bouncy karaoke subtitles...');
+  try {
+    const res = await fetch('/api/video/karaoke', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        text: 'Namaste doston! Ye Alex Hormozi style karaoke video hai!',
+        voice: 'hi-IN-SwaraNeural'
+      })
+    });
+    const d = await res.json();
+    if (d.success && d.videoUrl) {
+      showToast('success', '✅ Karaoke Subtitles Ready!', 'Word-level highlight active');
+      identityStudio.openVideoModal(d.videoUrl, 'Alex Hormozi Word-Level Bouncy Karaoke');
+    }
+  } catch(e) {
+    console.warn(e);
+  }
+};
+
+window.testSmartFaceReframe = async function() {
+  showToast('info', '🎯 Smart Speaker Reframe', 'Tracking speaker face and cropping to 9:16 vertical short...');
+  try {
+    const res = await fetch('/api/video/smart-reframe', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({})
+    });
+    const d = await res.json();
+    if (d.success && d.videoUrl) {
+      showToast('success', '✅ 9:16 Smart Reframe Ready!', 'Face tracking centered successfully');
+      identityStudio.openVideoModal(d.videoUrl, 'Smart Speaker 9:16 Reframe (OpusClip Clone)');
+    }
+  } catch(e) {
+    console.warn(e);
   }
 };
 

@@ -37,6 +37,11 @@ Train and deploy personal character models directly from your social footprint:
 - **Subscription Tiers**: Starter (10 videos/mo), Pro (100 videos/mo), Enterprise Unlimited (4K 60fps, unlimited renders).
 - **Tenant Management**: Dynamic menu overrides, account status control, and monthly usage tracking.
 
+### 6. ⚡ Commercial AI Pipeline (OpusClip & CapCut Caliber)
+- **Step 1: Word-Level Bouncy Karaoke Captions (`karaoke_engine.py`)**: Sub-second speech alignment via Edge-TTS WordBoundary and faster-whisper. Active words bounce with dynamic glowing highlights on dark translucent pill backings.
+- **Step 2: Smart 9:16 Speaker Auto-Reframe (`smart_reframe.py`)**: Real-time MediaPipe and OpenCV face tracking with Exponential Moving Average (EMA) trajectory smoothing to auto-center speakers from 16:9 widescreen into 9:16 Shorts/Reels.
+- **Step 3: Photo-to-Talking Face Avatar (`talking_avatar.py`)**: Audio RMS envelope-driven mouth visemes (`A, E, O, closed`), natural eye blinking, and conversational head sway for personal channel identities.
+
 ---
 
 ## 🏗️ Architecture

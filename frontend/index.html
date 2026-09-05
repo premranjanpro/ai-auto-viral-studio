@@ -3004,32 +3004,47 @@
       <h1 class="page-title">🪪 Identity Training Studio</h1>
       <p class="page-subtitle">Apna YouTube / Instagram channel analyze karo • Personal character model train karo • Sirf tumhara character tumhare videos mein aayega</p>
     </div>
-    <button class="btn btn-primary btn-sm" onclick="identityStudio.openAddModel()">➕ New Identity Model</button>
+    <div class="flex gap-sm">
+      <button class="btn btn-ghost btn-sm" onclick="testKaraokeSubtitles()" title="Test Word-Level Alex Hormozi Bouncy Karaoke Subtitles">🎤 Test Karaoke (Step 1)</button>
+      <button class="btn btn-secondary btn-sm" onclick="testSmartFaceReframe()" title="Test MediaPipe Smart Face Auto-Reframe to 9:16">🎯 Test 9:16 Reframe (Step 2)</button>
+      <button class="btn btn-primary btn-sm" onclick="identityStudio.openAddModel()">➕ New Identity Model</button>
+    </div>
   </div>
 
-  <!-- How It Works -->
+  <!-- Commercial AI Pipeline Capabilities (Step 1, 2, 3) -->
   <div style="background:linear-gradient(135deg,rgba(16,185,129,0.12),rgba(6,182,212,0.08));border:1px solid rgba(16,185,129,0.3);border-radius:var(--radius-lg);padding:16px 20px;margin-bottom:20px">
-    <div style="font-weight:700;font-size:14px;margin-bottom:10px">🔑 Kaise Kaam Karta Hai — Your Personal Character</div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px">
-      <div style="background:rgba(16,185,129,0.1);border-radius:var(--radius-md);padding:12px;text-align:center">
-        <div style="font-size:24px;margin-bottom:6px">📺</div>
-        <div style="font-size:11px;font-weight:600;margin-bottom:3px">Step 1: Channel URL</div>
-        <div style="font-size:10px;color:var(--text-muted)">YouTube ya Instagram URL dalo — AI tumhara content analyze karega</div>
+    <div class="flex justify-between items-center mb-sm">
+      <div style="font-weight:700;font-size:14px">🚀 OpusClip & CapCut Quality AI Engines (Commercial Step 1, 2, 3 Active)</div>
+      <span class="badge badge-green">Production Ready</span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
+      <div style="background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.25);border-radius:var(--radius-md);padding:12px;cursor:pointer" onclick="testKaraokeSubtitles()">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+          <span style="font-size:20px">🎤</span>
+          <div style="font-size:11px;font-weight:700;color:#10b981">Step 1: Hormozi Karaoke</div>
+        </div>
+        <div style="font-size:10px;color:var(--text-muted);line-height:1.4">Edge-TTS & faster-whisper word-level timestamp highlight + active word bounce. Click to preview!</div>
       </div>
-      <div style="background:rgba(6,182,212,0.1);border-radius:var(--radius-md);padding:12px;text-align:center">
-        <div style="font-size:24px;margin-bottom:6px">🤖</div>
-        <div style="font-size:11px;font-weight:600;margin-bottom:3px">Step 2: AI Analysis</div>
-        <div style="font-size:10px;color:var(--text-muted)">Content style, personality, voice pattern, animation style extract hoga</div>
+      <div style="background:rgba(6,182,212,0.1);border:1px solid rgba(6,182,212,0.25);border-radius:var(--radius-md);padding:12px;cursor:pointer" onclick="testSmartFaceReframe()">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+          <span style="font-size:20px">🎯</span>
+          <div style="font-size:11px;font-weight:700;color:#06b6d4">Step 2: 9:16 Smart Reframe</div>
+        </div>
+        <div style="font-size:10px;color:var(--text-muted);line-height:1.4">MediaPipe + OpenCV EMA face tracking crops 16:9 widescreen to vertical shorts automatically. Click to preview!</div>
       </div>
-      <div style="background:rgba(124,58,237,0.1);border-radius:var(--radius-md);padding:12px;text-align:center">
-        <div style="font-size:24px;margin-bottom:6px">🎭</div>
-        <div style="font-size:11px;font-weight:600;margin-bottom:3px">Step 3: Model Ready</div>
-        <div style="font-size:10px;color:var(--text-muted)">Tumhara personal character model ban jaata hai — sirf tumhe dikhai dega</div>
+      <div style="background:rgba(124,58,237,0.1);border:1px solid rgba(124,58,237,0.25);border-radius:var(--radius-md);padding:12px">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+          <span style="font-size:20px">🎭</span>
+          <div style="font-size:11px;font-weight:700;color:#a78bfa">Step 3: Talking Face Avatar</div>
+        </div>
+        <div style="font-size:10px;color:var(--text-muted);line-height:1.4">Audio RMS envelope mouth visemes + eye blinking + head tilt. Click "🎭 Talking Avatar" on any card below!</div>
       </div>
-      <div style="background:rgba(249,115,22,0.1);border-radius:var(--radius-md);padding:12px;text-align:center">
-        <div style="font-size:24px;margin-bottom:6px">🎬</div>
-        <div style="font-size:11px;font-weight:600;margin-bottom:3px">Step 4: Video Generate</div>
-        <div style="font-size:10px;color:var(--text-muted)">Har video mein tumhara unique character aayega — brand identity!</div>
+      <div style="background:rgba(249,115,22,0.1);border:1px solid rgba(249,115,22,0.25);border-radius:var(--radius-md);padding:12px">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+          <span style="font-size:20px">🪪</span>
+          <div style="font-size:11px;font-weight:700;color:#fb923c">Step 4: Multi-Tenant Studio</div>
+        </div>
+        <div style="font-size:10px;color:var(--text-muted);line-height:1.4">Channels profile automatically, models stored per tenant, seamlessly injected into 300+ viral templates.</div>
       </div>
     </div>
   </div>

@@ -18,6 +18,7 @@ yarn-error.log*
 temp/
 dist/
 build/
+*TEMP_MPY*
 
 # Python
 __pycache__/
