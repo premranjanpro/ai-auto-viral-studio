@@ -3274,11 +3274,69 @@
       <div>
         <!-- Tabs Navigation -->
         <div style="display:flex;gap:4px;background:var(--bg-card);padding:6px;border-radius:10px;border:1px solid var(--border-subtle);margin-bottom:14px">
-          <button class="btn btn-sm res-tab-btn active" id="btn-tab-timeline" onclick="researchLab.switchTab('timeline')" style="flex:1;font-size:12px">🎬 Timeline Flow</button>
+          <button class="btn btn-sm res-tab-btn active" id="btn-tab-aichat" onclick="researchLab.switchTab('aichat')" style="flex:1.2;font-size:12px;display:flex;align-items:center;justify-content:center;gap:6px">
+            <span>🤖</span>
+            <span>AI Co-Pilot Chat</span>
+            <span class="badge" style="background:#ec4899;color:#fff;font-size:9px;padding:1px 5px">NEW</span>
+          </button>
+          <button class="btn btn-sm res-tab-btn" id="btn-tab-timeline" onclick="researchLab.switchTab('timeline')" style="flex:1;font-size:12px">🎬 Timeline Flow</button>
           <button class="btn btn-sm res-tab-btn" id="btn-tab-audio" onclick="researchLab.switchTab('audio')" style="flex:1;font-size:12px">🎵 Audio & Voice</button>
           <button class="btn btn-sm res-tab-btn" id="btn-tab-captions" onclick="researchLab.switchTab('captions')" style="flex:1;font-size:12px">💬 Captions</button>
           <button class="btn btn-sm res-tab-btn" id="btn-tab-normal" onclick="researchLab.switchTab('normal')" style="flex:1;font-size:12px">⚙️ Normal Settings</button>
           <button class="btn btn-sm res-tab-btn" id="btn-tab-advanced" onclick="researchLab.switchTab('advanced')" style="flex:1;font-size:12px">🛠️ Advanced Settings</button>
+        </div>
+
+        <!-- TAB 0: AI CO-PILOT RESEARCH CHAT -->
+        <div id="res-tab-aichat" class="res-tab-pane" style="display:block">
+          <!-- Active LLM Model Selector & Info Header -->
+          <div class="card mb-sm" style="background:linear-gradient(135deg,rgba(124,58,237,0.12),rgba(56,189,248,0.08));border:1px solid rgba(124,58,237,0.3);padding:12px 16px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+              <div style="display:flex;align-items:center;gap:8px">
+                <span style="font-size:16px">🤖</span>
+                <span style="font-size:13px;font-weight:700;color:var(--text-main)">AI Script Research & Reel Remix Co-Pilot</span>
+                <span class="badge badge-green" style="font-size:10px" id="res-chat-active-key-badge">Tenant Keys Active</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px">
+                <label style="font-size:11px;color:var(--text-muted);font-weight:600">Model:</label>
+                <select id="res-chat-model-select" class="form-control" style="font-size:11px;height:28px;padding:2px 8px;width:230px;background:rgba(0,0,0,0.4);border:1px solid rgba(124,58,237,0.4);color:#38bdf8;font-weight:600">
+                  <!-- Injected dynamically by researchLab.loadActiveLlmModels() -->
+                </select>
+                <a href="#settings" class="btn btn-ghost btn-sm" style="font-size:10px;padding:2px 8px;border:1px solid var(--border-subtle)">⚙️ Keys</a>
+              </div>
+            </div>
+            
+            <!-- Quick Mention Tags -->
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+              <span style="font-size:11px;color:var(--text-muted);font-weight:600">Quick Mentions:</span>
+              <button type="button" class="btn btn-ghost btn-sm" style="font-size:10px;padding:2px 7px;background:rgba(236,72,153,0.1);color:#f472b6;border:1px solid rgba(236,72,153,0.3)" onclick="researchLab.insertChatTag('@Kairvy')">👧 @Kairvy (Daughter)</button>
+              <button type="button" class="btn btn-ghost btn-sm" style="font-size:10px;padding:2px 7px;background:rgba(16,185,129,0.1);color:#34d399;border:1px solid rgba(16,185,129,0.3)" onclick="researchLab.insertChatTag('@Trayaksh')">👦 @Trayaksh (Son)</button>
+              <button type="button" class="btn btn-ghost btn-sm" style="font-size:10px;padding:2px 7px;background:rgba(245,158,11,0.1);color:#fbbf24;border:1px solid rgba(245,158,11,0.3)" onclick="researchLab.insertChatTag('@Mummy')">👩 @Mummy (Wife)</button>
+              <button type="button" class="btn btn-ghost btn-sm" style="font-size:10px;padding:2px 7px;background:rgba(124,58,237,0.1);color:#c084fc;border:1px solid rgba(124,58,237,0.3)" onclick="researchLab.insertChatTag('@Papa')">👨 @Papa (Husband)</button>
+              <button type="button" class="btn btn-ghost btn-sm" style="font-size:10px;padding:2px 7px;background:rgba(6,182,212,0.1);color:#22d3ee;border:1px solid rgba(6,182,212,0.3)" onclick="researchLab.insertChatPrompt('reel')">🔗 Paste Reel URL</button>
+            </div>
+          </div>
+
+          <!-- Chat Conversation Scroll Stream -->
+          <div class="card mb-sm" style="border:1px solid var(--border-subtle);display:flex;flex-direction:column;height:450px;padding:0;overflow:hidden">
+            <div id="res-chat-messages" style="flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:14px;background:rgba(0,0,0,0.25)">
+              <!-- Messages injected dynamically by researchLab.renderChatMessages() -->
+            </div>
+
+            <!-- Chat Input Bar -->
+            <div style="padding:12px 14px;background:var(--bg-card);border-top:1px solid var(--border-subtle)">
+              <div style="display:flex;gap:10px;align-items:flex-end">
+                <textarea id="res-chat-input" class="form-control" rows="2" style="font-size:12px;line-height:1.45;resize:none" placeholder="AI ko prompt dein: 'Ye reels url https://... h, iska copy video generate kro @Kairvy @Papa ke saath aur comedy B-roll lagao'..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();researchLab.sendAiChat();}"></textarea>
+                <button id="res-btn-send-chat" class="btn btn-primary" style="height:52px;padding:0 18px;background:linear-gradient(135deg,#7c3aed,#ec4899);border:none;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px" onclick="researchLab.sendAiChat()">
+                  <span style="font-size:14px">🚀</span>
+                  <span style="font-size:10px">Send</span>
+                </button>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px">
+                <span style="font-size:10px;color:var(--text-muted)">Press <b>Enter</b> to send • Shift+Enter for new line</span>
+                <span style="font-size:10px;color:#a78bfa">⚡ Output includes 1-Click &quot;Apply to Timeline&quot; action</span>
+              </div>
+            </div>
+          </div>
         </div>
 
         <!-- TAB 1: TIMELINE FLOW -->

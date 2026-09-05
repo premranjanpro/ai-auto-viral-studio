@@ -575,6 +575,68 @@ const DB = {
     saveDB(db);
     return db.api_keys[tenantId];
   },
+  getTenantActiveModels(tenantId = 't-master-001') {
+    const db = loadDB();
+    const keys = (db.api_keys && db.api_keys[tenantId]) || {};
+    const envProvider = process.env.AI_PROVIDER || 'groq';
+    const models = [];
+
+    // Check Google Gemini Key
+    const hasGoogle = !!(keys.google && keys.google.trim()) || !!(process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY);
+    if (hasGoogle) {
+      models.push(
+        { id: 'gemini-1.5-flash', name: '🔵 Google Gemini 1.5 Flash', provider: 'google', isFree: true, badge: 'Fast & Creative', isRecommended: true },
+        { id: 'gemini-1.5-pro', name: '🔵 Google Gemini 1.5 Pro', provider: 'google', isFree: false, badge: 'Deep Reasoning' },
+        { id: 'gemini-2.0-flash', name: '🔵 Google Gemini 2.0 Flash', provider: 'google', isFree: true, badge: 'Next-Gen Multimodal' }
+      );
+    }
+
+    // Check Groq Key
+    const hasGroq = !!(keys.groq && keys.groq.trim()) || !!(process.env.GROQ_API_KEY || process.env.AI_API_KEY);
+    if (hasGroq) {
+      models.push(
+        { id: 'qwen/qwen3.6-27b', name: '⚡ Groq Qwen 3.6 27B', provider: 'groq', isFree: true, badge: 'Ultra-Fast Viral Comedy', isRecommended: !hasGoogle },
+        { id: 'openai/gpt-oss-120b', name: '⚡ Groq GPT-OSS 120B', provider: 'groq', isFree: true, badge: 'Deep Logic' },
+        { id: 'groq/compound', name: '⚡ Groq Compound Mini', provider: 'groq', isFree: true, badge: 'Fast Response' }
+      );
+    }
+
+    // Check OpenAI Key
+    const hasOpenAI = !!(keys.openai && keys.openai.trim()) || !!process.env.OPENAI_API_KEY;
+    if (hasOpenAI) {
+      models.push(
+        { id: 'gpt-4o', name: '🟡 OpenAI GPT-4o', provider: 'openai', isFree: false, badge: 'Flagship Vision & Logic' },
+        { id: 'gpt-4o-mini', name: '🟡 OpenAI GPT-4o Mini', provider: 'openai', isFree: false, badge: 'Fast & Affordable' }
+      );
+    }
+
+    // Check OpenRouter Key
+    const hasOpenRouter = !!(keys.openrouter && keys.openrouter.trim()) || !!process.env.OPENROUTER_API_KEY;
+    if (hasOpenRouter) {
+      models.push(
+        { id: 'meta-llama/llama-3.1-8b-instruct:free', name: '🌐 OpenRouter Llama 3.1 (Free)', provider: 'openrouter', isFree: true, badge: 'Free Community Tier' }
+      );
+    }
+
+    // Fallback if no keys configured
+    if (models.length === 0) {
+      models.push(
+        { id: 'qwen/qwen3.6-27b', name: '⚡ Groq Qwen 3.6 27B (Env Default)', provider: 'groq', isFree: true, badge: 'Active Default', isRecommended: true }
+      );
+    }
+
+    return {
+      tenantId,
+      activeProvider: keys.activeProvider || envProvider,
+      configuredProviders: {
+        google: hasGoogle,
+        groq: hasGroq,
+        openai: hasOpenAI,
+        openrouter: hasOpenRouter
+      },
+      models
+    };
+  },
 
   // --- Social Channels ---
   getChannels(tenantId = 't-master-001') {
@@ -742,6 +804,8 @@ const DB = {
       previewVideo: projectData.previewVideo || (existing && existing.previewVideo) || null,
       researchNotes: projectData.researchNotes !== undefined ? projectData.researchNotes : ((existing && existing.researchNotes) || ''),
       scenes: projectData.scenes || (existing && existing.scenes) || [],
+      chatHistory: projectData.chatHistory !== undefined ? projectData.chatHistory : ((existing && existing.chatHistory) || []),
+      activeLlmModel: projectData.activeLlmModel || (existing && existing.activeLlmModel) || 'qwen/qwen3.6-27b',
       settings: projectData.settings || (existing && existing.settings) || {
         voiceSpeed: 1.0,
         captionStyle: 'hormozi-bouncy',

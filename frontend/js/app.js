@@ -784,8 +784,10 @@ const researchLab = {
     if (vList) vList.style.display = 'none';
     if (vEditor) vEditor.style.display = 'block';
 
-    this.switchTab('timeline');
     this.populateEditor();
+    this.loadActiveLlmModels();
+    this.renderChatMessages();
+    this.switchTab('aichat');
   },
 
   backToList() {
@@ -804,7 +806,7 @@ const researchLab = {
   switchTab(tabId) {
     this.activeTab = tabId;
     // Update button styling
-    ['timeline', 'audio', 'captions', 'normal', 'advanced'].forEach(t => {
+    ['aichat', 'timeline', 'audio', 'captions', 'normal', 'advanced'].forEach(t => {
       const btn = document.getElementById(`btn-tab-${t}`);
       const pane = document.getElementById(`res-tab-${t}`);
       if (btn) {
@@ -1235,6 +1237,300 @@ const researchLab = {
     } catch (e) {
       console.warn(e);
     }
+  },
+
+  // ─── AI Research Chat Co-Pilot & Multi-LLM BYOK Controller ───
+  async loadActiveLlmModels() {
+    const tenantId = this.getCurrentTenantId();
+    const sel = document.getElementById('res-chat-model-select');
+    const badge = document.getElementById('res-chat-active-key-badge');
+    if (!sel) return;
+
+    try {
+      const res = await fetch(`/api/research/active-models?tenantId=${tenantId}`);
+      const data = await res.json();
+      const models = data.models || [];
+
+      if (models.length > 0) {
+        sel.innerHTML = models.map((m, idx) => `
+          <option value="${m.id}" data-provider="${m.provider}" ${m.isRecommended || idx === 0 ? 'selected' : ''}>
+            ${m.name} ${m.isFree ? '• Free' : '• Pro'}
+          </option>
+        `).join('');
+
+        const prov = data.configuredProviders || {};
+        const activeList = Object.keys(prov).filter(k => prov[k]);
+        if (badge) {
+          badge.textContent = activeList.length > 0 ? `${activeList.join(', ').toUpperCase()} Active` : 'Tenant Keys Active';
+          badge.className = 'badge badge-green';
+        }
+      } else {
+        sel.innerHTML = `<option value="qwen/qwen3.6-27b">⚡ Groq Qwen 3.6 27B (Default)</option>`;
+      }
+    } catch (e) {
+      console.warn('[ResearchLab] Failed to load active models:', e);
+      sel.innerHTML = `<option value="qwen/qwen3.6-27b">⚡ Groq Qwen 3.6 27B</option>`;
+    }
+  },
+
+  insertChatTag(tag) {
+    const inp = document.getElementById('res-chat-input');
+    if (!inp) return;
+    inp.value = (inp.value ? inp.value.trim() + ' ' : '') + tag + ' ';
+    inp.focus();
+  },
+
+  insertChatPrompt(type) {
+    const inp = document.getElementById('res-chat-input');
+    if (!inp) return;
+    if (type === 'reel') {
+      const url = prompt('Facebook ya Instagram Reel ka URL paste karein:', 'https://www.facebook.com/share/r/18Wjsc9eH4/');
+      if (url) {
+        inp.value = `Ye viral reel url ${url} h, iska copy comedy video generate kro @Kairvy aur @Papa ke funny banter ke saath aur ASMR b-roll insert karo!`;
+        inp.focus();
+      }
+    }
+  },
+
+  renderChatMessages() {
+    const container = document.getElementById('res-chat-messages');
+    if (!container || !this.currentProject) return;
+
+    const history = this.currentProject.chatHistory || [];
+
+    if (history.length === 0) {
+      container.innerHTML = `
+        <div style="text-align:center;padding:30px 20px;color:var(--text-muted);border:1px dashed rgba(124,58,237,0.3);border-radius:12px;background:rgba(124,58,237,0.03)">
+          <div style="font-size:36px;margin-bottom:8px">🤖✨</div>
+          <div style="font-weight:700;font-size:15px;color:var(--text-main);margin-bottom:6px">Namaste! Main aapka AI Viral Research Co-Pilot hoon</div>
+          <div style="font-size:12px;line-height:1.5;max-width:480px;margin:0 auto 16px auto;color:var(--text-muted)">
+            Mujhe koi bhi Facebook/Instagram Reel link ya script concept do. Main <b>@Kairvy, @Trayaksh, @Mummy, @Papa</b> use karke instant 9:16 vertical storyboard, viral hook aur high-retention B-roll timing taiyar kar dunga!
+          </div>
+          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+            <button class="btn btn-ghost btn-sm" style="font-size:11px;border:1px solid rgba(124,58,237,0.3);color:#c084fc" onclick="researchLab.useQuickPrompt(1)">
+              💡 Father-Daughter 99% Marks Banter
+            </button>
+            <button class="btn btn-ghost btn-sm" style="font-size:11px;border:1px solid rgba(236,72,153,0.3);color:#f472b6" onclick="researchLab.useQuickPrompt(2)">
+              💑 Biwi Ke 3 Roop Comedy
+            </button>
+            <button class="btn btn-ghost btn-sm" style="font-size:11px;border:1px solid rgba(16,185,129,0.3);color:#34d399" onclick="researchLab.useQuickPrompt(3)">
+              👦👧 Sibling Prank Drama
+            </button>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    const esc = (t) => (t || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+    container.innerHTML = history.map(msg => {
+      const isUser = msg.role === 'user';
+      const timeStr = msg.timestamp ? new Date(msg.timestamp).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) : '';
+
+      if (isUser) {
+        return `
+          <div style="display:flex;justify-content:flex-end;margin-bottom:6px">
+            <div style="max-width:78%;background:linear-gradient(135deg,#7c3aed,#9333ea);color:#fff;padding:10px 14px;border-radius:12px 12px 2px 12px;box-shadow:0 2px 10px rgba(124,58,237,0.25)">
+              <div style="font-size:11px;opacity:0.8;margin-bottom:4px;display:flex;justify-content:space-between;gap:8px">
+                <span>👤 You</span>
+                <span>${timeStr}</span>
+              </div>
+              <div style="font-size:13px;line-height:1.45;word-break:break-word">${esc(msg.content)}</div>
+            </div>
+          </div>
+        `;
+      } else {
+        const hasSb = msg.storyboard && msg.storyboard.scenes && msg.storyboard.scenes.length > 0;
+        const sb = msg.storyboard;
+
+        return `
+          <div style="display:flex;justify-content:flex-start;margin-bottom:10px">
+            <div style="max-width:85%;background:var(--bg-card);border:1px solid rgba(124,58,237,0.35);padding:14px;border-radius:12px 12px 12px 2px;box-shadow:0 4px 15px rgba(0,0,0,0.3)">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--border-subtle)">
+                <div style="display:flex;align-items:center;gap:6px">
+                  <span style="font-size:14px">🤖</span>
+                  <span style="font-size:12px;font-weight:700;color:#c084fc">Viral Co-Pilot AI</span>
+                  ${msg.model ? `<span class="badge" style="background:rgba(56,189,248,0.15);color:#38bdf8;font-size:9px">${msg.model}</span>` : ''}
+                </div>
+                <span style="font-size:10px;color:var(--text-muted)">${timeStr}</span>
+              </div>
+              <div style="font-size:13px;line-height:1.5;color:#e4e4e7;margin-bottom:12px;white-space:pre-line">${esc(msg.content)}</div>
+
+              ${hasSb ? `
+                <!-- Structured Storyboard Card -->
+                <div style="background:linear-gradient(180deg,rgba(124,58,237,0.1),rgba(0,0,0,0.3));border:1.5px solid #7c3aed;border-radius:10px;padding:12px;margin-top:8px">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                    <span class="badge badge-purple" style="font-size:10px;font-weight:700">✨ AI STORYBOARD GENERATED</span>
+                    <span style="font-size:11px;color:#10b981;font-weight:700">🎬 ${sb.scenes.length} Segments Ready</span>
+                  </div>
+                  <div style="font-size:14px;font-weight:700;color:var(--text-main);margin-bottom:4px">${sb.title || 'Viral Comedy Skit'}</div>
+                  <div style="background:rgba(0,0,0,0.4);border-left:3px solid #ec4899;padding:6px 10px;border-radius:4px;font-size:11px;color:#fbcfe8;margin-bottom:8px;font-style:italic">
+                    &quot;${sb.hook || sb.scenes[0]?.dialogue || 'Hook...'}&quot;
+                  </div>
+
+                  <!-- Quick scene breakdown pills -->
+                  <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px">
+                    ${sb.scenes.map((sc) => `
+                      <span style="font-size:10px;padding:2px 7px;border-radius:4px;${sc.type==='b-roll' ? 'background:rgba(16,185,129,0.15);color:#34d399;border:1px solid rgba(16,185,129,0.3)' : 'background:rgba(124,58,237,0.15);color:#c084fc;border:1px solid rgba(124,58,237,0.3)'}">
+                        ${sc.type==='b-roll' ? '🌀 B-Roll Insert' : `💬 ${sc.speaker}`}
+                      </span>
+                    `).join('')}
+                  </div>
+
+                  <!-- 1-Click Action Button -->
+                  <button class="btn btn-primary btn-sm" style="width:100%;background:linear-gradient(135deg,#7c3aed,#ec4899);border:none;font-weight:800;padding:8px 12px;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 15px rgba(236,72,153,0.3)" onclick="researchLab.applyAiStoryboardFromChat('${msg.id}')">
+                    <span>🚀 Apply Storyboard to Timeline & Video (1-Click)</span>
+                  </button>
+                  <div style="font-size:10px;text-align:center;color:var(--text-muted);margin-top:6px">
+                    Apply karne ke baad aap Timeline Flow mein jaake har dialogue aur SFX ko override/edit kar sakte hain!
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }
+    }).join('');
+
+    container.scrollTop = container.scrollHeight;
+  },
+
+  useQuickPrompt(idx) {
+    const inp = document.getElementById('res-chat-input');
+    if (!inp) return;
+    if (idx === 1) {
+      inp.value = 'Ye reel concept h: Papa aur Kairvy ka exam marks negotiation. @Kairvy 99% marks pe naya phone maangti h, aur @Papa funny sarcastic reality check dete hain. Ek satisfying ASMR b-roll insert karo aur laugh track lagao!';
+    } else if (idx === 2) {
+      inp.value = 'Ye reel idea h: Shaadi ke baad Biwi ke 3 Roop. @Mummy (Wife) authoritative comedy karengi, @Papa (Husband) innocent helpless face banayenge. Alarm aur dramatic SFX use karo!';
+    } else if (idx === 3) {
+      inp.value = 'Ye reel idea h: Yeh toh main bhi kar sakta hoon! @Trayaksh didi @Kairvy ki drawing bigad deta h aur phir bolta h Mummy didi ne kiya h. Subway surfers b-roll lagao!';
+    }
+    this.sendAiChat();
+  },
+
+  async sendAiChat() {
+    const inp = document.getElementById('res-chat-input');
+    const btn = document.getElementById('res-btn-send-chat');
+    const sel = document.getElementById('res-chat-model-select');
+    if (!inp || !inp.value.trim() || !this.currentProject) return;
+
+    const userText = inp.value.trim();
+    inp.value = '';
+    inp.disabled = true;
+    if (btn) btn.disabled = true;
+
+    const selectedModel = sel ? sel.value : 'qwen/qwen3.6-27b';
+    const selectedOpt = sel?.options[sel?.selectedIndex];
+    const provider = selectedOpt?.dataset?.provider || 'groq';
+
+    // Optimistically append user message
+    if (!this.currentProject.chatHistory) this.currentProject.chatHistory = [];
+    const tempUserMsg = {
+      id: `msg-${Date.now()}-u`,
+      role: 'user',
+      content: userText,
+      timestamp: new Date().toISOString()
+    };
+    this.currentProject.chatHistory.push(tempUserMsg);
+    this.renderChatMessages();
+
+    // Show temporary typing indicator
+    const container = document.getElementById('res-chat-messages');
+    const typingId = 'typing-' + Date.now();
+    if (container) {
+      container.insertAdjacentHTML('beforeend', `
+        <div id="${typingId}" style="display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--bg-card);border:1px dashed #7c3aed;border-radius:10px;width:fit-content;color:#c084fc;font-size:12px">
+          <span>🤖</span>
+          <span>Analyzing viral retention pattern & generating storyboard...</span>
+          <span class="spinner" style="width:14px;height:14px;border:2px solid #7c3aed;border-top-color:transparent;border-radius:50%;animation:spin 1s linear infinite"></span>
+        </div>
+      `);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    try {
+      const res = await fetch('/api/research/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          projectId: this.currentProject.id,
+          tenantId: this.getCurrentTenantId(),
+          userMessage: userText,
+          provider,
+          model: selectedModel,
+          reelUrl: this.currentProject.reelUrl || ''
+        })
+      });
+      const data = await res.json();
+
+      const typingEl = document.getElementById(typingId);
+      if (typingEl) typingEl.remove();
+
+      if (data.success) {
+        if (data.chatHistory) {
+          this.currentProject.chatHistory = data.chatHistory;
+        }
+        this.renderChatMessages();
+        showToast('success', '✨ AI Storyboard Generated', 'Review the breakdown and click "Apply to Timeline"!');
+      } else {
+        showToast('error', 'Generation Error', data.error || 'Failed to generate response');
+      }
+    } catch (err) {
+      console.warn('[ResearchLab] AI Chat send failed:', err);
+      const typingEl = document.getElementById(typingId);
+      if (typingEl) typingEl.remove();
+      showToast('error', 'Network Error', err.message);
+    } finally {
+      inp.disabled = false;
+      if (btn) btn.disabled = false;
+      inp.focus();
+    }
+  },
+
+  applyAiStoryboardFromChat(msgId) {
+    if (!this.currentProject || !this.currentProject.chatHistory) return;
+    let msg = this.currentProject.chatHistory.find(m => m.id === msgId);
+    if (!msg) {
+      // Find latest assistant message with storyboard
+      msg = [...this.currentProject.chatHistory].reverse().find(m => m.storyboard && m.storyboard.scenes);
+    }
+    if (!msg || !msg.storyboard) {
+      showToast('warning', 'Storyboard Not Found', 'Is message mein valid storyboard data nahi mila');
+      return;
+    }
+    this.applyAiStoryboard(msg.storyboard);
+  },
+
+  applyAiStoryboard(storyboard) {
+    if (!this.currentProject || !storyboard) return;
+
+    if (storyboard.scenes && storyboard.scenes.length > 0) {
+      this.currentProject.scenes = JSON.parse(JSON.stringify(storyboard.scenes));
+    }
+    if (storyboard.title) this.currentProject.title = storyboard.title;
+    if (storyboard.category) this.currentProject.category = storyboard.category;
+    if (storyboard.hook) this.currentProject.hook = storyboard.hook;
+    if (storyboard.researchNotes) this.currentProject.researchNotes = storyboard.researchNotes;
+
+    if (storyboard.settings) {
+      if (!this.currentProject.settings) this.currentProject.settings = { normal: {}, advanced: {} };
+      if (!this.currentProject.settings.normal) this.currentProject.settings.normal = {};
+      if (storyboard.settings.captionStyle) this.currentProject.settings.normal.captionStyle = storyboard.settings.captionStyle;
+      if (storyboard.settings.captionColor) this.currentProject.settings.normal.captionColor = storyboard.settings.captionColor;
+      if (storyboard.settings.bgmTrack) this.currentProject.settings.normal.bgmTrack = storyboard.settings.bgmTrack;
+      if (storyboard.settings.bgmVolume !== undefined) this.currentProject.settings.normal.bgmVolume = storyboard.settings.bgmVolume;
+      if (storyboard.settings.voiceSpeed) this.currentProject.settings.normal.voiceSpeed = storyboard.settings.voiceSpeed;
+    }
+
+    this.markDirty();
+    this.populateEditor();
+    this.saveProject();
+
+    // Switch view to Timeline Flow so user can immediately inspect and override
+    this.switchTab('timeline');
+
+    showToast('success', '🚀 AI Storyboard Applied!', 'Timeline updated! You can now fine-tune dialogue or add new scenes.');
   },
 
   // ─── Interactive Live 9:16 Phone Player & Inspector ──────────

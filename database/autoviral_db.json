@@ -370,29 +370,29 @@
     {
       "id": "proj-reel-001",
       "tenantId": "t-master-001",
-      "title": "Papa vs Kairvy: 99% Marks & School Bag Reality Check",
-      "category": "emotional-banter",
+      "title": "Didi Ka Trap vs Bapa Ka Logic!",
+      "category": "husband-wife-comedy",
+      "hook": "Papa, agar main school mein padh kar doctor ban jaungi, toh tumhe abhi kyun chhod ke jaani padegi?",
       "reelUrl": "https://www.facebook.com/share/r/1GQ9rWEkqH/",
-      "status": "GENERATED",
-      "hook": "Papa! Agar main exam mein 99% laaun, toh aap mujhe naya phone dilaoge?",
-      "researchNotes": "• Hook Angle: Witty negotiation between Gen-Z daughter and clever Indian dad.\n• Retention Pattern: Fast comedic volley (150 wpm), sudden micro-silence before dad gives counter-argument.\n• B-Roll Insertion: 2s kinetic sand cutting clip right after daughter makes the demand to sustain 100% visual retention.\n• Sound design: Urgent alarm chime on phone demand, record scratch on dad's response, laugh track at punchline.",
+      "previewVideo": "/sample_output/1_kairvy_papa_emotional_banter.mp4",
+      "researchNotes": "• Hook Angle: Emotional + logical trap question triggers instant curiosity.\n• Character Dynamic: Kairvy (innocent/sharp) vs Papa (helpless/sarcastic).\n• Retention Pattern: 0-3s hook -> 3-5s b-roll reset -> 5-15s rapid volley -> 15-20s punchline drop.\n• Sound Design: Tense buildup -> satisfying ASMR cut -> record scratch -> laugh track.",
       "scenes": [
         {
           "id": "s1",
           "type": "dialogue",
           "speaker": "Kairvy",
           "voice": "hi-IN-SwaraNeural",
-          "dialogue": "Papa! Ek baat batao, agar main exam mein 99 percent laaun, toh aap mujhe naya phone dilaoge?",
+          "dialogue": "Papa, agar main school mein padh kar doctor ban jaungi, toh tumhe abhi kyun chhod ke jaani padegi?",
           "sfx": "alarm",
-          "emotion": "excited",
-          "duration": 3.5
+          "emotion": "innocent",
+          "duration": 3
         },
         {
           "id": "s2",
           "type": "b-roll",
-          "speaker": "Viral B-Roll (Satisfying ASMR)",
+          "speaker": "Viral B-Roll (Subway Surfers)",
           "voice": "none",
-          "dialogue": "[Viral Split B-Roll: ASMR kinetic sand slicing with subtle whoosh audio]",
+          "dialogue": "[Subway Surfers character misses jump, crashes into wall, coins scatter]",
           "sfx": "none",
           "emotion": "chill",
           "duration": 2
@@ -402,33 +402,194 @@
           "type": "dialogue",
           "speaker": "Papa (Husband)",
           "voice": "hi-IN-MadhurNeural",
-          "dialogue": "Beti, pehle apna school ka bhari bag toh khud uthana seekh lo!",
+          "dialogue": "Arre baba! Tum doctor banogi toh logon ki jaan bachaogi, mujhe kyun chhodogi? Tumhari toh samajh hi alag hai!",
           "sfx": "scratch",
           "emotion": "sarcastic",
-          "duration": 3
+          "duration": 4
         },
         {
           "id": "s4",
           "type": "dialogue",
           "speaker": "Kairvy",
           "voice": "hi-IN-SwaraNeural",
-          "dialogue": "Theek hai Papa, par phone dila diya toh bag school aap hi le jaana!",
-          "sfx": "laugh",
+          "dialogue": "Kyunki papa, doctor ka duty 24/7 hoti hai... aur tumhari deadline kal thi!",
+          "sfx": "ding",
           "emotion": "witty",
+          "duration": 3.5
+        },
+        {
+          "id": "s5",
+          "type": "dialogue",
+          "speaker": "Papa (Husband)",
+          "voice": "hi-IN-MadhurNeural",
+          "dialogue": "Itni chhoti umar mein EMI yaad hai? Chalo Mummy ko bolta hoon ki tera padhai ka budget cut ho gaya!",
+          "sfx": "boom",
+          "emotion": "funny",
           "duration": 3.5
         }
       ],
+      "chatHistory": [
+        {
+          "id": "msg-1788642144131-u",
+          "role": "user",
+          "content": "Ye reel url https://www.facebook.com/share/r/18Wjsc9eH4/ h, iska copy comedy video generate kro @Kairvy @Papa character voice aur b-roll lga ke",
+          "model": "qwen/qwen3.6-27b",
+          "timestamp": "2026-09-05T21:02:24.131Z"
+        },
+        {
+          "id": "msg-1788642144230-a",
+          "role": "assistant",
+          "content": "Maine aapke input aur characters (@Kairvy, @Papa (Husband)) ke hisaab se 9:16 viral vertical comedy storyboard taiyar kar diya hai! Isme opening hook, viral B-roll insert, aur punchline timing 100% optimized hai.",
+          "storyboard": {
+            "title": "Kairvy vs Papa (Husband): Viral Reel Breakdown",
+            "category": "emotional-banter",
+            "hook": "Kairvy: Ek baat batao, kya har baat par galti meri hi hoti hai?!",
+            "researchNotes": "• Hook Angle: Relatable family conflict with quick punchy resolution.\\n• Character Dynamic: Kairvy initiates witty demand; Papa (Husband) delivers sarcastic reality check.\\n• Retention Insert: 2s ASMR kinetic sand slicing to lock viewers before punchline.\\n• Sound Design: Alarm chime on hook, record scratch before punchline, laugh track at climax.",
+            "scenes": [
+              {
+                "id": "s1",
+                "type": "dialogue",
+                "speaker": "Kairvy",
+                "voice": "hi-IN-SwaraNeural",
+                "dialogue": "Ek baat batao, agar main aaj poora din bina phone chalaaye baith jaun, toh kya aap mujhe award doge?!",
+                "sfx": "alarm",
+                "emotion": "excited",
+                "duration": 3.5
+              },
+              {
+                "id": "s2",
+                "type": "b-roll",
+                "speaker": "Viral B-Roll (Satisfying ASMR)",
+                "voice": "none",
+                "dialogue": "[Viral Split B-Roll: Satisfying ASMR kinetic sand slicing for 2.0s]",
+                "sfx": "none",
+                "emotion": "chill",
+                "duration": 2
+              },
+              {
+                "id": "s3",
+                "type": "dialogue",
+                "speaker": "Papa (Husband)",
+                "voice": "hi-IN-MadhurNeural",
+                "dialogue": "Award toh door ki baat hai, pehle ye batao ki ye challenge tumne phone pe reel dekh ke shuru kiya hai na?!",
+                "sfx": "scratch",
+                "emotion": "sarcastic",
+                "duration": 3.2
+              },
+              {
+                "id": "s4",
+                "type": "dialogue",
+                "speaker": "Kairvy",
+                "voice": "hi-IN-SwaraNeural",
+                "dialogue": "Arre Papa! Shhh... Secret reveal mat karo, video ka punchline kharab ho jayega!",
+                "sfx": "laugh",
+                "emotion": "witty",
+                "duration": 3.5
+              }
+            ],
+            "settings": {
+              "voiceSpeed": 1.05,
+              "captionStyle": "hormozi-bouncy",
+              "captionColor": "#FFE600",
+              "bgmTrack": "comedy",
+              "bgmVolume": 35
+            }
+          },
+          "model": "qwen/qwen3.6-27b",
+          "timestamp": "2026-09-05T21:02:24.231Z"
+        },
+        {
+          "id": "msg-1788642363779-u",
+          "role": "user",
+          "content": "Ye reels url https://www.facebook.com/share/r/18Wjsc9eH4/ h, iska copy video generate kro @Kairvy @Papa character voice aur funny comedy b-roll lga ke",
+          "model": "qwen/qwen3.6-27b",
+          "timestamp": "2026-09-05T21:06:03.779Z"
+        },
+        {
+          "id": "msg-1788642368432-a",
+          "role": "assistant",
+          "content": "Is reel ka viral angle 'Innocent Kid vs Helpless Dad' trap logic hai. Psychology ke hisaab se, 0-3s mein sharp question curiosity trigger karta hai, phir b-roll attention lock karta hai, aur fast banter retention maintain karta hai. Kairvy ki innocent awaaz + Papa ka sarcastic poker face = high shareability. Hinglish dialogue natural family vibe deta hai.",
+          "storyboard": {
+            "title": "Didi Ka Trap vs Bapa Ka Logic!",
+            "category": "husband-wife-comedy",
+            "hook": "Papa, agar main school mein padh kar doctor ban jaungi, toh tumhe abhi kyun chhod ke jaani padegi?",
+            "researchNotes": "• Hook Angle: Emotional + logical trap question triggers instant curiosity.\n• Character Dynamic: Kairvy (innocent/sharp) vs Papa (helpless/sarcastic).\n• Retention Pattern: 0-3s hook -> 3-5s b-roll reset -> 5-15s rapid volley -> 15-20s punchline drop.\n• Sound Design: Tense buildup -> satisfying ASMR cut -> record scratch -> laugh track.",
+            "scenes": [
+              {
+                "id": "s1",
+                "type": "dialogue",
+                "speaker": "Kairvy",
+                "voice": "hi-IN-SwaraNeural",
+                "dialogue": "Papa, agar main school mein padh kar doctor ban jaungi, toh tumhe abhi kyun chhod ke jaani padegi?",
+                "sfx": "alarm",
+                "emotion": "innocent",
+                "duration": 3
+              },
+              {
+                "id": "s2",
+                "type": "b-roll",
+                "speaker": "Viral B-Roll (Subway Surfers)",
+                "voice": "none",
+                "dialogue": "[Subway Surfers character misses jump, crashes into wall, coins scatter]",
+                "sfx": "none",
+                "emotion": "chill",
+                "duration": 2
+              },
+              {
+                "id": "s3",
+                "type": "dialogue",
+                "speaker": "Papa (Husband)",
+                "voice": "hi-IN-MadhurNeural",
+                "dialogue": "Arre baba! Tum doctor banogi toh logon ki jaan bachaogi, mujhe kyun chhodogi? Tumhari toh samajh hi alag hai!",
+                "sfx": "scratch",
+                "emotion": "sarcastic",
+                "duration": 4
+              },
+              {
+                "id": "s4",
+                "type": "dialogue",
+                "speaker": "Kairvy",
+                "voice": "hi-IN-SwaraNeural",
+                "dialogue": "Kyunki papa, doctor ka duty 24/7 hoti hai... aur tumhari deadline kal thi!",
+                "sfx": "ding",
+                "emotion": "witty",
+                "duration": 3.5
+              },
+              {
+                "id": "s5",
+                "type": "dialogue",
+                "speaker": "Papa (Husband)",
+                "voice": "hi-IN-MadhurNeural",
+                "dialogue": "Itni chhoti umar mein EMI yaad hai? Chalo Mummy ko bolta hoon ki tera padhai ka budget cut ho gaya!",
+                "sfx": "boom",
+                "emotion": "funny",
+                "duration": 3.5
+              }
+            ],
+            "settings": {
+              "voiceSpeed": 1.08,
+              "captionStyle": "hormozi-bouncy",
+              "captionColor": "#FFE600",
+              "bgmTrack": "comedy",
+              "bgmVolume": 35
+            }
+          },
+          "model": "qwen/qwen3.6-27b",
+          "timestamp": "2026-09-05T21:06:08.432Z"
+        }
+      ],
+      "activeLlmModel": "qwen/qwen3.6-27b",
       "settings": {
         "normal": {
           "aspectRatio": "9:16",
           "audioSource": "tts",
           "voice": "hi-IN-SwaraNeural",
-          "captionStyle": "hormozi-bouncy",
-          "captionColor": "#FFE600",
+          "voiceSpeed": 1.1,
           "bgmTrack": "comedy",
           "bgmVolume": 35,
-          "voiceSpeed": 1,
-          "ducking": true
+          "ducking": true,
+          "captionStyle": "hormozi-bouncy",
+          "captionColor": "#ffe600"
         },
         "advanced": {
           "fps": 24,
@@ -439,9 +600,9 @@
           "codec": "libx264"
         }
       },
-      "previewVideo": "/sample_output/1_kairvy_papa_emotional_banter.mp4",
+      "status": "GENERATED",
       "createdAt": "2026-09-04T11:00:00Z",
-      "updatedAt": "2026-09-06T01:45:00Z",
+      "updatedAt": "2026-09-05T21:06:40.024Z",
       "renders": [
         {
           "videoUrl": "/sample_output/1_kairvy_papa_emotional_banter.mp4",
