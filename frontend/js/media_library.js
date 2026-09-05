@@ -96,9 +96,43 @@ const mediaLib = (() => {
   async function renderMyVideos(c) {
     c.innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-muted)"><div style="font-size:32px">⏳</div><div style="margin-top:8px">Loading videos...</div></div>';
     let items = [];
-    try { const r=await fetch('/api/videos'); if(r.ok){const d=await r.json();items=(d.videos||d||[]).map(v=>({id:v.id,name:v.title||'Untitled',type:'video',thumb:null,thumbUrl:v.thumbnailUrl||'',duration:v.duration||'~60s',score:v.viralScore||85,views:v.views||0,status:v.status,downloadUrl:v.videoUrl||''}));} } catch(e){}
-    if (!items.length) items=[{id:'mv1',name:'Family Comedy - Kairvy x Trayaksh',type:'video',thumb:'🎬',duration:'60s',score:92,views:12400,status:'PUBLISHED'},{id:'mv2',name:'Jugaad King - Viral Comedy',type:'video',thumb:'🎥',duration:'45s',score:88,views:8300,status:'DRAFT'},{id:'mv3',name:'Cricket Wali Maa',type:'video',thumb:'🏏',duration:'30s',score:95,views:21000,status:'PUBLISHED'},{id:'mv4',name:'Horror - Raat 3 Baje',type:'video',thumb:'👻',duration:'55s',score:79,views:5400,status:'DRAFT'}];
-    c.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px">${items.map(m=>`<div style="background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:var(--radius-lg);overflow:hidden;cursor:pointer;transition:all 0.2s" onmouseenter="this.style.borderColor='var(--accent-violet)';this.style.transform='translateY(-3px)'" onmouseleave="this.style.borderColor='var(--border-subtle)';this.style.transform=''"><div style="height:110px;background:linear-gradient(135deg,rgba(124,58,237,0.2),rgba(6,182,212,0.1));display:flex;align-items:center;justify-content:center;font-size:40px;position:relative">${m.thumbUrl?`<img src="${m.thumbUrl}" style="width:100%;height:100%;object-fit:cover" />`:(m.thumb||'🎬')}<span style="position:absolute;top:5px;right:5px;font-size:8px;padding:2px 6px;border-radius:999px;background:${m.status==='PUBLISHED'?'#10b981':'#64748b'};color:white">${m.status||'DRAFT'}</span>${m.score?`<span style="position:absolute;bottom:5px;left:5px;font-size:9px;padding:2px 6px;border-radius:999px;background:rgba(0,0,0,0.7);color:#fbbf24">🔥 ${m.score}</span>`:''}</div><div style="padding:10px"><div style="font-size:12px;font-weight:600;margin-bottom:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${m.name}</div><div style="display:flex;justify-content:space-between;margin-bottom:8px"><span style="font-size:10px;color:var(--text-muted)">${m.duration}</span>${m.views?`<span style="font-size:10px;color:var(--text-muted)">👁 ${(m.views/1000).toFixed(1)}K</span>`:''}</div><div style="display:flex;gap:5px"><button onclick="mediaLib.previewMedia('${m.id}')" class="btn btn-ghost btn-sm" style="flex:1;font-size:10px">▶</button><button onclick="mediaLib.downloadMedia('${m.id}','')" class="btn btn-ghost btn-sm" style="font-size:10px">⬇</button><button onclick="navigate('publisher')" class="btn btn-primary btn-sm" style="font-size:10px;padding:4px 8px">📤</button></div></div></div>`).join('')}<div style="background:var(--bg-card);border:2px dashed var(--border-subtle);border-radius:var(--radius-lg);display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:180px;cursor:pointer" onclick="navigate('story')" onmouseenter="this.style.borderColor='var(--accent-violet)'" onmouseleave="this.style.borderColor='var(--border-subtle)'"><div style="font-size:36px">➕</div><div style="font-size:12px;font-weight:600;margin-top:8px">Generate New Video</div><div style="font-size:10px;color:var(--text-muted);margin-top:4px">Story / Family / Kairvy Studio</div></div></div>`;
+    try { 
+      const sRes = await fetch('/api/sample-output');
+      if (sRes.ok) {
+        const sData = await sRes.json();
+        if (sData.samples && sData.samples.length) {
+          const sampleItems = sData.samples.map(s => {
+            const cleanName = s.filename.replace(/^\d+_/, '').replace(/_/g, ' ').replace('.mp4', '');
+            const titleCase = cleanName.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+            return {
+              id: s.filename,
+              name: `🎬 ${titleCase} (9:16)`,
+              type: 'video',
+              thumb: '✨',
+              thumbUrl: '',
+              duration: '15s (9:16)',
+              score: 98,
+              views: 24500,
+              status: 'READY',
+              downloadUrl: s.url
+            };
+          });
+          items = [...sampleItems];
+        }
+      }
+    } catch(e){}
+
+    try { 
+      const r=await fetch('/api/videos'); 
+      if(r.ok){
+        const d=await r.json();
+        const vItems=(d.videos||d||[]).map(v=>({id:v.id,name:v.title||'Untitled',type:'video',thumb:null,thumbUrl:v.thumbnailUrl||'',duration:v.duration||'~60s',score:v.viralScore||85,views:v.views||0,status:v.status,downloadUrl:v.videoUrl||''}));
+        items = [...items, ...vItems];
+      } 
+    } catch(e){}
+
+    if (!items.length) items=[{id:'mv1',name:'Family Comedy - Kairvy x Trayaksh',type:'video',thumb:'🎬',duration:'60s',score:92,views:12400,status:'PUBLISHED',downloadUrl:''},{id:'mv2',name:'Jugaad King - Viral Comedy',type:'video',thumb:'🎥',duration:'45s',score:88,views:8300,status:'DRAFT',downloadUrl:''},{id:'mv3',name:'Cricket Wali Maa',type:'video',thumb:'🏏',duration:'30s',score:95,views:21000,status:'PUBLISHED',downloadUrl:''},{id:'mv4',name:'Horror - Raat 3 Baje',type:'video',thumb:'👻',duration:'55s',score:79,views:5400,status:'DRAFT',downloadUrl:''}];
+    c.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px">${items.map(m=>`<div style="background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:var(--radius-lg);overflow:hidden;cursor:pointer;transition:all 0.2s" onmouseenter="this.style.borderColor='var(--accent-violet)';this.style.transform='translateY(-3px)'" onmouseleave="this.style.borderColor='var(--border-subtle)';this.style.transform=''"><div style="height:110px;background:linear-gradient(135deg,rgba(124,58,237,0.2),rgba(6,182,212,0.1));display:flex;align-items:center;justify-content:center;font-size:40px;position:relative">${m.thumbUrl?`<img src="${m.thumbUrl}" style="width:100%;height:100%;object-fit:cover" />`:(m.thumb||'🎬')}<span style="position:absolute;top:5px;right:5px;font-size:8px;padding:2px 6px;border-radius:999px;background:${m.status==='PUBLISHED'||m.status==='READY'?'#10b981':'#64748b'};color:white">${m.status||'DRAFT'}</span>${m.score?`<span style="position:absolute;bottom:5px;left:5px;font-size:9px;padding:2px 6px;border-radius:999px;background:rgba(0,0,0,0.7);color:#fbbf24">🔥 ${m.score}</span>`:''}</div><div style="padding:10px"><div style="font-size:12px;font-weight:600;margin-bottom:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${m.name}">${m.name}</div><div style="display:flex;justify-content:space-between;margin-bottom:8px"><span style="font-size:10px;color:var(--text-muted)">${m.duration}</span>${m.views?`<span style="font-size:10px;color:var(--text-muted)">👁 ${(m.views/1000).toFixed(1)}K</span>`:''}</div><div style="display:flex;gap:5px"><button onclick="${m.downloadUrl ? `identityStudio.openVideoModal('${m.downloadUrl}', '${m.name.replace(/'/g, "\\'")}')` : `mediaLib.previewMedia('${m.id}')`}" class="btn btn-ghost btn-sm" style="flex:1;font-size:10px" title="Play Video">▶</button><button onclick="mediaLib.downloadMedia('${m.id}','${m.downloadUrl || ''}')" class="btn btn-ghost btn-sm" style="font-size:10px" title="Download MP4">⬇</button><button onclick="navigate('publisher')" class="btn btn-primary btn-sm" style="font-size:10px;padding:4px 8px" title="Publish to Reels">📤</button></div></div></div>`).join('')}<div style="background:var(--bg-card);border:2px dashed var(--border-subtle);border-radius:var(--radius-lg);display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:180px;cursor:pointer" onclick="navigate('research')" onmouseenter="this.style.borderColor='var(--accent-violet)'" onmouseleave="this.style.borderColor='var(--border-subtle)'"><div style="font-size:36px">🔬</div><div style="font-size:12px;font-weight:600;margin-top:8px">Script Research Lab</div><div style="font-size:10px;color:var(--text-muted);margin-top:4px">Research & Generate 9:16 Videos</div></div></div>`;
   }
 
   function renderStockVideos(c, cat) {

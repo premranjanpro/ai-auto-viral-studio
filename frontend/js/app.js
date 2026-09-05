@@ -557,13 +557,24 @@ const researchLab = {
   projects: [],
   currentProject: null,
   isDirty: false,
-
-  async init() {
-    await this.loadProjects();
-  },
+  activeTab: 'timeline',
+  isPlaying: false,
+  simTimer: null,
+  simSeconds: 0,
 
   getCurrentTenantId() {
     return localStorage.getItem('active_tenant_id') || 't-master-001';
+  },
+
+  async init() {
+    // Update tenant badge
+    const tBadge = document.getElementById('res-active-tenant-badge');
+    const tenantId = this.getCurrentTenantId();
+    if (tBadge) {
+      tBadge.textContent = tenantId === 't-master-001' ? 'Workspace: Master Admin (t-master-001)' : `Workspace: ${tenantId}`;
+    }
+    await this.loadProjects();
+    this.backToList();
   },
 
   async loadProjects() {
@@ -572,72 +583,337 @@ const researchLab = {
       const res = await fetch(`/api/research/projects?tenantId=${tenantId}`);
       const data = await res.json();
       this.projects = (data && data.projects) || [];
-      this.renderProjectDropdown();
-      if (this.projects.length > 0) {
-        this.selectProject(this.projects[0].id);
-      } else {
-        this.newProject();
-      }
+      this.updateStats();
+      this.renderProjectsList();
     } catch (e) {
       console.warn('[ResearchLab] Failed to load projects:', e);
     }
   },
 
-  renderProjectDropdown() {
-    const sel = document.getElementById('res-project-select');
-    if (!sel) return;
-    if (this.projects.length === 0) {
-      sel.innerHTML = '<option value="">No projects yet</option>';
-      return;
+  updateStats() {
+    const pCount = document.getElementById('res-stat-projects');
+    if (pCount) pCount.textContent = `${this.projects.length} Saved`;
+
+    const rCount = document.getElementById('res-stat-renders');
+    if (rCount) {
+      const totalRenders = this.projects.reduce((acc, p) => acc + ((p.renders && p.renders.length) || (p.previewVideo ? 1 : 0)), 0);
+      rCount.textContent = `${totalRenders} Ready (9:16)`;
     }
-    sel.innerHTML = this.projects.map(p => 
-      `<option value="${p.id}" ${this.currentProject && this.currentProject.id === p.id ? 'selected' : ''}>${p.title || 'Untitled Skit'}</option>`
-    ).join('');
   },
 
-  switchProject(id) {
-    if (this.isDirty && !confirm('Aapke unsaved changes hain. Kya aap doosre project pe switch karna chahte hain?')) {
-      this.renderProjectDropdown();
-      return;
-    }
-    this.selectProject(id);
+  refreshList() {
+    this.loadProjects();
+    showToast('info', '🔄 List Refreshed', 'Loaded latest research projects for this tenant');
   },
 
-  selectProject(id) {
+  filterProjects() {
+    const searchVal = (document.getElementById('res-search-input')?.value || '').toLowerCase().trim();
+    const catVal = document.getElementById('res-category-filter')?.value || 'all';
+    this.renderProjectsList(searchVal, catVal);
+  },
+
+  renderProjectsList(search = '', cat = 'all') {
+    const container = document.getElementById('res-projects-grid');
+    if (!container) return;
+
+    let filtered = this.projects;
+    if (cat !== 'all') {
+      filtered = filtered.filter(p => p.category === cat);
+    }
+    if (search) {
+      filtered = filtered.filter(p => 
+        (p.title && p.title.toLowerCase().includes(search)) ||
+        (p.hook && p.hook.toLowerCase().includes(search)) ||
+        (p.researchNotes && p.researchNotes.toLowerCase().includes(search)) ||
+        (p.scenes && p.scenes.some(s => (s.dialogue && s.dialogue.toLowerCase().includes(search)) || (s.speaker && s.speaker.toLowerCase().includes(search))))
+      );
+    }
+
+    if (filtered.length === 0) {
+      container.innerHTML = `
+        <div style="grid-column:1/-1;text-align:center;padding:48px 20px;background:var(--bg-card);border:1px dashed var(--border-subtle);border-radius:14px">
+          <div style="font-size:40px;margin-bottom:8px">🔬</div>
+          <div style="font-size:16px;font-weight:700">Koi Research Project Nahi Mila</div>
+          <div style="font-size:12px;color:var(--text-muted);margin:6px 0 16px 0">Apna pehla viral comedy ya family research project create karein!</div>
+          <button class="btn btn-primary btn-sm" onclick="researchLab.startNewProjectFromList()">➕ Start New Research Project</button>
+        </div>
+      `;
+      return;
+    }
+
+    container.innerHTML = filtered.map(p => {
+      const sceneCount = (p.scenes && p.scenes.length) || 0;
+      const bRollCount = (p.scenes && p.scenes.filter(s => s.type === 'b-roll').length) || 0;
+      const diagCount = sceneCount - bRollCount;
+      const hasRender = p.previewVideo || (p.renders && p.renders.length > 0);
+      const videoUrl = p.previewVideo || (p.renders && p.renders[0]?.videoUrl);
+
+      const statusBadge = p.status === 'GENERATED' || hasRender
+        ? '<span class="badge badge-green">READY (9:16)</span>'
+        : p.status === 'READY'
+        ? '<span class="badge badge-cyan">SCRIPT READY</span>'
+        : '<span class="badge badge-purple">DRAFT</span>';
+
+      const catBadge = {
+        'emotional-banter': '👨‍👩‍👧 Father-Daughter',
+        'husband-wife-comedy': '💑 Pati-Patni Comedy',
+        'sibling-prank': '👦👧 Sibling Prank',
+        'tech-comedy': '🤖 AI vs Human',
+        'viral-animation': '🎭 Viral Animation'
+      }[p.category] || (p.category || 'Comedy');
+
+      return `
+        <div class="card" style="border:1px solid rgba(124,58,237,0.25);background:linear-gradient(180deg,rgba(124,58,237,0.03),rgba(0,0,0,0.2));display:flex;flex-direction:column;justify-content:space-between;transition:transform 0.15s ease,box-shadow 0.15s ease">
+          <div>
+            <!-- Card Header -->
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+              <span class="badge" style="background:rgba(124,58,237,0.15);color:#c084fc;font-size:10px;font-weight:700">${catBadge}</span>
+              ${statusBadge}
+            </div>
+
+            <!-- Title -->
+            <h3 style="font-size:15px;font-weight:700;margin:0 0 8px 0;line-height:1.3;color:var(--text-main)">${p.title || 'Untitled Skit'}</h3>
+
+            <!-- Hook Quote Box -->
+            <div style="background:rgba(0,0,0,0.4);border-left:3px solid #7c3aed;padding:8px 10px;border-radius:4px;font-size:11px;font-style:italic;color:#e4e4e7;margin-bottom:12px;line-height:1.35">
+              &quot;${p.hook || (p.scenes && p.scenes[0]?.dialogue) || 'Catchy opening hook...'}&quot;
+            </div>
+
+            <!-- Timeline Flow Summary -->
+            <div style="display:flex;align-items:center;gap:6px;font-size:10px;color:var(--text-muted);margin-bottom:10px">
+              <span style="background:rgba(255,255,255,0.05);padding:2px 6px;border-radius:4px;font-weight:600;color:#38bdf8">🎬 ${sceneCount} Segments</span>
+              <span>•</span>
+              <span>${diagCount} Dialogue</span>
+              ${bRollCount > 0 ? `<span>+ ${bRollCount} B-Roll</span>` : ''}
+              <span>•</span>
+              <span style="color:#f59e0b">📐 9:16 Vertical</span>
+            </div>
+
+            <!-- Setting Chips -->
+            <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:14px">
+              <span style="font-size:9px;background:rgba(16,185,129,0.1);color:#10b981;border:1px solid rgba(16,185,129,0.25);padding:2px 6px;border-radius:4px">
+                🎙️ ${p.settings?.normal?.voice || (p.scenes && p.scenes[0]?.voice) || 'hi-IN-SwaraNeural'}
+              </span>
+              <span style="font-size:9px;background:rgba(245,158,11,0.1);color:#f59e0b;border:1px solid rgba(245,158,11,0.25);padding:2px 6px;border-radius:4px">
+                ⚡ Hormozi Bouncy
+              </span>
+              <span style="font-size:9px;background:rgba(6,182,212,0.1);color:#06b6d4;border:1px solid rgba(6,182,212,0.25);padding:2px 6px;border-radius:4px">
+                🎵 BGM: ${p.settings?.normal?.bgmTrack || 'Comedy'}
+              </span>
+            </div>
+          </div>
+
+          <!-- Bottom Action Buttons -->
+          <div style="padding-top:12px;border-top:1px solid var(--border-subtle);display:flex;gap:8px;align-items:center">
+            <button class="btn btn-primary btn-sm" style="flex:1;background:linear-gradient(135deg,#7c3aed,#ec4899);border:none;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px" onclick="researchLab.openProjectEditor('${p.id}')">
+              <span>▶</span>
+              <span>Continue Research</span>
+            </button>
+            ${hasRender && videoUrl ? `
+              <button class="btn btn-ghost btn-sm" title="Quick Preview Video" style="border:1px solid rgba(16,185,129,0.4);color:#10b981" onclick="identityStudio.openVideoModal('${videoUrl}', '${(p.title || 'Video Cut').replace(/'/g, "\\'")}')">
+                👁️ Play
+              </button>
+            ` : ''}
+            <button class="btn btn-ghost btn-sm" title="Delete Project" style="color:#ef4444;border:1px solid rgba(239,68,68,0.3)" onclick="researchLab.deleteProjectFromList('${p.id}', '${(p.title || 'Project').replace(/'/g, "\\'")}')">
+              🗑️
+            </button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  },
+
+  startNewProjectFromList() {
+    const tenantId = this.getCurrentTenantId();
+    const newProj = {
+      id: `proj-${Date.now()}`,
+      tenantId: tenantId,
+      title: 'New Relatable Family Comedy Skit',
+      category: 'emotional-banter',
+      hook: 'Papa! Agar main exam mein 99% laaun, toh aap mujhe naya phone dilaoge?',
+      researchNotes: '• Hook Formula: Extreme daughter demand vs realistic Indian father retort\n• Pacing: Rapid banter (150 wpm), sudden pause before punchline\n• Visual: Split-screen talking avatar + satisfying B-roll\n• Sound cues: Alarm on demand, laugh track on punchline',
+      scenes: [
+        { id: 's1', type: 'dialogue', speaker: 'Kairvy', voice: 'hi-IN-SwaraNeural', dialogue: 'Papa! Agar main exam mein top karun toh mujhe naya phone dilaoge?', sfx: 'alarm', emotion: 'excited', duration: 3.5 },
+        { id: 's2', type: 'b-roll', speaker: 'Viral B-Roll (Satisfying ASMR)', voice: 'none', dialogue: '[Viral Split B-Roll: ASMR kinetic sand cut clip for 2.0s]', sfx: 'none', emotion: 'chill', duration: 2.0 },
+        { id: 's3', type: 'dialogue', speaker: 'Papa (Husband)', voice: 'hi-IN-MadhurNeural', dialogue: 'Beti, pehle subah bina 5 alarm ke uthna toh seekh lo!', sfx: 'scratch', emotion: 'sarcastic', duration: 3.0 },
+        { id: 's4', type: 'dialogue', speaker: 'Kairvy', voice: 'hi-IN-SwaraNeural', dialogue: 'Theek hai Papa, par phone dila diya toh alarm bhi main hi set karungi!', sfx: 'laugh', emotion: 'witty', duration: 3.5 }
+      ],
+      settings: {
+        normal: {
+          aspectRatio: '9:16',
+          audioSource: 'tts',
+          voice: 'hi-IN-SwaraNeural',
+          captionStyle: 'hormozi-bouncy',
+          captionColor: '#FFE600',
+          bgmTrack: 'comedy',
+          bgmVolume: 35,
+          voiceSpeed: 1.0,
+          ducking: true
+        },
+        advanced: {
+          fps: 24,
+          resolution: '1080x1920',
+          visemeSensitivity: 1.2,
+          faceSmoothingEMA: 0.75,
+          exportBitrate: '6.5 Mbps',
+          codec: 'libx264'
+        }
+      },
+      status: 'DRAFT',
+      previewVideo: null,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      renders: []
+    };
+
+    this.projects.unshift(newProj);
+    this.openProjectEditor(newProj.id);
+    this.markDirty();
+    showToast('success', '📁 New Research Studio Started', 'Customize your timeline, audio, captions and normal settings!');
+  },
+
+  openProjectEditor(id) {
     const p = this.projects.find(x => x.id === id);
     if (!p) return;
     this.currentProject = JSON.parse(JSON.stringify(p));
     this.isDirty = false;
-    this.populateUI();
+
+    // Toggle Views
+    const vList = document.getElementById('res-view-list');
+    const vEditor = document.getElementById('res-view-editor');
+    if (vList) vList.style.display = 'none';
+    if (vEditor) vEditor.style.display = 'block';
+
+    this.switchTab('timeline');
+    this.populateEditor();
   },
 
-  populateUI() {
+  backToList() {
+    if (this.isDirty) {
+      if (confirm('Aapke pass unsaved changes hain. Kya aap unhe save karke list par lautna chahte hain?')) {
+        this.saveProject();
+      }
+    }
+    const vList = document.getElementById('res-view-list');
+    const vEditor = document.getElementById('res-view-editor');
+    if (vList) vList.style.display = 'block';
+    if (vEditor) vEditor.style.display = 'none';
+    this.loadProjects();
+  },
+
+  switchTab(tabId) {
+    this.activeTab = tabId;
+    // Update button styling
+    ['timeline', 'audio', 'captions', 'normal', 'advanced'].forEach(t => {
+      const btn = document.getElementById(`btn-tab-${t}`);
+      const pane = document.getElementById(`res-tab-${t}`);
+      if (btn) {
+        if (t === tabId) {
+          btn.classList.add('active');
+          btn.style.background = '#7c3aed';
+          btn.style.color = '#fff';
+        } else {
+          btn.classList.remove('active');
+          btn.style.background = 'transparent';
+          btn.style.color = 'var(--text-muted)';
+        }
+      }
+      if (pane) pane.style.display = (t === tabId) ? 'block' : 'none';
+    });
+  },
+
+  populateEditor() {
     if (!this.currentProject) return;
     const p = this.currentProject;
 
-    const titleEl = document.getElementById('res-project-title');
-    if (titleEl) titleEl.value = p.title || '';
+    // Header
+    const hTitle = document.getElementById('res-editor-header-title');
+    if (hTitle) hTitle.textContent = p.title || 'Untitled Skit';
 
-    const catEl = document.getElementById('res-project-category');
-    if (catEl) catEl.value = p.category || 'comedy';
+    const pTitle = document.getElementById('res-project-title');
+    if (pTitle) pTitle.value = p.title || '';
 
+    const pCat = document.getElementById('res-project-category');
+    if (pCat) pCat.value = p.category || 'emotional-banter';
+
+    const pBadge = document.getElementById('res-project-status-badge');
+    if (pBadge) {
+      pBadge.textContent = p.status || 'DRAFT';
+      pBadge.className = (p.status === 'GENERATED' || p.previewVideo) ? 'badge badge-green' : 'badge badge-purple';
+    }
+
+    const pSaved = document.getElementById('res-last-saved');
+    if (pSaved) {
+      pSaved.textContent = p.updatedAt ? `Saved ${new Date(p.updatedAt).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}` : 'Saved in DB';
+    }
+
+    // Tab 2: Audio & Voice
+    const norm = p.settings?.normal || {};
+    const adv = p.settings?.advanced || {};
+
+    const voiceEl = document.getElementById('res-audio-voice');
+    if (voiceEl && norm.voice) voiceEl.value = norm.voice;
+
+    const speedEl = document.getElementById('res-voice-speed');
+    if (speedEl && norm.voiceSpeed) {
+      speedEl.value = norm.voiceSpeed;
+      const vVal = document.getElementById('res-voice-speed-val');
+      if (vVal) vVal.textContent = norm.voiceSpeed + 'x';
+    }
+
+    const bgmEl = document.getElementById('res-bgm-track');
+    if (bgmEl && norm.bgmTrack) bgmEl.value = norm.bgmTrack;
+
+    const bgmVol = document.getElementById('res-bgm-volume');
+    if (bgmVol && norm.bgmVolume !== undefined) {
+      bgmVol.value = norm.bgmVolume;
+      const bVal = document.getElementById('res-bgm-volume-val');
+      if (bVal) bVal.textContent = norm.bgmVolume + '%';
+    }
+
+    const duckEl = document.getElementById('res-audio-ducking');
+    if (duckEl && norm.ducking !== undefined) duckEl.checked = norm.ducking;
+
+    // Tab 3: Captions
+    const capStyle = document.getElementById('res-caption-style');
+    if (capStyle && norm.captionStyle) capStyle.value = norm.captionStyle;
+
+    const capColor = document.getElementById('res-caption-color');
+    if (capColor && norm.captionColor) capColor.value = norm.captionColor;
+
+    // Tab 4: Normal
     const notesEl = document.getElementById('res-project-notes');
     if (notesEl) notesEl.value = p.researchNotes || '';
 
-    const badge = document.getElementById('res-project-status-badge');
-    if (badge) {
-      badge.textContent = p.status || 'DRAFT';
-      badge.className = p.status === 'GENERATED' ? 'badge badge-green' : 'badge badge-purple';
+    const reelUrlEl = document.getElementById('res-project-reel-url');
+    if (reelUrlEl) reelUrlEl.value = p.reelUrl || '';
+
+    // Tab 5: Advanced
+    const fpsEl = document.getElementById('res-adv-fps');
+    if (fpsEl && adv.fps) fpsEl.value = adv.fps;
+
+    const resEl = document.getElementById('res-adv-resolution');
+    if (resEl && adv.resolution) resEl.value = adv.resolution;
+
+    const visEl = document.getElementById('res-adv-viseme');
+    if (visEl && adv.visemeSensitivity) {
+      visEl.value = adv.visemeSensitivity;
+      const vVal = document.getElementById('res-adv-viseme-val');
+      if (vVal) vVal.textContent = adv.visemeSensitivity + 'x';
     }
 
-    const lastSavedEl = document.getElementById('res-last-saved');
-    if (lastSavedEl) {
-      lastSavedEl.textContent = p.updatedAt ? `Saved ${new Date(p.updatedAt).toLocaleDateString()} ${new Date(p.updatedAt).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}` : 'Saved in DB';
+    const smoothEl = document.getElementById('res-adv-smoothing');
+    if (smoothEl && adv.faceSmoothingEMA) {
+      smoothEl.value = adv.faceSmoothingEMA;
+      const sVal = document.getElementById('res-adv-smoothing-val');
+      if (sVal) sVal.textContent = adv.faceSmoothingEMA;
     }
 
+    // Storyboard Scenes
     this.renderScenes();
-    this.renderRendersList();
-    this.renderProjectDropdown();
+
+    // Right-Side Live 9:16 Phone Player
+    this.updatePlayer();
   },
 
   renderScenes() {
@@ -646,118 +922,195 @@ const researchLab = {
 
     const scenes = this.currentProject.scenes || [];
     const countBadge = document.getElementById('res-scene-count-badge');
-    if (countBadge) countBadge.textContent = `${scenes.length} Scenes`;
+    if (countBadge) countBadge.textContent = `${scenes.length} Segments`;
 
     if (scenes.length === 0) {
       container.innerHTML = `
-        <div style="text-align:center;padding:30px;color:var(--text-muted);border:1px dashed var(--border-subtle);border-radius:var(--radius-md)">
-          <div style="font-size:32px;margin-bottom:6px">📝</div>
-          <div style="font-weight:600">Storyboard mein koi scene nahi hai</div>
-          <div style="font-size:11px;margin-bottom:12px">Naya scene add karo aur dialogue likho!</div>
-          <button class="btn btn-secondary btn-sm" onclick="researchLab.addScene()">➕ Add Scene 1</button>
+        <div style="text-align:center;padding:30px;color:var(--text-muted);border:1px dashed var(--border-subtle);border-radius:10px">
+          <div style="font-size:32px;margin-bottom:6px">🎬</div>
+          <div style="font-weight:700">Koi Scene Ya B-Roll Clip Nahi Hai</div>
+          <div style="font-size:11px;margin:6px 0 14px 0">Apne video ka flow build karein: Hook ➔ B-Roll ➔ Banter ➔ Punchline</div>
+          <div class="flex gap-sm justify-center">
+            <button class="btn btn-secondary btn-sm" onclick="researchLab.addScene('dialogue')">➕ Add Dialogue Scene</button>
+            <button class="btn btn-ghost btn-sm" onclick="researchLab.addScene('b-roll')" style="border:1px dashed #10b981;color:#10b981">➕ Insert B-Roll Clip</button>
+          </div>
         </div>
       `;
       return;
     }
 
-    container.innerHTML = scenes.map((s, idx) => `
-      <div class="card" style="border:1px solid rgba(124,58,237,0.25);background:rgba(255,255,255,0.015);padding:14px" data-idx="${idx}">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-          <div style="display:flex;align-items:center;gap:8px">
-            <span style="font-weight:700;font-size:13px;color:var(--accent-purple)">Scene #${idx + 1}</span>
-            <select class="form-control" style="width:130px;height:26px;font-size:10px;padding:2px 6px" onchange="researchLab.updateSceneField(${idx}, 'emotion', this.value)">
-              <option value="funny" ${s.emotion === 'funny' ? 'selected' : ''}>😂 Funny</option>
-              <option value="angry" ${s.emotion === 'angry' ? 'selected' : ''}>😡 Angry</option>
-              <option value="witty" ${s.emotion === 'witty' ? 'selected' : ''}>💬 Witty</option>
-              <option value="dramatic" ${s.emotion === 'dramatic' ? 'selected' : ''}>🎭 Dramatic</option>
-              <option value="loving" ${s.emotion === 'loving' ? 'selected' : ''}>💝 Loving</option>
-            </select>
-          </div>
-          <div style="display:flex;align-items:center;gap:6px">
-            <button onclick="researchLab.moveScene(${idx}, -1)" ${idx === 0 ? 'disabled style="opacity:0.3"' : ''} title="Move Up" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:13px">⬆</button>
-            <button onclick="researchLab.moveScene(${idx}, 1)" ${idx === scenes.length - 1 ? 'disabled style="opacity:0.3"' : ''} title="Move Down" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:13px">⬇</button>
-            <button onclick="researchLab.deleteScene(${idx})" title="Delete Scene" style="background:none;border:none;color:#ef4444;cursor:pointer;font-size:13px;margin-left:6px">🗑️</button>
-          </div>
-        </div>
+    container.innerHTML = scenes.map((s, idx) => {
+      const isBRoll = s.type === 'b-roll';
+      const borderStyle = isBRoll ? 'border:1px dashed #10b981;background:rgba(16,185,129,0.03)' : 'border:1px solid rgba(124,58,237,0.3);background:rgba(255,255,255,0.02)';
+      const typeBadge = isBRoll 
+        ? '<span class="badge badge-green" style="font-size:10px">🌀 Viral Short B-Roll Clip</span>' 
+        : `<span class="badge badge-purple" style="font-size:10px">💬 Dialogue Scene #${idx + 1}</span>`;
 
-        <div style="display:grid;grid-template-columns:180px 170px 1fr;gap:10px;margin-bottom:8px">
-          <div>
-            <label class="form-label" style="font-size:10px;margin-bottom:3px">Character / Speaker</label>
-            <input type="text" class="form-control" style="font-size:11px;height:30px" value="${s.speaker || ''}" placeholder="e.g. Mummy, Kairvy..." oninput="researchLab.updateSceneField(${idx}, 'speaker', this.value)" />
+      return `
+        <div class="card" style="${borderStyle};padding:14px;border-radius:10px" data-idx="${idx}">
+          <!-- Scene Header -->
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+            <div style="display:flex;align-items:center;gap:8px">
+              ${typeBadge}
+              ${!isBRoll ? `
+                <select class="form-control" style="width:120px;height:26px;font-size:10px;padding:2px 6px" onchange="researchLab.updateSceneField(${idx}, 'emotion', this.value)">
+                  <option value="excited" ${s.emotion === 'excited' ? 'selected' : ''}>⚡ Excited Hook</option>
+                  <option value="funny" ${s.emotion === 'funny' ? 'selected' : ''}>😂 Funny Banter</option>
+                  <option value="sarcastic" ${s.emotion === 'sarcastic' ? 'selected' : ''}>😏 Sarcastic Retort</option>
+                  <option value="witty" ${s.emotion === 'witty' ? 'selected' : ''}>💬 Witty Comeback</option>
+                  <option value="angry" ${s.emotion === 'angry' ? 'selected' : ''}>😡 Dramatic Anger</option>
+                  <option value="innocent" ${s.emotion === 'innocent' ? 'selected' : ''}>😇 Innocent Child</option>
+                </select>
+              ` : `
+                <span style="font-size:11px;color:#10b981;font-weight:600">High Retention Insert (Subway Surfers / ASMR / Slime)</span>
+              `}
+            </div>
+            <div style="display:flex;align-items:center;gap:6px">
+              <button onclick="researchLab.moveScene(${idx}, -1)" ${idx === 0 ? 'disabled style="opacity:0.3"' : ''} title="Move Up" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:13px">⬆</button>
+              <button onclick="researchLab.moveScene(${idx}, 1)" ${idx === scenes.length - 1 ? 'disabled style="opacity:0.3"' : ''} title="Move Down" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:13px">⬇</button>
+              <button onclick="researchLab.deleteScene(${idx})" title="Delete Segment" style="background:none;border:none;color:#ef4444;cursor:pointer;font-size:13px;margin-left:6px">🗑️</button>
+            </div>
           </div>
-          <div>
-            <label class="form-label" style="font-size:10px;margin-bottom:3px">Neural Voice</label>
-            <select class="form-control" style="font-size:11px;height:30px" onchange="researchLab.updateSceneField(${idx}, 'voice', this.value)">
-              <option value="hi-IN-SwaraNeural" ${s.voice === 'hi-IN-SwaraNeural' ? 'selected' : ''}>Swara (Female/Beti)</option>
-              <option value="hi-IN-MadhurNeural" ${s.voice === 'hi-IN-MadhurNeural' ? 'selected' : ''}>Madhur (Male/Wife/Mum)</option>
-              <option value="hi-IN-AaravNeural" ${s.voice === 'hi-IN-AaravNeural' ? 'selected' : ''}>Aarav (Boy/Son)</option>
-              <option value="en-IN-NeerjaNeural" ${s.voice === 'en-IN-NeerjaNeural' ? 'selected' : ''}>Neerja (English)</option>
-            </select>
-          </div>
-          <div>
-            <label class="form-label" style="font-size:10px;margin-bottom:3px">Sound Effect (SFX)</label>
-            <select class="form-control" style="font-size:11px;height:30px" onchange="researchLab.updateSceneField(${idx}, 'sfx', this.value)">
-              <option value="" ${!s.sfx ? 'selected' : ''}>None</option>
-              <option value="laugh" ${s.sfx === 'laugh' ? 'selected' : ''}>😂 Comedic Laugh Track</option>
-              <option value="alarm" ${s.sfx === 'alarm' ? 'selected' : ''}>⏰ Discovery Alarm</option>
-              <option value="ding" ${s.sfx === 'ding' ? 'selected' : ''}>🔔 Smart Ding / Chime</option>
-              <option value="boom" ${s.sfx === 'boom' ? 'selected' : ''}>💥 Dramatic Boom</option>
-              <option value="siren" ${s.sfx === 'siren' ? 'selected' : ''}>🚨 Police Siren</option>
-              <option value="fanfare" ${s.sfx === 'fanfare' ? 'selected' : ''}>🎺 Victory Fanfare</option>
-            </select>
-          </div>
-        </div>
 
-        <div>
-          <label class="form-label" style="font-size:10px;margin-bottom:3px">Dialogue / Line to Speak *</label>
-          <textarea class="form-control" rows="2" style="font-size:12px;resize:none;line-height:1.4" placeholder="Character kya bolega..." oninput="researchLab.updateSceneField(${idx}, 'dialogue', this.value)">${s.dialogue || ''}</textarea>
+          ${!isBRoll ? `
+            <!-- Dialogue Fields Grid -->
+            <div style="display:grid;grid-template-columns:190px 170px 1fr;gap:10px;margin-bottom:8px">
+              <div>
+                <label class="form-label" style="font-size:10px;margin-bottom:2px">Speaker / Character</label>
+                <select class="form-control" style="font-size:11px;height:30px" onchange="researchLab.updateSceneField(${idx}, 'speaker', this.value)">
+                  <option value="Kairvy" ${s.speaker === 'Kairvy' ? 'selected' : ''}>👧 Kairvy (Star Daughter)</option>
+                  <option value="Trayaksh" ${s.speaker === 'Trayaksh' ? 'selected' : ''}>👦 Trayaksh (Naughty Son)</option>
+                  <option value="Mummy (Wife)" ${s.speaker === 'Mummy (Wife)' ? 'selected' : ''}>👩 Mummy / Pooja (Wife)</option>
+                  <option value="Papa (Husband)" ${s.speaker === 'Papa (Husband)' ? 'selected' : ''}>👨 Papa (Husband)</option>
+                </select>
+              </div>
+              <div>
+                <label class="form-label" style="font-size:10px;margin-bottom:2px">Neural Voice</label>
+                <select class="form-control" style="font-size:11px;height:30px" onchange="researchLab.updateSceneField(${idx}, 'voice', this.value)">
+                  <option value="hi-IN-SwaraNeural" ${s.voice === 'hi-IN-SwaraNeural' ? 'selected' : ''}>hi-IN-SwaraNeural (Female)</option>
+                  <option value="hi-IN-MadhurNeural" ${s.voice === 'hi-IN-MadhurNeural' ? 'selected' : ''}>hi-IN-MadhurNeural (Male/Versatile)</option>
+                  <option value="en-IN-PrabhatNeural" ${s.voice === 'en-IN-PrabhatNeural' ? 'selected' : ''}>en-IN-PrabhatNeural (English/Hinglish)</option>
+                </select>
+              </div>
+              <div>
+                <label class="form-label" style="font-size:10px;margin-bottom:2px">Sound Effect Cue (SFX)</label>
+                <select class="form-control" style="font-size:11px;height:30px" onchange="researchLab.updateSceneField(${idx}, 'sfx', this.value)">
+                  <option value="" ${!s.sfx || s.sfx === 'none' ? 'selected' : ''}>🚫 No SFX</option>
+                  <option value="laugh" ${s.sfx === 'laugh' ? 'selected' : ''}>😂 Comedy Laugh Track</option>
+                  <option value="alarm" ${s.sfx === 'alarm' ? 'selected' : ''}>⏰ Discovery / Catch Alarm</option>
+                  <option value="ding" ${s.sfx === 'ding' ? 'selected' : ''}>🔔 Witty Idea Bell Ding</option>
+                  <option value="boom" ${s.sfx === 'boom' ? 'selected' : ''}>💥 Dramatic Bass Boom</option>
+                  <option value="scratch" ${s.sfx === 'scratch' ? 'selected' : ''}>💿 Record Scratch Stop</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Dialogue Textarea -->
+            <div>
+              <label class="form-label" style="font-size:10px;margin-bottom:2px">Dialogue Line (Voiceover & Karaoke) *</label>
+              <textarea class="form-control" rows="2" style="font-size:12px;line-height:1.4" placeholder="Character kya bolega..." oninput="researchLab.updateSceneField(${idx}, 'dialogue', this.value)">${s.dialogue || ''}</textarea>
+            </div>
+          ` : `
+            <!-- B-Roll Clip Configuration -->
+            <div style="display:grid;grid-template-columns:220px 140px 1fr;gap:10px;margin-bottom:8px">
+              <div>
+                <label class="form-label" style="font-size:10px;margin-bottom:2px">Viral Clip Type</label>
+                <select class="form-control" style="font-size:11px;height:30px" onchange="researchLab.updateSceneField(${idx}, 'speaker', this.value)">
+                  <option value="Viral B-Roll (Satisfying ASMR)" ${s.speaker?.includes('ASMR') ? 'selected' : ''}>✨ ASMR Kinetic Sand Slice</option>
+                  <option value="Viral B-Roll (Subway Surfers)" ${s.speaker?.includes('Subway') ? 'selected' : ''}>🛹 Subway Surfers Gameplay</option>
+                  <option value="Viral B-Roll (Slime Cutting)" ${s.speaker?.includes('Slime') ? 'selected' : ''}>🧪 Soap / Slime Cutting</option>
+                  <option value="Viral B-Roll (Meme Reaction)" ${s.speaker?.includes('Meme') ? 'selected' : ''}>😂 Indian Meme Shock Reaction</option>
+                </select>
+              </div>
+              <div>
+                <label class="form-label" style="font-size:10px;margin-bottom:2px">Insert Duration</label>
+                <select class="form-control" style="font-size:11px;height:30px" onchange="researchLab.updateSceneField(${idx}, 'duration', parseFloat(this.value))">
+                  <option value="1.5" ${s.duration === 1.5 ? 'selected' : ''}>1.5 Seconds</option>
+                  <option value="2.0" ${s.duration === 2.0 || !s.duration ? 'selected' : ''}>2.0 Seconds</option>
+                  <option value="3.0" ${s.duration === 3.0 ? 'selected' : ''}>3.0 Seconds</option>
+                </select>
+              </div>
+              <div>
+                <label class="form-label" style="font-size:10px;margin-bottom:2px">Visual Description / Caption</label>
+                <input type="text" class="form-control" style="font-size:11px;height:30px" value="${s.dialogue || ''}" placeholder="e.g. [Satisfying kinetic sand cut with subtle whoosh audio]" oninput="researchLab.updateSceneField(${idx}, 'dialogue', this.value)" />
+              </div>
+            </div>
+          `}
+
+          <!-- In-between Insert Button -->
+          <div style="margin-top:10px;padding-top:8px;border-top:1px dashed rgba(255,255,255,0.06);display:flex;justify-content:center;gap:10px">
+            <button class="btn btn-ghost btn-sm" style="font-size:10px;padding:2px 8px;border:1px dashed rgba(16,185,129,0.4);color:#10b981" onclick="researchLab.insertSceneAfter(${idx}, 'b-roll')">
+              ➕ Insert Viral B-Roll Right Here
+            </button>
+            <button class="btn btn-ghost btn-sm" style="font-size:10px;padding:2px 8px;border:1px dashed rgba(124,58,237,0.4);color:#a78bfa" onclick="researchLab.insertSceneAfter(${idx}, 'dialogue')">
+              ➕ Insert Dialogue Scene Here
+            </button>
+          </div>
         </div>
-      </div>
-    `).join('');
+      `;
+    }).join('');
   },
 
-  renderRendersList() {
-    const container = document.getElementById('res-renders-list');
-    if (!container || !this.currentProject) return;
-
-    const list = this.currentProject.renders || [];
-    const countEl = document.getElementById('res-renders-count');
-    if (countEl) countEl.textContent = `${list.length} Cuts`;
-
-    if (list.length === 0) {
-      container.innerHTML = '<div style="font-size:11px;color:var(--text-muted);text-align:center;padding:14px">No previous cuts rendered yet.</div>';
-      return;
-    }
-
-    container.innerHTML = list.map((r, i) => `
-      <div style="background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:8px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center">
-        <div>
-          <div style="font-size:11px;font-weight:600">Cut #${list.length - i} • ${r.sceneCount || 4} Scenes</div>
-          <div style="font-size:9px;color:var(--text-muted)">${new Date(r.renderedAt).toLocaleDateString()} ${new Date(r.renderedAt).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}</div>
-        </div>
-        <div style="display:flex;gap:6px">
-          <button onclick="identityStudio.openVideoModal('${r.videoUrl}', '${(this.currentProject.title || 'Cut').replace(/'/g, "\\'")}')" class="btn btn-ghost btn-sm" style="font-size:10px;padding:3px 8px">▶ Play</button>
-          <a href="${r.videoUrl}" download class="btn btn-secondary btn-sm" style="font-size:10px;padding:3px 8px;text-decoration:none">⬇</a>
-        </div>
-      </div>
-    `).join('');
-  },
-
-  addScene() {
+  addScene(type = 'dialogue') {
     if (!this.currentProject) return;
     if (!this.currentProject.scenes) this.currentProject.scenes = [];
-    const num = this.currentProject.scenes.length + 1;
-    this.currentProject.scenes.push({
-      id: 's' + Date.now(),
-      speaker: num % 2 === 1 ? 'Mummy (Wife)' : 'Papa (Husband)',
-      voice: num % 2 === 1 ? 'hi-IN-MadhurNeural' : 'hi-IN-SwaraNeural',
-      dialogue: '',
-      sfx: 'laugh',
-      emotion: 'funny'
-    });
+    
+    if (type === 'b-roll') {
+      this.currentProject.scenes.push({
+        id: 's' + Date.now(),
+        type: 'b-roll',
+        speaker: 'Viral B-Roll (Subway Surfers)',
+        voice: 'none',
+        dialogue: '[High-retention Subway Surfers gameplay clip]',
+        duration: 2.0,
+        sfx: 'none',
+        emotion: 'chill'
+      });
+    } else {
+      const count = this.currentProject.scenes.length + 1;
+      this.currentProject.scenes.push({
+        id: 's' + Date.now(),
+        type: 'dialogue',
+        speaker: count % 2 === 1 ? 'Mummy (Wife)' : 'Papa (Husband)',
+        voice: count % 2 === 1 ? 'hi-IN-MadhurNeural' : 'hi-IN-SwaraNeural',
+        dialogue: '',
+        sfx: 'laugh',
+        emotion: 'funny',
+        duration: 3.0
+      });
+    }
+
     this.markDirty();
     this.renderScenes();
-    showToast('info', '➕ Scene Added', `Scene #${num} added to storyboard. Don't forget to click Save!`);
+    showToast('info', '➕ Segment Added', `${type === 'b-roll' ? 'Viral B-Roll clip' : 'Dialogue scene'} added to storyboard!`);
+  },
+
+  insertSceneAfter(idx, type = 'dialogue') {
+    if (!this.currentProject || !this.currentProject.scenes) return;
+    const newScene = type === 'b-roll' ? {
+      id: 's' + Date.now(),
+      type: 'b-roll',
+      speaker: 'Viral B-Roll (Satisfying ASMR)',
+      voice: 'none',
+      dialogue: '[Kinetic sand slicing clip]',
+      duration: 2.0,
+      sfx: 'none',
+      emotion: 'chill'
+    } : {
+      id: 's' + Date.now(),
+      type: 'dialogue',
+      speaker: 'Kairvy',
+      voice: 'hi-IN-SwaraNeural',
+      dialogue: '',
+      sfx: 'ding',
+      emotion: 'witty',
+      duration: 3.0
+    };
+
+    this.currentProject.scenes.splice(idx + 1, 0, newScene);
+    this.markDirty();
+    this.renderScenes();
+    showToast('info', '➕ Segment Inserted', `Inserted ${type === 'b-roll' ? 'B-Roll' : 'Dialogue'} after scene #${idx + 1}!`);
   },
 
   deleteScene(idx) {
@@ -782,6 +1135,10 @@ const researchLab = {
     if (!this.currentProject || !this.currentProject.scenes || !this.currentProject.scenes[idx]) return;
     this.currentProject.scenes[idx][field] = val;
     this.markDirty();
+    // Live update phone player preview if dialogue or speaker changes
+    if (field === 'dialogue' || field === 'speaker' || field === 'sfx') {
+      this.updatePlayerPreviewContent();
+    }
   },
 
   markDirty() {
@@ -790,41 +1147,56 @@ const researchLab = {
     if (lastSavedEl) lastSavedEl.textContent = '● Unsaved changes';
   },
 
-  newProject() {
-    const tenantId = this.getCurrentTenantId();
-    this.currentProject = {
-      id: `proj-${Date.now()}`,
-      tenantId: tenantId,
-      title: 'New Comedy Research Skit',
-      category: 'comedy',
-      researchNotes: '• Hook: \n• Relatable drama: \n• Comedic punchline: ',
-      scenes: [
-        { id: 's1', speaker: 'Mummy', voice: 'hi-IN-MadhurNeural', dialogue: 'Aapne fir se remote kahan rakh diya?!', sfx: 'alarm', emotion: 'angry' },
-        { id: 's2', speaker: 'Kairvy', voice: 'hi-IN-SwaraNeural', dialogue: 'Mummy, sofa ke cushions ke beech mein hai!', sfx: 'ding', emotion: 'witty' }
-      ],
-      settings: { voiceSpeed: 1.0, captionStyle: 'hormozi-bouncy', splitScreen: false, bgmTrack: 'comedy' },
-      status: 'DRAFT',
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-      renders: []
-    };
-    this.isDirty = true;
-    this.populateUI();
-    showToast('success', '📁 New Project Created', 'Fill in your research and scenes!');
-  },
-
   async saveProject() {
     if (!this.currentProject) return;
 
-    // Collect from form inputs
-    const titleEl = document.getElementById('res-project-title');
-    if (titleEl && titleEl.value.trim()) this.currentProject.title = titleEl.value.trim();
+    // Collect values from all tabs
+    const title = document.getElementById('res-project-title')?.value || this.currentProject.title;
+    const cat = document.getElementById('res-project-category')?.value || this.currentProject.category;
+    const notes = document.getElementById('res-project-notes')?.value || this.currentProject.researchNotes;
+    const reelUrl = document.getElementById('res-project-reel-url')?.value || this.currentProject.reelUrl;
 
-    const catEl = document.getElementById('res-project-category');
-    if (catEl) this.currentProject.category = catEl.value;
+    const voice = document.getElementById('res-audio-voice')?.value || 'hi-IN-SwaraNeural';
+    const voiceSpeed = parseFloat(document.getElementById('res-voice-speed')?.value || '1.0');
+    const bgmTrack = document.getElementById('res-bgm-track')?.value || 'comedy';
+    const bgmVolume = parseInt(document.getElementById('res-bgm-volume')?.value || '35');
+    const ducking = document.getElementById('res-audio-ducking')?.checked ?? true;
 
-    const notesEl = document.getElementById('res-project-notes');
-    if (notesEl) this.currentProject.researchNotes = notesEl.value;
+    const captionStyle = document.getElementById('res-caption-style')?.value || 'hormozi-bouncy';
+    const captionColor = document.getElementById('res-caption-color')?.value || '#FFE600';
+
+    const fps = parseInt(document.getElementById('res-adv-fps')?.value || '24');
+    const resolution = document.getElementById('res-adv-resolution')?.value || '1080x1920';
+    const viseme = parseFloat(document.getElementById('res-adv-viseme')?.value || '1.2');
+    const smoothing = parseFloat(document.getElementById('res-adv-smoothing')?.value || '0.75');
+
+    this.currentProject.title = title;
+    this.currentProject.category = cat;
+    this.currentProject.researchNotes = notes;
+    this.currentProject.reelUrl = reelUrl;
+    this.currentProject.hook = (this.currentProject.scenes && this.currentProject.scenes[0]?.dialogue) || this.currentProject.hook;
+
+    this.currentProject.settings = {
+      normal: {
+        aspectRatio: '9:16',
+        audioSource: 'tts',
+        voice,
+        voiceSpeed,
+        bgmTrack,
+        bgmVolume,
+        ducking,
+        captionStyle,
+        captionColor
+      },
+      advanced: {
+        fps,
+        resolution,
+        visemeSensitivity: viseme,
+        faceSmoothingEMA: smoothing,
+        exportBitrate: '6.5 Mbps',
+        codec: 'libx264'
+      }
+    };
 
     this.currentProject.tenantId = this.getCurrentTenantId();
     this.currentProject.updatedAt = new Date().toISOString();
@@ -839,13 +1211,11 @@ const researchLab = {
       if (data.success && data.project) {
         this.currentProject = data.project;
         this.isDirty = false;
-        
-        // Update list
+
         const idx = this.projects.findIndex(p => p.id === data.project.id);
         if (idx >= 0) this.projects[idx] = data.project;
         else this.projects.unshift(data.project);
 
-        this.renderProjectDropdown();
         const lastSavedEl = document.getElementById('res-last-saved');
         if (lastSavedEl) lastSavedEl.textContent = `Saved ${new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}`;
         showToast('success', '💾 Saved to Database', `Project "${this.currentProject.title}" saved successfully!`);
@@ -856,16 +1226,168 @@ const researchLab = {
     }
   },
 
-  async deleteCurrentProject() {
-    if (!this.currentProject) return;
-    if (!confirm(`Are you sure you want to delete "${this.currentProject.title}"?`)) return;
+  async deleteProjectFromList(id, title) {
+    if (!confirm(`Kya aap sach mein "${title}" ko delete karna chahte hain?`)) return;
     try {
-      await fetch(`/api/research/projects/${this.currentProject.id}?tenantId=${this.getCurrentTenantId()}`, { method: 'DELETE' });
-      showToast('info', 'Deleted', 'Project deleted from database');
+      await fetch(`/api/research/projects/${id}?tenantId=${this.getCurrentTenantId()}`, { method: 'DELETE' });
+      showToast('info', 'Project Deleted', `Deleted "${title}"`);
       await this.loadProjects();
-    } catch(e) {
+    } catch (e) {
       console.warn(e);
     }
+  },
+
+  // ─── Interactive Live 9:16 Phone Player & Inspector ──────────
+  updatePlayer() {
+    if (!this.currentProject) return;
+    const p = this.currentProject;
+    const videoEl = document.getElementById('res-player-video');
+    const simEl = document.getElementById('res-player-simulated');
+    const videoUrl = p.previewVideo || (p.renders && p.renders[0]?.videoUrl);
+
+    if (videoUrl && videoEl) {
+      videoEl.src = videoUrl;
+      videoEl.style.display = 'block';
+      if (simEl) simEl.style.display = 'none';
+    } else {
+      if (videoEl) {
+        videoEl.pause();
+        videoEl.style.display = 'none';
+      }
+      if (simEl) simEl.style.display = 'flex';
+      this.updatePlayerPreviewContent();
+    }
+  },
+
+  updatePlayerPreviewContent() {
+    if (!this.currentProject || !this.currentProject.scenes) return;
+    const firstScene = this.currentProject.scenes[0] || { speaker: 'Kairvy', dialogue: 'Viral short preview...', sfx: 'alarm' };
+
+    const spkEl = document.getElementById('res-player-speaker-label');
+    if (spkEl) spkEl.textContent = firstScene.speaker || 'Character';
+
+    const sfxEl = document.getElementById('res-player-sfx-label');
+    if (sfxEl) sfxEl.textContent = firstScene.sfx ? `🎵 SFX: ${firstScene.sfx}` : '🚫 No SFX';
+
+    const avCircle = document.getElementById('res-player-avatar-circle');
+    if (avCircle) {
+      const emojiMap = { 'Kairvy': '👧', 'Trayaksh': '👦', 'Mummy': '👩', 'Papa': '👨' };
+      let emoji = '👧';
+      for (const [k, v] of Object.entries(emojiMap)) {
+        if ((firstScene.speaker || '').includes(k)) { emoji = v; break; }
+      }
+      avCircle.textContent = emoji;
+    }
+
+    const capEl = document.getElementById('res-player-caption-overlay');
+    if (capEl && firstScene.dialogue) {
+      const words = firstScene.dialogue.split(' ');
+      const highlightIdx = Math.min(2, words.length - 1);
+      capEl.innerHTML = words.map((w, i) => 
+        i === highlightIdx 
+          ? `<span style="color:#FFE600;background:#000;padding:2px 6px;border-radius:4px;display:inline-block;transform:scale(1.1);box-shadow:0 0 12px rgba(255,230,0,0.5)">${w}</span>` 
+          : w
+      ).join(' ');
+    }
+  },
+
+  togglePlay() {
+    const videoEl = document.getElementById('res-player-video');
+    const btnPlay = document.getElementById('res-player-btn-play');
+
+    if (videoEl && videoEl.src && videoEl.style.display !== 'none') {
+      if (videoEl.paused) {
+        videoEl.play();
+        if (btnPlay) btnPlay.textContent = '⏸';
+      } else {
+        videoEl.pause();
+        if (btnPlay) btnPlay.textContent = '▶';
+      }
+    } else {
+      // Simulate live play animation on phone
+      this.isPlaying = !this.isPlaying;
+      if (btnPlay) btnPlay.textContent = this.isPlaying ? '⏸' : '▶';
+      const avCircle = document.getElementById('res-player-avatar-circle');
+
+      if (this.isPlaying) {
+        let step = 0;
+        this.simTimer = setInterval(() => {
+          this.simSeconds += 1;
+          const display = document.getElementById('res-player-time-display');
+          if (display) display.textContent = `0:${this.simSeconds < 10 ? '0' : ''}${this.simSeconds} / 0:15`;
+          if (avCircle) avCircle.style.transform = `scale(${1 + Math.sin(step) * 0.08})`;
+          step += 0.5;
+          if (this.simSeconds >= 15) {
+            this.togglePlay();
+            this.simSeconds = 0;
+          }
+        }, 500);
+      } else {
+        clearInterval(this.simTimer);
+        if (avCircle) avCircle.style.transform = 'scale(1)';
+      }
+    }
+  },
+
+  onVideoTimeUpdate() {
+    const videoEl = document.getElementById('res-player-video');
+    if (!videoEl || !videoEl.duration) return;
+    const pct = (videoEl.currentTime / videoEl.duration) * 100;
+    const scrubber = document.getElementById('res-player-scrubber');
+    if (scrubber) scrubber.value = pct;
+
+    const display = document.getElementById('res-player-time-display');
+    if (display) {
+      const curM = Math.floor(videoEl.currentTime / 60);
+      const curS = Math.floor(videoEl.currentTime % 60);
+      const durM = Math.floor(videoEl.duration / 60);
+      const durS = Math.floor(videoEl.duration % 60);
+      display.textContent = `${curM}:${curS < 10 ? '0' : ''}${curS} / ${durM}:${durS < 10 ? '0' : ''}${durS}`;
+    }
+  },
+
+  onVideoEnded() {
+    const btnPlay = document.getElementById('res-player-btn-play');
+    if (btnPlay) btnPlay.textContent = '▶';
+  },
+
+  seekVideo(val) {
+    const videoEl = document.getElementById('res-player-video');
+    if (!videoEl || !videoEl.duration) return;
+    videoEl.currentTime = (val / 100) * videoEl.duration;
+  },
+
+  toggleMute() {
+    const videoEl = document.getElementById('res-player-video');
+    const btnMute = document.getElementById('res-player-btn-mute');
+    if (!videoEl) return;
+    videoEl.muted = !videoEl.muted;
+    if (btnMute) btnMute.textContent = videoEl.muted ? '🔇' : '🔊';
+  },
+
+  downloadActiveVideo() {
+    const p = this.currentProject;
+    const videoUrl = p?.previewVideo || (p?.renders && p?.renders[0]?.videoUrl);
+    if (!videoUrl) {
+      showToast('warning', 'Video Not Rendered', 'Pehle "Render Video (9:16)" click karein!');
+      return;
+    }
+    const a = document.createElement('a');
+    a.href = videoUrl;
+    a.download = `${(p.title || 'auto_viral_short').replace(/[^a-zA-Z0-9]/g, '_')}.mp4`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    showToast('success', '⬇ Download Started', 'MP4 file download ho rahi hai!');
+  },
+
+  copyViralPost() {
+    if (!this.currentProject) return;
+    const p = this.currentProject;
+    const postText = `🔥 ${p.title || 'Viral Comedy Skit'} 🔥\n\n"${p.hook || ''}"\n\nDrop a 😂 if you relate to this family moment!\n\n#AIAutoViral #FamilyComedy #IndianMemes #ReelsIndia #Shorts #FunnyReels #ViralComedy`;
+    navigator.clipboard.writeText(postText).then(() => {
+      showToast('success', '📋 Copied to Clipboard!', 'Caption aur hashtags copy ho gaye!');
+    });
   },
 
   async renderProjectVideo() {
@@ -875,7 +1397,7 @@ const researchLab = {
       return;
     }
 
-    showToast('info', '🎬 Rendering Multi-Scene Short', `Compositing ${this.currentProject.scenes.length} scenes with talking avatar & bouncy karaoke...`);
+    showToast('info', '🎬 Rendering 9:16 Video', `Compositing ${this.currentProject.scenes.length} segments with Edge-TTS talking avatar & bouncy karaoke...`);
     try {
       const res = await fetch('/api/research/generate', {
         method: 'POST',
@@ -884,18 +1406,36 @@ const researchLab = {
           projectId: this.currentProject.id,
           scenes: this.currentProject.scenes,
           title: this.currentProject.title,
-          characterName: this.currentProject.scenes[0]?.speaker || 'Kairvy',
-          voice: this.currentProject.scenes[0]?.voice || 'hi-IN-SwaraNeural'
+          characterName: this.currentProject.scenes.find(s => s.type !== 'b-roll')?.speaker || 'Kairvy',
+          voice: this.currentProject.settings?.normal?.voice || 'hi-IN-SwaraNeural'
         })
       });
       const data = await res.json();
       if (data.success && data.videoUrl) {
-        showToast('success', '✅ Multi-Scene Video Ready!', 'Previewing rendered short');
-        if (data.project) {
-          this.currentProject = data.project;
-          this.populateUI();
+        showToast('success', '✅ 9:16 Video Ready!', 'Loaded into smartphone player!');
+        this.currentProject.previewVideo = data.videoUrl;
+        this.currentProject.status = 'GENERATED';
+        if (!this.currentProject.renders) this.currentProject.renders = [];
+        this.currentProject.renders.unshift({
+          videoUrl: data.videoUrl,
+          renderedAt: new Date().toISOString(),
+          sceneCount: this.currentProject.scenes.length,
+          title: this.currentProject.title
+        });
+
+        // Update in project list
+        const idx = this.projects.findIndex(p => p.id === this.currentProject.id);
+        if (idx >= 0) this.projects[idx] = this.currentProject;
+
+        this.updatePlayer();
+        const pBadge = document.getElementById('res-project-status-badge');
+        if (pBadge) {
+          pBadge.textContent = 'GENERATED';
+          pBadge.className = 'badge badge-green';
         }
-        identityStudio.openVideoModal(data.videoUrl, `${this.currentProject.title} (Multi-Scene Cut)`);
+        this.updateStats();
+      } else {
+        showToast('error', 'Render Error', data.error || 'Video rendering failed');
       }
     } catch(e) {
       console.warn(e);

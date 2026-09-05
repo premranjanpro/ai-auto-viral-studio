@@ -3177,118 +3177,468 @@
 </template>
 
 <!-- ─── SCRIPT RESEARCH & STORYBOARD LAB ────────────────────────── -->
+<!-- ─── SCRIPT RESEARCH & STORYBOARD LAB ────────────────────────── -->
 <template id="tpl-research">
-  <div class="page-header">
-    <div>
-      <h1 class="page-title">🔬 Script Research & Storyboard Lab</h1>
-      <p class="page-subtitle">Research viral hooks • Draft multi-scene comedy scripts • Multi-day incremental editing (changes save to DB) • 1-Click Multi-Scene Video Production</p>
+  <!-- VIEW 1: TENANT RESEARCH PROJECTS LIST (Default View) -->
+  <div id="res-view-list">
+    <div class="page-header flex justify-between items-center mb-md">
+      <div>
+        <h1 class="page-title" style="display:flex;align-items:center;gap:10px">
+          <span>🔬 Script Research & Storyboard Lab</span>
+          <span class="badge badge-purple" style="font-size:11px" id="res-active-tenant-badge">Tenant: Master Admin</span>
+        </h1>
+        <p class="page-subtitle">Har tenant ka apna research list • Facebook Reels Viral Pattern Analysis • Multi-Day Incremental Editing • 9:16 Vertical Video Production</p>
+      </div>
+      <div class="flex gap-sm items-center">
+        <button class="btn btn-secondary btn-sm" onclick="researchLab.refreshList()">🔄 Refresh List</button>
+        <button class="btn btn-primary btn-sm" style="background:linear-gradient(135deg,#7c3aed,#ec4899);border:none" onclick="researchLab.startNewProjectFromList()">➕ Start New Research Project</button>
+      </div>
     </div>
-    <div class="flex gap-sm items-center">
-      <select id="res-project-select" class="form-control" style="width:230px;height:34px;font-size:12px;background:var(--bg-card)" onchange="researchLab.switchProject(this.value)">
-        <option value="">Loading projects...</option>
-      </select>
-      <button class="btn btn-ghost btn-sm" onclick="researchLab.newProject()">➕ New Project</button>
-      <button class="btn btn-secondary btn-sm" onclick="researchLab.saveProject()">💾 Save Draft</button>
-      <button class="btn btn-primary btn-sm" style="background:linear-gradient(135deg,#7c3aed,#ec4899);border:none" onclick="researchLab.renderProjectVideo()">🎬 Render Video (9:16)</button>
+
+    <!-- Quick Stats Bar -->
+    <div style="display:grid;grid-template-columns:repeat(4, 1fr);gap:14px;margin-bottom:20px">
+      <div class="card" style="padding:14px 18px;border-left:4px solid #7c3aed">
+        <div style="font-size:11px;color:var(--text-muted)">ACTIVE RESEARCH PROJECTS</div>
+        <div style="font-size:22px;font-weight:800;color:var(--text-main)" id="res-stat-projects">0</div>
+        <div style="font-size:10px;color:#a78bfa">Tenant Private Library</div>
+      </div>
+      <div class="card" style="padding:14px 18px;border-left:4px solid #10b981">
+        <div style="font-size:11px;color:var(--text-muted)">RENDERED 9:16 CUTS</div>
+        <div style="font-size:22px;font-weight:800;color:#10b981" id="res-stat-renders">0</div>
+        <div style="font-size:10px;color:var(--text-muted)">Ready to Post on Shorts & Reels</div>
+      </div>
+      <div class="card" style="padding:14px 18px;border-left:4px solid #f59e0b">
+        <div style="font-size:11px;color:var(--text-muted)">FAMILY CHARACTERS</div>
+        <div style="font-size:22px;font-weight:800;color:#f59e0b">4 Cast</div>
+        <div style="font-size:10px;color:var(--text-muted)">Kairvy, Trayaksh, Mummy, Papa</div>
+      </div>
+      <div class="card" style="padding:14px 18px;border-left:4px solid #06b6d4">
+        <div style="font-size:11px;color:var(--text-muted)">AUDIO & CAPTIONS</div>
+        <div style="font-size:22px;font-weight:800;color:#06b6d4">Hormozi Jump</div>
+        <div style="font-size:10px;color:var(--text-muted)">Edge-TTS + Bouncy Karaoke</div>
+      </div>
+    </div>
+
+    <!-- Search & Filter Controls -->
+    <div class="card mb-md" style="padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <div class="flex gap-sm items-center" style="flex:1">
+        <div style="position:relative;flex:1;max-width:320px">
+          <input type="text" id="res-search-input" class="form-control" style="padding-left:30px;font-size:12px;height:34px" placeholder="Search research title, hook, or character..." oninput="researchLab.filterProjects()" />
+          <span style="position:absolute;left:10px;top:8px;font-size:12px;opacity:0.6">🔍</span>
+        </div>
+        <select id="res-category-filter" class="form-control" style="width:190px;height:34px;font-size:12px" onchange="researchLab.filterProjects()">
+          <option value="all">All Categories</option>
+          <option value="emotional-banter">👨‍👩‍👧 Father-Daughter Banter</option>
+          <option value="husband-wife-comedy">💑 Husband-Wife Comedy</option>
+          <option value="sibling-prank">👦👧 Sibling Prank Drama</option>
+          <option value="tech-comedy">🤖 AI vs Human Comedy</option>
+          <option value="viral-animation">🎭 Viral Animation / Skit</option>
+        </select>
+      </div>
+      <div style="font-size:12px;color:var(--text-muted)">
+        Click <b style="color:#a78bfa">&quot;▶ Continue Research&quot;</b> to resume editing any project storyboard!
+      </div>
+    </div>
+
+    <!-- Projects Grid Container -->
+    <div id="res-projects-grid" style="display:grid;grid-template-columns:repeat(auto-fill, minmax(360px, 1fr));gap:18px">
+      <!-- Injected dynamically by researchLab.renderProjectsList() -->
     </div>
   </div>
 
-  <div style="display:grid;grid-template-columns:340px 1fr;gap:18px;align-items:start">
-    <!-- Left Column: Project Config, Notes & Render History -->
-    <div style="display:flex;flex-direction:column;gap:14px">
-      <!-- Project Metadata Card -->
-      <div class="card" style="border:1px solid rgba(124,58,237,0.3)">
-        <div class="flex justify-between items-center mb-sm">
-          <div class="section-title" style="font-size:14px">📁 Project Overview</div>
-          <span id="res-project-status-badge" class="badge badge-purple">DRAFT</span>
-        </div>
-        <div class="mb-sm">
-          <label class="form-label" style="font-size:11px">Project Title *</label>
-          <input type="text" id="res-project-title" class="form-control" style="font-size:12px" placeholder="e.g. Chai Pe Charcha — Pati Patni Skit" oninput="researchLab.markDirty()" />
-        </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px" class="mb-sm">
-          <div>
-            <label class="form-label" style="font-size:11px">Category</label>
-            <select id="res-project-category" class="form-control" style="font-size:11px" onchange="researchLab.markDirty()">
-              <option value="comedy">😂 Comedy Skit</option>
-              <option value="family">👨‍👩‍👧 Family Banter</option>
-              <option value="vlog">📹 Relatable Vlog</option>
-              <option value="parody">🎭 Meme / Parody</option>
-              <option value="horror">👻 Horror Mystery</option>
-            </select>
+  <!-- VIEW 2: FULL TIMELINE & STORYBOARD STUDIO (Editor Mode) -->
+  <div id="res-view-editor" style="display:none">
+    <!-- Top Editor Action Bar -->
+    <div class="page-header flex justify-between items-center mb-sm">
+      <div class="flex gap-sm items-center">
+        <button class="btn btn-ghost btn-sm" onclick="researchLab.backToList()" style="border:1px solid var(--border-subtle)">⬅ Back to Projects List</button>
+        <div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="font-size:16px;font-weight:700" id="res-editor-header-title">Project Storyboard</span>
+            <span id="res-project-status-badge" class="badge badge-purple">DRAFT</span>
           </div>
-          <div>
-            <label class="form-label" style="font-size:11px">Caption Style</label>
-            <select id="res-project-captions" class="form-control" style="font-size:11px" onchange="researchLab.markDirty()">
-              <option value="hormozi-bouncy">⚡ Hormozi Bouncy</option>
-              <option value="gold-clean">✨ Gold Karaoke</option>
-              <option value="cyber-neon">🔮 Cyber Neon</option>
-            </select>
-          </div>
-        </div>
-        <div style="font-size:10px;color:var(--text-muted);display:flex;justify-content:space-between">
-          <span id="res-last-saved">Saved in DB</span>
-          <button onclick="researchLab.deleteCurrentProject()" style="background:none;border:none;color:#ef4444;cursor:pointer;font-size:10px">🗑️ Delete Project</button>
+          <div style="font-size:11px;color:var(--text-muted)">Multi-day persistent research • Auto-saves to database</div>
         </div>
       </div>
-
-      <!-- Research & Angle Notes Card -->
-      <div class="card" style="border:1px solid rgba(16,185,129,0.3);background:linear-gradient(180deg,rgba(16,185,129,0.03),transparent)">
-        <div class="flex justify-between items-center mb-xs">
-          <div style="font-weight:700;font-size:13px;display:flex;align-items:center;gap:6px">
-            <span>💡</span>
-            <span>Research & Angle Notes</span>
-          </div>
-          <span class="badge badge-green" style="font-size:9px">Persistent</span>
-        </div>
-        <div style="font-size:10px;color:var(--text-muted);margin-bottom:8px">Viral psychological hooks, character quirks, inside jokes & comedic timing notes:</div>
-        <textarea id="res-project-notes" class="form-control" rows="7" style="font-size:11px;font-family:monospace;resize:vertical;line-height:1.4" placeholder="• Hook formula: Wife finds husband hiding snack before lunch&#10;• Character dynamic: Husband plays dumb, child exposes the truth&#10;• Pacing: Fast dialogue (150wpm), sudden silence on punchline&#10;• Sound cues: Alarm on discovery, laugh track at end" oninput="researchLab.markDirty()"></textarea>
-      </div>
-
-      <!-- Previously Rendered Versions History -->
-      <div class="card">
-        <div class="flex justify-between items-center mb-sm">
-          <div style="font-weight:700;font-size:13px">📜 Rendered Cuts History</div>
-          <span id="res-renders-count" class="badge badge-cyan">0 Cuts</span>
-        </div>
-        <div id="res-renders-list" style="display:flex;flex-direction:column;gap:8px;max-height:220px;overflow-y:auto">
-          <div style="font-size:11px;color:var(--text-muted);text-align:center;padding:16px">No videos rendered yet. Build scenes and click &quot;Render Video&quot;!</div>
-        </div>
+      <div class="flex gap-sm items-center">
+        <span id="res-last-saved" style="font-size:11px;color:var(--text-muted);margin-right:6px">Saved in DB</span>
+        <button class="btn btn-secondary btn-sm" onclick="researchLab.saveProject()">💾 Save Storyboard to DB</button>
+        <button class="btn btn-primary btn-sm" style="background:linear-gradient(135deg,#7c3aed,#ec4899);border:none" onclick="researchLab.renderProjectVideo()">🎬 Render Video (9:16)</button>
       </div>
     </div>
 
-    <!-- Right Column: Interactive Multi-Scene Storyboard Builder -->
-    <div class="card" style="border:1px solid rgba(124,58,237,0.25)">
-      <div class="flex justify-between items-center mb-md" style="padding-bottom:10px;border-bottom:1px solid var(--border-subtle)">
-        <div>
-          <div style="font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px">
-            <span>🎬 Multi-Scene Storyboard</span>
-            <span id="res-scene-count-badge" class="badge badge-purple" style="font-size:11px">4 Scenes</span>
+    <!-- Main 2-Column Split: Left Tabs Workspace (65%) | Right Sticky 9:16 Phone Player (35%) -->
+    <div style="display:grid;grid-template-columns:1fr 380px;gap:20px;align-items:start">
+      
+      <!-- Left Column: Tabs Workspace -->
+      <div>
+        <!-- Tabs Navigation -->
+        <div style="display:flex;gap:4px;background:var(--bg-card);padding:6px;border-radius:10px;border:1px solid var(--border-subtle);margin-bottom:14px">
+          <button class="btn btn-sm res-tab-btn active" id="btn-tab-timeline" onclick="researchLab.switchTab('timeline')" style="flex:1;font-size:12px">🎬 Timeline Flow</button>
+          <button class="btn btn-sm res-tab-btn" id="btn-tab-audio" onclick="researchLab.switchTab('audio')" style="flex:1;font-size:12px">🎵 Audio & Voice</button>
+          <button class="btn btn-sm res-tab-btn" id="btn-tab-captions" onclick="researchLab.switchTab('captions')" style="flex:1;font-size:12px">💬 Captions</button>
+          <button class="btn btn-sm res-tab-btn" id="btn-tab-normal" onclick="researchLab.switchTab('normal')" style="flex:1;font-size:12px">⚙️ Normal Settings</button>
+          <button class="btn btn-sm res-tab-btn" id="btn-tab-advanced" onclick="researchLab.switchTab('advanced')" style="flex:1;font-size:12px">🛠️ Advanced Settings</button>
+        </div>
+
+        <!-- TAB 1: TIMELINE FLOW -->
+        <div id="res-tab-timeline" class="res-tab-pane">
+          <!-- Flow Pipeline Visual Guide -->
+          <div class="card mb-sm" style="background:linear-gradient(135deg,rgba(124,58,237,0.1),rgba(236,72,153,0.05));border:1px solid rgba(124,58,237,0.3);padding:12px 16px">
+            <div style="font-size:11px;font-weight:700;color:#a78bfa;margin-bottom:6px;display:flex;justify-content:space-between">
+              <span>VIRAL 9:16 TIMELINE FLOW</span>
+              <span>100% Retention Formula</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;font-size:11px;overflow-x:auto;padding-bottom:4px">
+              <div style="background:#7c3aed;color:#fff;padding:4px 10px;border-radius:6px;font-weight:700">1. Hook (0-3s)</div>
+              <span style="color:var(--text-muted)">➔</span>
+              <div style="background:rgba(16,185,129,0.2);border:1px solid #10b981;color:#10b981;padding:4px 10px;border-radius:6px;font-weight:600">2. Viral B-Roll Insert</div>
+              <span style="color:var(--text-muted)">➔</span>
+              <div style="background:rgba(245,158,11,0.2);border:1px solid #f59e0b;color:#f59e0b;padding:4px 10px;border-radius:6px;font-weight:600">3. Banter Volley</div>
+              <span style="color:var(--text-muted)">➔</span>
+              <div style="background:rgba(236,72,153,0.2);border:1px solid #ec4899;color:#ec4899;padding:4px 10px;border-radius:6px;font-weight:700">4. Punchline + SFX</div>
+            </div>
           </div>
-          <div style="font-size:11px;color:var(--text-muted)">Har scene ka character, voice, dialogue aur sound effect customize karo. Kabhi bhi naye scene add karo!</div>
+
+          <!-- Scenes & B-Roll Segments List -->
+          <div class="card mb-sm" style="border:1px solid var(--border-subtle)">
+            <div class="flex justify-between items-center mb-sm" style="padding-bottom:10px;border-bottom:1px solid var(--border-subtle)">
+              <div style="font-weight:700;font-size:14px;display:flex;align-items:center;gap:8px">
+                <span>🎬 Storyboard Segments</span>
+                <span id="res-scene-count-badge" class="badge badge-purple">4 Segments</span>
+              </div>
+              <div class="flex gap-sm">
+                <button class="btn btn-secondary btn-sm" onclick="researchLab.addScene('dialogue')">➕ Add Dialogue Scene</button>
+                <button class="btn btn-ghost btn-sm" onclick="researchLab.addScene('b-roll')" style="border:1px dashed #10b981;color:#10b981">➕ Insert B-Roll Clip</button>
+              </div>
+            </div>
+
+            <!-- Injected Scene Cards -->
+            <div id="res-scenes-container" style="display:flex;flex-direction:column;gap:12px"></div>
+
+            <!-- Bottom Add Controls -->
+            <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border-subtle);display:flex;justify-content:space-between;align-items:center">
+              <div class="flex gap-sm">
+                <button class="btn btn-secondary btn-sm" onclick="researchLab.addScene('dialogue')">➕ Add Scene</button>
+                <button class="btn btn-ghost btn-sm" onclick="researchLab.addScene('b-roll')" style="border:1px dashed #10b981;color:#10b981">➕ Insert Viral B-Roll Clip</button>
+              </div>
+              <div class="flex gap-sm">
+                <button class="btn btn-secondary btn-sm" onclick="researchLab.saveProject()">💾 Save Storyboard</button>
+                <button class="btn btn-primary btn-sm" style="background:linear-gradient(135deg,#7c3aed,#ec4899);border:none" onclick="researchLab.renderProjectVideo()">🎬 Generate 9:16 Video</button>
+              </div>
+            </div>
+          </div>
         </div>
-        <div class="flex gap-sm">
-          <button class="btn btn-secondary btn-sm" onclick="researchLab.addScene()">➕ Add Scene</button>
-          <button class="btn btn-primary btn-sm" onclick="researchLab.saveProject()">💾 Save All</button>
+
+        <!-- TAB 2: AUDIO & VOICE SETTINGS -->
+        <div id="res-tab-audio" class="res-tab-pane" style="display:none">
+          <div class="card mb-sm">
+            <div class="section-title mb-sm" style="font-size:14px">🎙️ Audio Mode & Voiceover Engine</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
+              <label style="display:flex;align-items:center;gap:8px;padding:12px;border:1px solid rgba(124,58,237,0.3);border-radius:8px;cursor:pointer;background:rgba(124,58,237,0.05)">
+                <input type="radio" name="res-audio-source" value="tts" checked onchange="researchLab.markDirty()" />
+                <div>
+                  <div style="font-weight:700;font-size:12px">AI Neural TTS Speech</div>
+                  <div style="font-size:10px;color:var(--text-muted)">Edge-TTS high clarity neural Hindi/English voices</div>
+                </div>
+              </label>
+              <label style="display:flex;align-items:center;gap:8px;padding:12px;border:1px solid var(--border-subtle);border-radius:8px;cursor:pointer">
+                <input type="radio" name="res-audio-source" value="custom" onchange="researchLab.markDirty()" />
+                <div>
+                  <div style="font-weight:700;font-size:12px">Custom Upload / Voice Clone</div>
+                  <div style="font-size:10px;color:var(--text-muted)">Upload WAV/MP3 or 5-second clone sample</div>
+                </div>
+              </label>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
+              <div>
+                <label class="form-label" style="font-size:11px">Primary Narrator Voice</label>
+                <select id="res-audio-voice" class="form-control" style="font-size:12px" onchange="researchLab.markDirty()">
+                  <option value="hi-IN-SwaraNeural">👧 Kairvy (hi-IN-SwaraNeural — Sweet & Witty)</option>
+                  <option value="hi-IN-MadhurNeural">👩 Mummy / Pooja (hi-IN-MadhurNeural — Expressive)</option>
+                  <option value="hi-IN-MadhurNeural">👨 Papa / Husband (hi-IN-MadhurNeural — Natural)</option>
+                  <option value="en-IN-PrabhatNeural">👦 Trayaksh / Son (en-IN-PrabhatNeural — Energetic)</option>
+                </select>
+              </div>
+              <div>
+                <label class="form-label" style="font-size:11px">Speech Speed / Cadence</label>
+                <div style="display:flex;align-items:center;gap:10px">
+                  <input type="range" id="res-voice-speed" min="0.8" max="1.4" step="0.05" value="1.0" class="form-control" style="height:24px;padding:0" oninput="document.getElementById('res-voice-speed-val').textContent = this.value + 'x'; researchLab.markDirty()" />
+                  <span id="res-voice-speed-val" style="font-size:11px;font-weight:700;width:38px">1.0x</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="section-title mb-sm" style="font-size:14px;margin-top:18px">🎵 Background Music & Audio Ducking</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
+              <div>
+                <label class="form-label" style="font-size:11px">BGM Track Preset</label>
+                <select id="res-bgm-track" class="form-control" style="font-size:12px" onchange="researchLab.markDirty()">
+                  <option value="comedy">😂 Comedy Playful (Whimsical Pizzicato)</option>
+                  <option value="dramatic">🤫 Dramatic Suspense (Sneaky Tiptoe)</option>
+                  <option value="upbeat">⚡ High-Energy Viral Beats</option>
+                  <option value="lofi">☕ Lo-Fi Relatable Banter</option>
+                  <option value="none">🚫 No BGM (Voices & SFX Only)</option>
+                </select>
+              </div>
+              <div>
+                <label class="form-label" style="font-size:11px">BGM Music Volume</label>
+                <div style="display:flex;align-items:center;gap:10px">
+                  <input type="range" id="res-bgm-volume" min="0" max="100" value="35" class="form-control" style="height:24px;padding:0" oninput="document.getElementById('res-bgm-volume-val').textContent = this.value + '%'; researchLab.markDirty()" />
+                  <span id="res-bgm-volume-val" style="font-size:11px;font-weight:700;width:38px">35%</span>
+                </div>
+              </div>
+            </div>
+
+            <div style="background:rgba(124,58,237,0.06);border:1px solid rgba(124,58,237,0.2);padding:10px 14px;border-radius:8px;display:flex;justify-content:space-between;align-items:center">
+              <div>
+                <div style="font-size:12px;font-weight:700">Auto Smart Audio Ducking</div>
+                <div style="font-size:10px;color:var(--text-muted)">Dialogue start hote hi BGM -18dB duck hoga taaki voice 100% crisp rahe.</div>
+              </div>
+              <input type="checkbox" id="res-audio-ducking" checked onchange="researchLab.markDirty()" />
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: CAPTIONS & SUBTITLES -->
+        <div id="res-tab-captions" class="res-tab-pane" style="display:none">
+          <div class="card mb-sm">
+            <div class="section-title mb-sm" style="font-size:14px">💬 Word-Level Bouncy Karaoke Captions</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
+              <div>
+                <label class="form-label" style="font-size:11px">Karaoke Animation Style</label>
+                <select id="res-caption-style" class="form-control" style="font-size:12px" onchange="researchLab.markDirty()">
+                  <option value="hormozi-bouncy">⚡ Alex Hormozi Bouncy Karaoke (Jump & Pop)</option>
+                  <option value="clean-minimal">📝 Simple Clean Subtitles (Minimal White/Black)</option>
+                  <option value="gold-glow">✨ Golden Luxury Glow</option>
+                  <option value="neon-cyber">🔮 Cyberpunk Neon Flash</option>
+                </select>
+              </div>
+              <div>
+                <label class="form-label" style="font-size:11px">Active Word Highlight Color</label>
+                <div style="display:flex;gap:8px;align-items:center;height:34px">
+                  <input type="color" id="res-caption-color" value="#FFE600" style="width:40px;height:34px;padding:0;border:none;border-radius:6px;cursor:pointer" onchange="researchLab.markDirty()" />
+                  <span style="font-size:11px;color:var(--text-muted)">Color that jumps on spoken word</span>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
+              <div>
+                <label class="form-label" style="font-size:11px">Caption Screen Position</label>
+                <select id="res-caption-position" class="form-control" style="font-size:12px" onchange="researchLab.markDirty()">
+                  <option value="bottom">Bottom (Standard Reels safe zone 25%)</option>
+                  <option value="center">Center (Dramatic viral hook pop)</option>
+                  <option value="top">Top (Headlines)</option>
+                </select>
+              </div>
+              <div>
+                <label class="form-label" style="font-size:11px">Font Weight & Transform</label>
+                <select id="res-caption-transform" class="form-control" style="font-size:12px" onchange="researchLab.markDirty()">
+                  <option value="uppercase">ALL CAPS (VIRAL RETENTION)</option>
+                  <option value="capitalize">Capitalize Words</option>
+                  <option value="none">Normal Case</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Live Caption Preview Box -->
+            <div style="background:#09090b;border:1px solid rgba(255,255,255,0.1);padding:24px 16px;border-radius:10px;text-align:center">
+              <div style="font-size:10px;color:var(--text-muted);margin-bottom:8px">LIVE CAPTION PREVIEW</div>
+              <div id="res-caption-preview-box" style="font-size:22px;font-weight:900;text-transform:uppercase;letter-spacing:1px;font-family:'Montserrat',sans-serif">
+                YEH TOH MAIN BHI <span style="color:#FFE600;background:#000;padding:2px 8px;border-radius:6px;display:inline-block;transform:scale(1.15);box-shadow:0 0 16px rgba(255,230,0,0.5)">KAR SAKTA</span> HOON!
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: NORMAL SETTINGS -->
+        <div id="res-tab-normal" class="res-tab-pane" style="display:none">
+          <div class="card mb-sm">
+            <div class="section-title mb-sm" style="font-size:14px">⚙️ Normal Video & Project Settings</div>
+            
+            <div class="mb-sm">
+              <label class="form-label" style="font-size:11px">Project Title *</label>
+              <input type="text" id="res-project-title" class="form-control" style="font-size:13px;font-weight:600" placeholder="e.g. Papa vs Kairvy: 99% Marks Reality Check" oninput="researchLab.markDirty()" />
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:14px">
+              <div>
+                <label class="form-label" style="font-size:11px">Target Aspect Ratio</label>
+                <select id="res-aspect-ratio" class="form-control" style="font-size:12px" onchange="researchLab.markDirty()">
+                  <option value="9:16">📱 9:16 Vertical (Reels / Shorts / TikTok)</option>
+                  <option value="1:1">⏹️ 1:1 Square (Feed)</option>
+                  <option value="16:9">🖥️ 16:9 Landscape (YouTube Standard)</option>
+                </select>
+              </div>
+              <div>
+                <label class="form-label" style="font-size:11px">Target Duration</label>
+                <select id="res-target-duration" class="form-control" style="font-size:12px" onchange="researchLab.markDirty()">
+                  <option value="15">⚡ 15 Seconds (Fast Viral Hook)</option>
+                  <option value="30" selected>🎬 30 Seconds (Standard Story)</option>
+                  <option value="60">🎭 60 Seconds (Full Comedy Skit)</option>
+                </select>
+              </div>
+              <div>
+                <label class="form-label" style="font-size:11px">Category</label>
+                <select id="res-project-category" class="form-control" style="font-size:12px" onchange="researchLab.markDirty()">
+                  <option value="emotional-banter">👨‍👩‍👧 Father-Daughter Banter</option>
+                  <option value="husband-wife-comedy">💑 Husband-Wife Comedy</option>
+                  <option value="sibling-prank">👦👧 Sibling Prank Drama</option>
+                  <option value="tech-comedy">🤖 AI vs Human Comedy</option>
+                  <option value="viral-animation">🎭 Viral Animation / Skit</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="mb-sm">
+              <label class="form-label" style="font-size:11px">Original Research Reel Link (Optional)</label>
+              <input type="url" id="res-project-reel-url" class="form-control" style="font-size:11px" placeholder="https://www.facebook.com/share/r/..." oninput="researchLab.markDirty()" />
+            </div>
+
+            <div class="mb-sm">
+              <label class="form-label" style="font-size:11px">💡 Research & Retention Angle Notes (Saves to DB)</label>
+              <div style="font-size:10px;color:var(--text-muted);margin-bottom:6px">Hook formula, psychological retention triggers, comedic timing, inside jokes:</div>
+              <textarea id="res-project-notes" class="form-control" rows="6" style="font-size:11px;font-family:monospace;line-height:1.4" placeholder="• Hook formula: Daughter negotiates for new phone&#10;• Pacing: Fast dialogue volley, sudden pause before dad punchline&#10;• B-Roll insert: Kinetic sand slice to keep attention" oninput="researchLab.markDirty()"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 5: ADVANCED SETTINGS -->
+        <div id="res-tab-advanced" class="res-tab-pane" style="display:none">
+          <div class="card mb-sm">
+            <div class="section-title mb-sm" style="font-size:14px">🛠️ Advanced Production & AI Avatar Engine</div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
+              <div>
+                <label class="form-label" style="font-size:11px">Render Frame Rate</label>
+                <select id="res-adv-fps" class="form-control" style="font-size:12px" onchange="researchLab.markDirty()">
+                  <option value="24" selected>24 FPS (Cinematic standard — recommended)</option>
+                  <option value="30">30 FPS (Smooth mobile playback)</option>
+                  <option value="60">60 FPS (Ultra fluid high-end)</option>
+                </select>
+              </div>
+              <div>
+                <label class="form-label" style="font-size:11px">Video Canvas Resolution</label>
+                <select id="res-adv-resolution" class="form-control" style="font-size:12px" onchange="researchLab.markDirty()">
+                  <option value="1080x1920" selected>1080x1920 (Full HD Vertical)</option>
+                  <option value="2160x3840">2160x3840 (4K UHD Vertical)</option>
+                  <option value="720x1280">720x1280 (Fast Draft 720p)</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
+              <div>
+                <label class="form-label" style="font-size:11px">Viseme Lip-Sync Sensitivity</label>
+                <div style="display:flex;align-items:center;gap:10px">
+                  <input type="range" id="res-adv-viseme" min="0.5" max="2.0" step="0.1" value="1.2" class="form-control" style="height:24px;padding:0" oninput="document.getElementById('res-adv-viseme-val').textContent = this.value + 'x'; researchLab.markDirty()" />
+                  <span id="res-adv-viseme-val" style="font-size:11px;font-weight:700;width:38px">1.2x</span>
+                </div>
+                <div style="font-size:9px;color:var(--text-muted)">Controls how wide character mouth opens on loud phonemes</div>
+              </div>
+              <div>
+                <label class="form-label" style="font-size:11px">Face EMA Motion Smoothing</label>
+                <div style="display:flex;align-items:center;gap:10px">
+                  <input type="range" id="res-adv-smoothing" min="0.1" max="0.95" step="0.05" value="0.75" class="form-control" style="height:24px;padding:0" oninput="document.getElementById('res-adv-smoothing-val').textContent = this.value; researchLab.markDirty()" />
+                  <span id="res-adv-smoothing-val" style="font-size:11px;font-weight:700;width:38px">0.75</span>
+                </div>
+                <div style="font-size:9px;color:var(--text-muted)">Reduces avatar head shaking and jitter during speech</div>
+              </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
+              <div>
+                <label class="form-label" style="font-size:11px">Export Bitrate Preset</label>
+                <select id="res-adv-bitrate" class="form-control" style="font-size:12px" onchange="researchLab.markDirty()">
+                  <option value="6.5 Mbps" selected>6.5 Mbps (Instagram & Shorts Broadcast)</option>
+                  <option value="10 Mbps">10 Mbps (Master High Quality)</option>
+                  <option value="3.5 Mbps">3.5 Mbps (Lightweight Web)</option>
+                </select>
+              </div>
+              <div>
+                <label class="form-label" style="font-size:11px">Video Codec</label>
+                <input type="text" class="form-control" value="H.264 / AAC (libx264)" disabled style="font-size:12px;background:rgba(255,255,255,0.05)" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right Column: Interactive Live 9:16 Smartphone Player & Inspector (Sticky) -->
+      <div style="position:sticky;top:20px">
+        <!-- Smartphone Chassis -->
+        <div style="width:340px;margin:0 auto;background:#18181b;border:3px solid rgba(255,255,255,0.15);border-radius:36px;box-shadow:0 24px 60px rgba(0,0,0,0.6);padding:10px;box-sizing:border-box">
+          <!-- Dynamic Island / Top Notch -->
+          <div style="width:110px;height:18px;background:#000;border-radius:12px;margin:2px auto 10px auto;display:flex;align-items:center;justify-content:center;gap:8px">
+            <div style="width:8px;height:8px;border-radius:50%;background:#1e1e24"></div>
+            <div style="width:6px;height:6px;border-radius:50%;background:#09090b"></div>
+          </div>
+
+          <!-- 9:16 Screen Viewport -->
+          <div style="width:320px;height:568px;background:#000;border-radius:26px;overflow:hidden;position:relative;display:flex;flex-direction:column">
+            <!-- Video Player Element -->
+            <video id="res-player-video" playsinline preload="metadata" style="width:100%;height:100%;object-fit:cover;display:none" ontimeupdate="researchLab.onVideoTimeUpdate()" onended="researchLab.onVideoEnded()"></video>
+            
+            <!-- Live Simulated Fallback when video not rendered or loading -->
+            <div id="res-player-simulated" style="width:100%;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:16px;box-sizing:border-box;background:radial-gradient(circle at center, #1e1b4b 0%, #030712 100%)">
+              <!-- Top Live Overlay -->
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <span class="badge badge-purple" style="font-size:9px">9:16 PREVIEW</span>
+                <span id="res-player-timer" style="font-size:11px;font-family:monospace;font-weight:700">00:00 / 00:15</span>
+              </div>
+
+              <!-- Center: Live Character Viseme Avatar Bubble -->
+              <div style="text-align:center">
+                <div id="res-player-avatar-circle" style="width:130px;height:130px;border-radius:50%;border:3px solid #7c3aed;margin:0 auto 10px auto;display:flex;align-items:center;justify-content:center;font-size:64px;background:rgba(124,58,237,0.2);box-shadow:0 0 30px rgba(124,58,237,0.4);transition:transform 0.1s ease">
+                  👧
+                </div>
+                <div id="res-player-speaker-label" style="font-size:14px;font-weight:800;color:#fff;text-shadow:0 2px 4px #000">Kairvy</div>
+                <div id="res-player-sfx-label" style="font-size:11px;color:#f59e0b;font-weight:600;margin-top:2px">⏰ Alarm Trigger</div>
+              </div>
+
+              <!-- Bottom: Bouncy Karaoke Live Preview Text -->
+              <div style="text-align:center;padding-bottom:20px">
+                <div id="res-player-caption-overlay" style="font-size:17px;font-weight:900;text-transform:uppercase;color:#fff;text-shadow:0 2px 8px #000;line-height:1.3">
+                  PAPA! EK BAAT <span style="color:#FFE600;background:#000;padding:2px 6px;border-radius:4px;display:inline-block">BATAO</span> AGAR 99% LAAUN?
+                </div>
+              </div>
+            </div>
+
+            <!-- Custom Playback Scrubber & Play Bar -->
+            <div style="position:absolute;bottom:0;left:0;right:0;background:linear-gradient(to top, rgba(0,0,0,0.9) 0%, transparent 100%);padding:10px 14px;display:flex;flex-direction:column;gap:6px">
+              <input type="range" id="res-player-scrubber" min="0" max="100" value="0" style="width:100%;height:4px;padding:0;cursor:pointer" oninput="researchLab.seekVideo(this.value)" />
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <button id="res-player-btn-play" onclick="researchLab.togglePlay()" style="background:none;border:none;color:#fff;font-size:16px;cursor:pointer">▶</button>
+                <span id="res-player-time-display" style="font-size:10px;font-family:monospace;color:#d4d4d8">0:00 / 0:15</span>
+                <button onclick="researchLab.toggleMute()" id="res-player-btn-mute" style="background:none;border:none;color:#fff;font-size:14px;cursor:pointer">🔊</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Phone Action Bar -->
+        <div style="margin-top:14px;display:flex;flex-direction:column;gap:8px">
+          <button class="btn btn-primary" style="background:linear-gradient(135deg,#7c3aed,#ec4899);border:none;width:100%;font-weight:700" onclick="researchLab.renderProjectVideo()">
+            🎬 Render Full Video (9:16)
+          </button>
+          <div class="flex gap-sm">
+            <button class="btn btn-secondary btn-sm" style="flex:1" onclick="researchLab.downloadActiveVideo()" id="res-btn-download">
+              ⬇ Download MP4
+            </button>
+            <button class="btn btn-ghost btn-sm" style="flex:1;border:1px solid var(--border-subtle)" onclick="researchLab.copyViralPost()">
+              📋 Copy Caption
+            </button>
+          </div>
         </div>
       </div>
 
-      <!-- Scenes Cards Container -->
-      <div id="res-scenes-container" style="display:flex;flex-direction:column;gap:14px">
-        <!-- Injected dynamically by researchLab.renderScenes() -->
-      </div>
-
-      <!-- Bottom Scene Actions -->
-      <div style="margin-top:18px;display:flex;justify-content:space-between;align-items:center;padding-top:14px;border-top:1px solid var(--border-subtle)">
-        <button class="btn btn-ghost btn-sm" onclick="researchLab.addScene()" style="border:1px dashed rgba(124,58,237,0.5)">➕ Add Another Scene</button>
-        <div class="flex gap-sm">
-          <button class="btn btn-secondary btn-sm" onclick="researchLab.saveProject()">💾 Save Storyboard to Database</button>
-          <button class="btn btn-primary btn-sm" style="background:linear-gradient(135deg,#7c3aed,#ec4899);border:none" onclick="researchLab.renderProjectVideo()">🎬 Generate Multi-Scene Video (9:16)</button>
-        </div>
-      </div>
     </div>
   </div>
 </template>
+
 
 <!-- ─── FUNNY COMMERCIAL ADS STUDIO ─────────────────────────────── -->
 <template id="tpl-funny-ads">

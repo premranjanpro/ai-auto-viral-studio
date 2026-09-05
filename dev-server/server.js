@@ -22,9 +22,31 @@ const PORT = process.env.DEV_PORT || 4000;
 app.use(cors());
 app.use(express.json());
 
-// ─── Serve Frontend ──────────────────────────────────────────
+// ─── Serve Frontend & Sample Outputs ──────────────────────────
 const FRONTEND = path.join(__dirname, '../frontend');
 app.use(express.static(FRONTEND));
+
+const SAMPLE_OUTPUT = path.join(__dirname, '../sample_output');
+if (!fs.existsSync(SAMPLE_OUTPUT)) fs.mkdirSync(SAMPLE_OUTPUT, { recursive: true });
+app.use('/sample_output', express.static(SAMPLE_OUTPUT));
+
+app.get('/api/sample-output', (req, res) => {
+  try {
+    const files = fs.readdirSync(SAMPLE_OUTPUT).filter(f => f.endsWith('.mp4'));
+    const list = files.map(f => {
+      const stats = fs.statSync(path.join(SAMPLE_OUTPUT, f));
+      return {
+        filename: f,
+        url: `/sample_output/${f}`,
+        sizeMb: (stats.size / (1024 * 1024)).toFixed(2),
+        modified: stats.mtime
+      };
+    });
+    res.json({ success: true, samples: list });
+  } catch (err) {
+    res.json({ success: false, error: err.message, samples: [] });
+  }
+});
 
 // ─── Database Health & Metrics API ────────────────────────────
 app.get('/api/database/status', (req, res) => {

@@ -737,6 +737,9 @@ const DB = {
       tenantId: projectData.tenantId || (existing && existing.tenantId) || 't-master-001',
       title: projectData.title || (existing && existing.title) || 'Untitled Research Skit',
       category: projectData.category || (existing && existing.category) || 'comedy',
+      hook: projectData.hook !== undefined ? projectData.hook : ((existing && existing.hook) || ''),
+      reelUrl: projectData.reelUrl || (existing && existing.reelUrl) || '',
+      previewVideo: projectData.previewVideo || (existing && existing.previewVideo) || null,
       researchNotes: projectData.researchNotes !== undefined ? projectData.researchNotes : ((existing && existing.researchNotes) || ''),
       scenes: projectData.scenes || (existing && existing.scenes) || [],
       settings: projectData.settings || (existing && existing.settings) || {
