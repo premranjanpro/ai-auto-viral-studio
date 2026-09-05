@@ -365,5 +365,105 @@
         "sampleHook": "Doston! Yeh smartphone 2026 ka sabse bada scam hai!"
       }
     }
-  ]
+  ],
+  "research_projects": [
+    {
+      "id": "proj-demo-001",
+      "tenantId": "t-master-001",
+      "title": "Chai Pe Charcha — Pati vs Patni Sunday Skit",
+      "category": "comedy",
+      "researchNotes": "• Hook: Wife catches husband sneaking biscuits before tea.\n• Character dynamics: Wife is sarcastic, husband acts innocent.\n• Sound effects: Alarm clock on discovery, laugh track on witty punchline.\n• Retention trick: Split-second zoom on face when caught.",
+      "scenes": [
+        {
+          "id": "s1",
+          "speaker": "Mummy (Wife)",
+          "voice": "hi-IN-MadhurNeural",
+          "dialogue": "Suno ji! Ye subah subah biscuit ka packet aadhi khali kaise ho gaya?",
+          "sfx": "alarm",
+          "emotion": "angry"
+        },
+        {
+          "id": "s2",
+          "speaker": "Papa (Husband)",
+          "voice": "hi-IN-MadhurNeural",
+          "dialogue": "Arre bhagwan kasam maine sirf check kiya tha ki crunch bacha hai ya nahi!",
+          "sfx": "laugh",
+          "emotion": "funny"
+        },
+        {
+          "id": "s3",
+          "speaker": "Kairvy",
+          "voice": "hi-IN-SwaraNeural",
+          "dialogue": "Papa jhooth bol rahe hain Mummy! Inhone 6 biscuit chai mein dobo ke khaye!",
+          "sfx": "ding",
+          "emotion": "witty"
+        },
+        {
+          "id": "s4",
+          "speaker": "Mummy (Wife)",
+          "voice": "hi-IN-MadhurNeural",
+          "dialogue": "Dekha! Beti sach bolti hai! Ab aaj ka nashta cancel, sirf black coffee milegi!",
+          "sfx": "boom",
+          "emotion": "dramatic"
+        },
+        {
+          "id": "s1788640196424",
+          "speaker": "Mummy (Wife)",
+          "voice": "hi-IN-MadhurNeural",
+          "dialogue": "",
+          "sfx": "laugh",
+          "emotion": "funny"
+        }
+      ],
+      "settings": {
+        "voiceSpeed": 1,
+        "captionStyle": "hormozi-bouncy",
+        "splitScreen": false,
+        "bgmTrack": "comedy"
+      },
+      "status": "DRAFT",
+      "createdAt": "2026-09-01T10:00:00Z",
+      "updatedAt": "2026-09-05T20:30:25.359Z",
+      "renders": []
+    }
+  ],
+  "funny_ad_presets": [
+    {
+      "id": "ad-patipatni",
+      "title": "Pati-Patni Anniversary Emergency",
+      "hook": "जब पति शादी की सालगिरह भूल जाए — फिर क्या होता है?!",
+      "problem": "शादी की तारीख भूल गए? पत्नी का गुस्सा 7th आसमान पर है!",
+      "twist": "5 मिनट में गिफ्ट डिलीवर कराओ और तलाक से बच जाओ!",
+      "suggestedProduct": "Instant Gift / Cake Delivery App",
+      "cta": "Use Code PATI50 for 50% Off & Free Apology Card!"
+    },
+    {
+      "id": "ad-chintu-exam",
+      "title": "Chintu Ka 99% Formula (Exam Parody)",
+      "hook": "पड़ोस के शर्मा जी का बेटा 99% लाया? आपका चिंटू टीवी देख रहा है?!",
+      "problem": "रट्टा मारना बंद! चिंटू को समझ कुछ नहीं आ रहा!",
+      "twist": "AI Smart Tutor App से चिंटू बन गया स्कूल टॉपर!",
+      "suggestedProduct": "AI Learning / Quiz App",
+      "cta": "Download now and get 3 Days Free Pro Access!"
+    },
+    {
+      "id": "ad-subah-chai",
+      "title": "Subah Ki Chai Bina Dimag Hang",
+      "hook": "सुबह उठते ही दिमाग 404 Not Found बोलता है?!",
+      "problem": "ऑफिस की मीटिंग 9 बजे और आंखें 10 बजे खुल रही हैं!",
+      "twist": "1 घूंट कड़क मसाला चाय और दिमाग रॉकेट की तरह चार्ज!",
+      "suggestedProduct": "Kadak Masala Tea / Coffee Brand",
+      "cta": "Order Now — Free Cup Inside First Pack!"
+    },
+    {
+      "id": "ad-online-shopping",
+      "title": "Online Shopping: Expectation vs Reality",
+      "hook": "Order किया था डिजाइनर लहंगा, आया आलू का बोरा?!",
+      "problem": "नकली रिव्यू और 20 दिन की डिलीवरी से परेशान?",
+      "twist": "100% Genuine Verified Stores with 30-min trial at home!",
+      "suggestedProduct": "Fashion / Quick-Commerce Store",
+      "cta": "Try Before You Buy — Zero Risk Guarantee!"
+    }
+  ],
+  "funny_ads": []
 }

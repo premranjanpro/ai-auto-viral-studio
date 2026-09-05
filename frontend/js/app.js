@@ -58,6 +58,8 @@ const pageConfig = {
   family:     { title: 'Family & Comedy Studio', subtitle: 'Wife & Beti trained character animation studio', tpl: 'tpl-family' },
   tenants:    { title: 'Multi-Tenant Management', subtitle: 'Manage tenant organizations, assign plans & menu access', tpl: 'tpl-tenants' },
   plans:      { title: 'Subscription Plans',      subtitle: 'Video limits, export tiers & pricing matrix',       tpl: 'tpl-plans' },
+  research:   { title: 'Script Research & Storyboard Lab', subtitle: 'Research viral hooks • Multi-scene comedy scripts • Persistent DB saving', tpl: 'tpl-research' },
+  'funny-ads':{ title: 'Funny Commercial Ads Studio', subtitle: 'Indian comedy ads & parody infomercials • 1-Click Viral Script & Production', tpl: 'tpl-funny-ads' },
 };
 
 function normalizePageName(page) {
@@ -132,6 +134,8 @@ function afterRender(page) {
   if (page === 'family')     renderFamilyStudio();
   if (page === 'kairvy')     renderKairvyStudio();
   if (page === 'identity')   renderIdentityStudio();
+  if (page === 'research')   renderResearchLab();
+  if (page === 'funny-ads')  renderFunnyAdsStudio();
 }
 
 function renderMediaLibrary() {
@@ -514,9 +518,546 @@ window.testSmartFaceReframe = async function() {
   }
 };
 
+window.testCombinedTalkingKaraoke = async function() {
+  showToast('info', '🌟 Combined Engine', 'Rendering Talking Face Avatar + Word-Level Bouncy Karaoke Captions...');
+  try {
+    const res = await fetch('/api/video/talking-karaoke-demo', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        characterName: 'Kairvy',
+        characterRole: 'Star Daughter',
+        text: 'Namaste doston! Main Kairvy hun aur ye hamara live talking avatar plus bouncy karaoke captions demo hai!',
+        voice: 'hi-IN-SwaraNeural'
+      })
+    });
+    const d = await res.json();
+    if (d.success && d.videoUrl) {
+      showToast('success', '🌟 Combined Video Ready!', 'Lip-sync avatar + Bouncy captions active');
+      identityStudio.openVideoModal(d.videoUrl, '🌟 Talking Avatar + Word-Level Bouncy Karaoke Demo');
+    }
+  } catch(e) {
+    console.warn(e);
+  }
+};
+
 function renderIdentityStudio() {
   identityStudio.init();
 }
+
+function renderResearchLab() {
+  researchLab.init();
+}
+
+function renderFunnyAdsStudio() {
+  funnyAdsStudio.init();
+}
+
+const researchLab = {
+  projects: [],
+  currentProject: null,
+  isDirty: false,
+
+  async init() {
+    await this.loadProjects();
+  },
+
+  getCurrentTenantId() {
+    return localStorage.getItem('active_tenant_id') || 't-master-001';
+  },
+
+  async loadProjects() {
+    const tenantId = this.getCurrentTenantId();
+    try {
+      const res = await fetch(`/api/research/projects?tenantId=${tenantId}`);
+      const data = await res.json();
+      this.projects = (data && data.projects) || [];
+      this.renderProjectDropdown();
+      if (this.projects.length > 0) {
+        this.selectProject(this.projects[0].id);
+      } else {
+        this.newProject();
+      }
+    } catch (e) {
+      console.warn('[ResearchLab] Failed to load projects:', e);
+    }
+  },
+
+  renderProjectDropdown() {
+    const sel = document.getElementById('res-project-select');
+    if (!sel) return;
+    if (this.projects.length === 0) {
+      sel.innerHTML = '<option value="">No projects yet</option>';
+      return;
+    }
+    sel.innerHTML = this.projects.map(p => 
+      `<option value="${p.id}" ${this.currentProject && this.currentProject.id === p.id ? 'selected' : ''}>${p.title || 'Untitled Skit'}</option>`
+    ).join('');
+  },
+
+  switchProject(id) {
+    if (this.isDirty && !confirm('Aapke unsaved changes hain. Kya aap doosre project pe switch karna chahte hain?')) {
+      this.renderProjectDropdown();
+      return;
+    }
+    this.selectProject(id);
+  },
+
+  selectProject(id) {
+    const p = this.projects.find(x => x.id === id);
+    if (!p) return;
+    this.currentProject = JSON.parse(JSON.stringify(p));
+    this.isDirty = false;
+    this.populateUI();
+  },
+
+  populateUI() {
+    if (!this.currentProject) return;
+    const p = this.currentProject;
+
+    const titleEl = document.getElementById('res-project-title');
+    if (titleEl) titleEl.value = p.title || '';
+
+    const catEl = document.getElementById('res-project-category');
+    if (catEl) catEl.value = p.category || 'comedy';
+
+    const notesEl = document.getElementById('res-project-notes');
+    if (notesEl) notesEl.value = p.researchNotes || '';
+
+    const badge = document.getElementById('res-project-status-badge');
+    if (badge) {
+      badge.textContent = p.status || 'DRAFT';
+      badge.className = p.status === 'GENERATED' ? 'badge badge-green' : 'badge badge-purple';
+    }
+
+    const lastSavedEl = document.getElementById('res-last-saved');
+    if (lastSavedEl) {
+      lastSavedEl.textContent = p.updatedAt ? `Saved ${new Date(p.updatedAt).toLocaleDateString()} ${new Date(p.updatedAt).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}` : 'Saved in DB';
+    }
+
+    this.renderScenes();
+    this.renderRendersList();
+    this.renderProjectDropdown();
+  },
+
+  renderScenes() {
+    const container = document.getElementById('res-scenes-container');
+    if (!container || !this.currentProject) return;
+
+    const scenes = this.currentProject.scenes || [];
+    const countBadge = document.getElementById('res-scene-count-badge');
+    if (countBadge) countBadge.textContent = `${scenes.length} Scenes`;
+
+    if (scenes.length === 0) {
+      container.innerHTML = `
+        <div style="text-align:center;padding:30px;color:var(--text-muted);border:1px dashed var(--border-subtle);border-radius:var(--radius-md)">
+          <div style="font-size:32px;margin-bottom:6px">📝</div>
+          <div style="font-weight:600">Storyboard mein koi scene nahi hai</div>
+          <div style="font-size:11px;margin-bottom:12px">Naya scene add karo aur dialogue likho!</div>
+          <button class="btn btn-secondary btn-sm" onclick="researchLab.addScene()">➕ Add Scene 1</button>
+        </div>
+      `;
+      return;
+    }
+
+    container.innerHTML = scenes.map((s, idx) => `
+      <div class="card" style="border:1px solid rgba(124,58,237,0.25);background:rgba(255,255,255,0.015);padding:14px" data-idx="${idx}">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="font-weight:700;font-size:13px;color:var(--accent-purple)">Scene #${idx + 1}</span>
+            <select class="form-control" style="width:130px;height:26px;font-size:10px;padding:2px 6px" onchange="researchLab.updateSceneField(${idx}, 'emotion', this.value)">
+              <option value="funny" ${s.emotion === 'funny' ? 'selected' : ''}>😂 Funny</option>
+              <option value="angry" ${s.emotion === 'angry' ? 'selected' : ''}>😡 Angry</option>
+              <option value="witty" ${s.emotion === 'witty' ? 'selected' : ''}>💬 Witty</option>
+              <option value="dramatic" ${s.emotion === 'dramatic' ? 'selected' : ''}>🎭 Dramatic</option>
+              <option value="loving" ${s.emotion === 'loving' ? 'selected' : ''}>💝 Loving</option>
+            </select>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px">
+            <button onclick="researchLab.moveScene(${idx}, -1)" ${idx === 0 ? 'disabled style="opacity:0.3"' : ''} title="Move Up" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:13px">⬆</button>
+            <button onclick="researchLab.moveScene(${idx}, 1)" ${idx === scenes.length - 1 ? 'disabled style="opacity:0.3"' : ''} title="Move Down" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:13px">⬇</button>
+            <button onclick="researchLab.deleteScene(${idx})" title="Delete Scene" style="background:none;border:none;color:#ef4444;cursor:pointer;font-size:13px;margin-left:6px">🗑️</button>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:180px 170px 1fr;gap:10px;margin-bottom:8px">
+          <div>
+            <label class="form-label" style="font-size:10px;margin-bottom:3px">Character / Speaker</label>
+            <input type="text" class="form-control" style="font-size:11px;height:30px" value="${s.speaker || ''}" placeholder="e.g. Mummy, Kairvy..." oninput="researchLab.updateSceneField(${idx}, 'speaker', this.value)" />
+          </div>
+          <div>
+            <label class="form-label" style="font-size:10px;margin-bottom:3px">Neural Voice</label>
+            <select class="form-control" style="font-size:11px;height:30px" onchange="researchLab.updateSceneField(${idx}, 'voice', this.value)">
+              <option value="hi-IN-SwaraNeural" ${s.voice === 'hi-IN-SwaraNeural' ? 'selected' : ''}>Swara (Female/Beti)</option>
+              <option value="hi-IN-MadhurNeural" ${s.voice === 'hi-IN-MadhurNeural' ? 'selected' : ''}>Madhur (Male/Wife/Mum)</option>
+              <option value="hi-IN-AaravNeural" ${s.voice === 'hi-IN-AaravNeural' ? 'selected' : ''}>Aarav (Boy/Son)</option>
+              <option value="en-IN-NeerjaNeural" ${s.voice === 'en-IN-NeerjaNeural' ? 'selected' : ''}>Neerja (English)</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label" style="font-size:10px;margin-bottom:3px">Sound Effect (SFX)</label>
+            <select class="form-control" style="font-size:11px;height:30px" onchange="researchLab.updateSceneField(${idx}, 'sfx', this.value)">
+              <option value="" ${!s.sfx ? 'selected' : ''}>None</option>
+              <option value="laugh" ${s.sfx === 'laugh' ? 'selected' : ''}>😂 Comedic Laugh Track</option>
+              <option value="alarm" ${s.sfx === 'alarm' ? 'selected' : ''}>⏰ Discovery Alarm</option>
+              <option value="ding" ${s.sfx === 'ding' ? 'selected' : ''}>🔔 Smart Ding / Chime</option>
+              <option value="boom" ${s.sfx === 'boom' ? 'selected' : ''}>💥 Dramatic Boom</option>
+              <option value="siren" ${s.sfx === 'siren' ? 'selected' : ''}>🚨 Police Siren</option>
+              <option value="fanfare" ${s.sfx === 'fanfare' ? 'selected' : ''}>🎺 Victory Fanfare</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="form-label" style="font-size:10px;margin-bottom:3px">Dialogue / Line to Speak *</label>
+          <textarea class="form-control" rows="2" style="font-size:12px;resize:none;line-height:1.4" placeholder="Character kya bolega..." oninput="researchLab.updateSceneField(${idx}, 'dialogue', this.value)">${s.dialogue || ''}</textarea>
+        </div>
+      </div>
+    `).join('');
+  },
+
+  renderRendersList() {
+    const container = document.getElementById('res-renders-list');
+    if (!container || !this.currentProject) return;
+
+    const list = this.currentProject.renders || [];
+    const countEl = document.getElementById('res-renders-count');
+    if (countEl) countEl.textContent = `${list.length} Cuts`;
+
+    if (list.length === 0) {
+      container.innerHTML = '<div style="font-size:11px;color:var(--text-muted);text-align:center;padding:14px">No previous cuts rendered yet.</div>';
+      return;
+    }
+
+    container.innerHTML = list.map((r, i) => `
+      <div style="background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:8px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div style="font-size:11px;font-weight:600">Cut #${list.length - i} • ${r.sceneCount || 4} Scenes</div>
+          <div style="font-size:9px;color:var(--text-muted)">${new Date(r.renderedAt).toLocaleDateString()} ${new Date(r.renderedAt).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}</div>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button onclick="identityStudio.openVideoModal('${r.videoUrl}', '${(this.currentProject.title || 'Cut').replace(/'/g, "\\'")}')" class="btn btn-ghost btn-sm" style="font-size:10px;padding:3px 8px">▶ Play</button>
+          <a href="${r.videoUrl}" download class="btn btn-secondary btn-sm" style="font-size:10px;padding:3px 8px;text-decoration:none">⬇</a>
+        </div>
+      </div>
+    `).join('');
+  },
+
+  addScene() {
+    if (!this.currentProject) return;
+    if (!this.currentProject.scenes) this.currentProject.scenes = [];
+    const num = this.currentProject.scenes.length + 1;
+    this.currentProject.scenes.push({
+      id: 's' + Date.now(),
+      speaker: num % 2 === 1 ? 'Mummy (Wife)' : 'Papa (Husband)',
+      voice: num % 2 === 1 ? 'hi-IN-MadhurNeural' : 'hi-IN-SwaraNeural',
+      dialogue: '',
+      sfx: 'laugh',
+      emotion: 'funny'
+    });
+    this.markDirty();
+    this.renderScenes();
+    showToast('info', '➕ Scene Added', `Scene #${num} added to storyboard. Don't forget to click Save!`);
+  },
+
+  deleteScene(idx) {
+    if (!this.currentProject || !this.currentProject.scenes) return;
+    this.currentProject.scenes.splice(idx, 1);
+    this.markDirty();
+    this.renderScenes();
+  },
+
+  moveScene(idx, dir) {
+    if (!this.currentProject || !this.currentProject.scenes) return;
+    const target = idx + dir;
+    if (target < 0 || target >= this.currentProject.scenes.length) return;
+    const temp = this.currentProject.scenes[idx];
+    this.currentProject.scenes[idx] = this.currentProject.scenes[target];
+    this.currentProject.scenes[target] = temp;
+    this.markDirty();
+    this.renderScenes();
+  },
+
+  updateSceneField(idx, field, val) {
+    if (!this.currentProject || !this.currentProject.scenes || !this.currentProject.scenes[idx]) return;
+    this.currentProject.scenes[idx][field] = val;
+    this.markDirty();
+  },
+
+  markDirty() {
+    this.isDirty = true;
+    const lastSavedEl = document.getElementById('res-last-saved');
+    if (lastSavedEl) lastSavedEl.textContent = '● Unsaved changes';
+  },
+
+  newProject() {
+    const tenantId = this.getCurrentTenantId();
+    this.currentProject = {
+      id: `proj-${Date.now()}`,
+      tenantId: tenantId,
+      title: 'New Comedy Research Skit',
+      category: 'comedy',
+      researchNotes: '• Hook: \n• Relatable drama: \n• Comedic punchline: ',
+      scenes: [
+        { id: 's1', speaker: 'Mummy', voice: 'hi-IN-MadhurNeural', dialogue: 'Aapne fir se remote kahan rakh diya?!', sfx: 'alarm', emotion: 'angry' },
+        { id: 's2', speaker: 'Kairvy', voice: 'hi-IN-SwaraNeural', dialogue: 'Mummy, sofa ke cushions ke beech mein hai!', sfx: 'ding', emotion: 'witty' }
+      ],
+      settings: { voiceSpeed: 1.0, captionStyle: 'hormozi-bouncy', splitScreen: false, bgmTrack: 'comedy' },
+      status: 'DRAFT',
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      renders: []
+    };
+    this.isDirty = true;
+    this.populateUI();
+    showToast('success', '📁 New Project Created', 'Fill in your research and scenes!');
+  },
+
+  async saveProject() {
+    if (!this.currentProject) return;
+
+    // Collect from form inputs
+    const titleEl = document.getElementById('res-project-title');
+    if (titleEl && titleEl.value.trim()) this.currentProject.title = titleEl.value.trim();
+
+    const catEl = document.getElementById('res-project-category');
+    if (catEl) this.currentProject.category = catEl.value;
+
+    const notesEl = document.getElementById('res-project-notes');
+    if (notesEl) this.currentProject.researchNotes = notesEl.value;
+
+    this.currentProject.tenantId = this.getCurrentTenantId();
+    this.currentProject.updatedAt = new Date().toISOString();
+
+    try {
+      const res = await fetch('/api/research/projects', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(this.currentProject)
+      });
+      const data = await res.json();
+      if (data.success && data.project) {
+        this.currentProject = data.project;
+        this.isDirty = false;
+        
+        // Update list
+        const idx = this.projects.findIndex(p => p.id === data.project.id);
+        if (idx >= 0) this.projects[idx] = data.project;
+        else this.projects.unshift(data.project);
+
+        this.renderProjectDropdown();
+        const lastSavedEl = document.getElementById('res-last-saved');
+        if (lastSavedEl) lastSavedEl.textContent = `Saved ${new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}`;
+        showToast('success', '💾 Saved to Database', `Project "${this.currentProject.title}" saved successfully!`);
+      }
+    } catch (e) {
+      console.warn('[ResearchLab] Save failed:', e);
+      showToast('error', 'Save Failed', e.message);
+    }
+  },
+
+  async deleteCurrentProject() {
+    if (!this.currentProject) return;
+    if (!confirm(`Are you sure you want to delete "${this.currentProject.title}"?`)) return;
+    try {
+      await fetch(`/api/research/projects/${this.currentProject.id}?tenantId=${this.getCurrentTenantId()}`, { method: 'DELETE' });
+      showToast('info', 'Deleted', 'Project deleted from database');
+      await this.loadProjects();
+    } catch(e) {
+      console.warn(e);
+    }
+  },
+
+  async renderProjectVideo() {
+    await this.saveProject();
+    if (!this.currentProject || !this.currentProject.scenes || this.currentProject.scenes.length === 0) {
+      showToast('warning', 'No Scenes', 'Kam se kam 1 scene storyboard mein hona chahiye!');
+      return;
+    }
+
+    showToast('info', '🎬 Rendering Multi-Scene Short', `Compositing ${this.currentProject.scenes.length} scenes with talking avatar & bouncy karaoke...`);
+    try {
+      const res = await fetch('/api/research/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          projectId: this.currentProject.id,
+          scenes: this.currentProject.scenes,
+          title: this.currentProject.title,
+          characterName: this.currentProject.scenes[0]?.speaker || 'Kairvy',
+          voice: this.currentProject.scenes[0]?.voice || 'hi-IN-SwaraNeural'
+        })
+      });
+      const data = await res.json();
+      if (data.success && data.videoUrl) {
+        showToast('success', '✅ Multi-Scene Video Ready!', 'Previewing rendered short');
+        if (data.project) {
+          this.currentProject = data.project;
+          this.populateUI();
+        }
+        identityStudio.openVideoModal(data.videoUrl, `${this.currentProject.title} (Multi-Scene Cut)`);
+      }
+    } catch(e) {
+      console.warn(e);
+      showToast('error', 'Render Error', e.message);
+    }
+  }
+};
+
+const funnyAdsStudio = {
+  presets: [],
+  currentAd: null,
+
+  async init() {
+    await this.loadPresets();
+  },
+
+  async loadPresets() {
+    try {
+      const res = await fetch('/api/funny-ads/presets');
+      const data = await res.json();
+      this.presets = (data && data.presets) || [];
+      this.renderPresets();
+      if (this.presets.length > 0) {
+        this.selectPreset(this.presets[0].id);
+      }
+    } catch (e) {
+      console.warn('[FunnyAds] Failed to load presets:', e);
+    }
+  },
+
+  renderPresets() {
+    const grid = document.getElementById('funny-ad-presets-grid');
+    if (!grid) return;
+
+    grid.innerHTML = this.presets.map((p, idx) => `
+      <div onclick="funnyAdsStudio.selectPreset('${p.id}')" class="card" style="padding:12px;cursor:pointer;border:1px solid rgba(245,158,11,0.25);transition:all 0.2s" onmouseover="this.style.borderColor='#f59e0b'" onmouseout="this.style.borderColor='rgba(245,158,11,0.25)'">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <div style="font-weight:700;font-size:12px;color:#f59e0b">${p.title}</div>
+          <span class="badge" style="background:rgba(245,158,11,0.15);color:#f59e0b;font-size:9px">Angle #${idx+1}</span>
+        </div>
+        <div style="font-size:11px;color:var(--text-primary);margin-bottom:4px;line-height:1.3">${p.hook}</div>
+        <div style="font-size:10px;color:var(--text-muted)">Idea: ${p.suggestedProduct}</div>
+      </div>
+    `).join('');
+  },
+
+  selectPreset(presetId) {
+    const p = this.presets.find(x => x.id === presetId);
+    if (!p) return;
+
+    const nameEl = document.getElementById('ad-product-name');
+    if (nameEl) nameEl.value = p.suggestedProduct;
+
+    const hookEl = document.getElementById('ad-act-hook');
+    if (hookEl) hookEl.value = p.hook;
+
+    const probEl = document.getElementById('ad-act-problem');
+    if (probEl) probEl.value = p.problem;
+
+    const twistEl = document.getElementById('ad-act-twist');
+    if (twistEl) twistEl.value = p.twist;
+
+    const ctaEl = document.getElementById('ad-act-cta');
+    if (ctaEl) ctaEl.value = p.cta;
+
+    showToast('info', '⚡ Formula Loaded', `"${p.title}" loaded into ad studio!`);
+  },
+
+  async generateAiScript() {
+    const pName = document.getElementById('ad-product-name')?.value || 'Instant Smart App';
+    const tagline = document.getElementById('ad-tagline')?.value || '';
+    const angle = document.getElementById('ad-humor-angle')?.value || 'Pati-Patni Relatable Comedy';
+
+    showToast('info', '🤖 AI Script Generator', `Generating hilarious comedy ad for "${pName}"...`);
+    try {
+      const res = await fetch('/api/funny-ads/generate-script', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ productName: pName, tagline, humorAngle: angle })
+      });
+      const data = await res.json();
+      if (data.success && data.script) {
+        const s = data.script;
+        if (s.hook) document.getElementById('ad-act-hook').value = s.hook;
+        if (s.problem) document.getElementById('ad-act-problem').value = s.problem;
+        if (s.twist) document.getElementById('ad-act-twist').value = s.twist;
+        if (s.cta) document.getElementById('ad-act-cta').value = s.cta;
+        showToast('success', '🎉 Hilarious Script Ready!', 'Review the 4 acts on the right & click Render!');
+      }
+    } catch(e) {
+      console.warn(e);
+      showToast('error', 'Generation Notice', 'Using comedic fallback script');
+    }
+  },
+
+  async saveCurrentAd() {
+    const pName = document.getElementById('ad-product-name')?.value || 'My Product';
+    const hook = document.getElementById('ad-act-hook')?.value || '';
+    const prob = document.getElementById('ad-act-problem')?.value || '';
+    const twist = document.getElementById('ad-act-twist')?.value || '';
+    const cta = document.getElementById('ad-act-cta')?.value || '';
+
+    const adData = {
+      title: `${pName} Funny Ad`,
+      productName: pName,
+      hook, problem: prob, twist, cta,
+      script: `${hook} ${prob} ${twist} ${cta}`
+    };
+
+    try {
+      const res = await fetch('/api/funny-ads', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(adData)
+      });
+      const data = await res.json();
+      if (data.success) {
+        showToast('success', '💾 Campaign Saved', `"${pName}" commercial campaign saved in database!`);
+      }
+    } catch(e) {
+      console.warn(e);
+    }
+  },
+
+  async renderAdVideo() {
+    const pName = document.getElementById('ad-product-name')?.value || 'Chai Quick App';
+    const hook = document.getElementById('ad-act-hook')?.value || '';
+    const prob = document.getElementById('ad-act-problem')?.value || '';
+    const twist = document.getElementById('ad-act-twist')?.value || '';
+    const cta = document.getElementById('ad-act-cta')?.value || '';
+    const charName = document.getElementById('ad-character-speaker')?.value || 'Kairvy';
+    const voice = document.getElementById('ad-voice-select')?.value || 'hi-IN-SwaraNeural';
+
+    const fullScript = `${hook} ${prob} ${twist} ${cta}`.trim();
+    if (!fullScript) {
+      showToast('warning', 'Script Khali Hai', 'Pehle script generate karo ya acts fill karo!');
+      return;
+    }
+
+    showToast('info', '🎬 Rendering Funny Ad Video', `Rendering 9:16 vertical commercial with ${charName} and Hormozi captions...`);
+    try {
+      const res = await fetch('/api/funny-ads/render', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          productName: pName,
+          scriptText: fullScript,
+          characterName: charName,
+          voice: voice
+        })
+      });
+      const data = await res.json();
+      if (data.success && data.videoUrl) {
+        showToast('success', '🎉 Funny Ad Ready!', `Previewing "${pName}" commercial short!`);
+        identityStudio.openVideoModal(data.videoUrl, `😂 ${pName} — 9:16 Viral Comedy Ad`);
+      }
+    } catch(e) {
+      console.warn(e);
+      showToast('error', 'Render Notice', e.message);
+    }
+  }
+};
 
 function initSettingsView() {
   // Select currently saved provider in localStorage

@@ -87,6 +87,16 @@
         <span>Kairvy Studio</span>
         <span class="nav-badge" style="background:linear-gradient(135deg,#f97316,#ec4899);font-size:8px">✨</span>
       </a>
+      <a class="nav-item" id="nav-research" onclick="navigate('research')" style="border:1px solid rgba(124,58,237,0.3);background:rgba(124,58,237,0.08)">
+        <span class="nav-icon">🔬</span>
+        <span>Script Research Lab</span>
+        <span class="nav-badge" style="background:linear-gradient(135deg,#7c3aed,#ec4899);font-size:8px">LAB</span>
+      </a>
+      <a class="nav-item" id="nav-funny-ads" onclick="navigate('funny-ads')" style="border:1px solid rgba(245,158,11,0.3);background:rgba(245,158,11,0.08)">
+        <span class="nav-icon">😂</span>
+        <span>Funny Ads Studio</span>
+        <span class="nav-badge" style="background:linear-gradient(135deg,#f59e0b,#ef4444);font-size:8px">HOT</span>
+      </a>
 
       <div class="nav-section-label">Intelligence</div>
       <a class="nav-item" id="nav-analytics" onclick="navigate('analytics')">
@@ -3005,6 +3015,7 @@
       <p class="page-subtitle">Apna YouTube / Instagram channel analyze karo • Personal character model train karo • Sirf tumhara character tumhare videos mein aayega</p>
     </div>
     <div class="flex gap-sm">
+      <button class="btn btn-primary btn-sm" style="background:linear-gradient(135deg,#7c3aed,#ec4899);border:none" onclick="testCombinedTalkingKaraoke()" title="Generate & Preview Combined Talking Avatar + Bouncy Karaoke Subtitles">🌟 Combined Demo (Avatar + Karaoke)</button>
       <button class="btn btn-ghost btn-sm" onclick="testKaraokeSubtitles()" title="Test Word-Level Alex Hormozi Bouncy Karaoke Subtitles">🎤 Test Karaoke (Step 1)</button>
       <button class="btn btn-secondary btn-sm" onclick="testSmartFaceReframe()" title="Test MediaPipe Smart Face Auto-Reframe to 9:16">🎯 Test 9:16 Reframe (Step 2)</button>
       <button class="btn btn-primary btn-sm" onclick="identityStudio.openAddModel()">➕ New Identity Model</button>
@@ -3160,6 +3171,247 @@
         <div style="font-size:40px">🪪</div>
         <div class="text-sm mt-sm">Koi identity model nahi hai abhi</div>
         <div class="text-xs mt-xs">Upar form fill karo aur train karo!</div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<!-- ─── SCRIPT RESEARCH & STORYBOARD LAB ────────────────────────── -->
+<template id="tpl-research">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">🔬 Script Research & Storyboard Lab</h1>
+      <p class="page-subtitle">Research viral hooks • Draft multi-scene comedy scripts • Multi-day incremental editing (changes save to DB) • 1-Click Multi-Scene Video Production</p>
+    </div>
+    <div class="flex gap-sm items-center">
+      <select id="res-project-select" class="form-control" style="width:230px;height:34px;font-size:12px;background:var(--bg-card)" onchange="researchLab.switchProject(this.value)">
+        <option value="">Loading projects...</option>
+      </select>
+      <button class="btn btn-ghost btn-sm" onclick="researchLab.newProject()">➕ New Project</button>
+      <button class="btn btn-secondary btn-sm" onclick="researchLab.saveProject()">💾 Save Draft</button>
+      <button class="btn btn-primary btn-sm" style="background:linear-gradient(135deg,#7c3aed,#ec4899);border:none" onclick="researchLab.renderProjectVideo()">🎬 Render Video (9:16)</button>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:340px 1fr;gap:18px;align-items:start">
+    <!-- Left Column: Project Config, Notes & Render History -->
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <!-- Project Metadata Card -->
+      <div class="card" style="border:1px solid rgba(124,58,237,0.3)">
+        <div class="flex justify-between items-center mb-sm">
+          <div class="section-title" style="font-size:14px">📁 Project Overview</div>
+          <span id="res-project-status-badge" class="badge badge-purple">DRAFT</span>
+        </div>
+        <div class="mb-sm">
+          <label class="form-label" style="font-size:11px">Project Title *</label>
+          <input type="text" id="res-project-title" class="form-control" style="font-size:12px" placeholder="e.g. Chai Pe Charcha — Pati Patni Skit" oninput="researchLab.markDirty()" />
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px" class="mb-sm">
+          <div>
+            <label class="form-label" style="font-size:11px">Category</label>
+            <select id="res-project-category" class="form-control" style="font-size:11px" onchange="researchLab.markDirty()">
+              <option value="comedy">😂 Comedy Skit</option>
+              <option value="family">👨‍👩‍👧 Family Banter</option>
+              <option value="vlog">📹 Relatable Vlog</option>
+              <option value="parody">🎭 Meme / Parody</option>
+              <option value="horror">👻 Horror Mystery</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label" style="font-size:11px">Caption Style</label>
+            <select id="res-project-captions" class="form-control" style="font-size:11px" onchange="researchLab.markDirty()">
+              <option value="hormozi-bouncy">⚡ Hormozi Bouncy</option>
+              <option value="gold-clean">✨ Gold Karaoke</option>
+              <option value="cyber-neon">🔮 Cyber Neon</option>
+            </select>
+          </div>
+        </div>
+        <div style="font-size:10px;color:var(--text-muted);display:flex;justify-content:space-between">
+          <span id="res-last-saved">Saved in DB</span>
+          <button onclick="researchLab.deleteCurrentProject()" style="background:none;border:none;color:#ef4444;cursor:pointer;font-size:10px">🗑️ Delete Project</button>
+        </div>
+      </div>
+
+      <!-- Research & Angle Notes Card -->
+      <div class="card" style="border:1px solid rgba(16,185,129,0.3);background:linear-gradient(180deg,rgba(16,185,129,0.03),transparent)">
+        <div class="flex justify-between items-center mb-xs">
+          <div style="font-weight:700;font-size:13px;display:flex;align-items:center;gap:6px">
+            <span>💡</span>
+            <span>Research & Angle Notes</span>
+          </div>
+          <span class="badge badge-green" style="font-size:9px">Persistent</span>
+        </div>
+        <div style="font-size:10px;color:var(--text-muted);margin-bottom:8px">Viral psychological hooks, character quirks, inside jokes & comedic timing notes:</div>
+        <textarea id="res-project-notes" class="form-control" rows="7" style="font-size:11px;font-family:monospace;resize:vertical;line-height:1.4" placeholder="• Hook formula: Wife finds husband hiding snack before lunch&#10;• Character dynamic: Husband plays dumb, child exposes the truth&#10;• Pacing: Fast dialogue (150wpm), sudden silence on punchline&#10;• Sound cues: Alarm on discovery, laugh track at end" oninput="researchLab.markDirty()"></textarea>
+      </div>
+
+      <!-- Previously Rendered Versions History -->
+      <div class="card">
+        <div class="flex justify-between items-center mb-sm">
+          <div style="font-weight:700;font-size:13px">📜 Rendered Cuts History</div>
+          <span id="res-renders-count" class="badge badge-cyan">0 Cuts</span>
+        </div>
+        <div id="res-renders-list" style="display:flex;flex-direction:column;gap:8px;max-height:220px;overflow-y:auto">
+          <div style="font-size:11px;color:var(--text-muted);text-align:center;padding:16px">No videos rendered yet. Build scenes and click &quot;Render Video&quot;!</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Interactive Multi-Scene Storyboard Builder -->
+    <div class="card" style="border:1px solid rgba(124,58,237,0.25)">
+      <div class="flex justify-between items-center mb-md" style="padding-bottom:10px;border-bottom:1px solid var(--border-subtle)">
+        <div>
+          <div style="font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px">
+            <span>🎬 Multi-Scene Storyboard</span>
+            <span id="res-scene-count-badge" class="badge badge-purple" style="font-size:11px">4 Scenes</span>
+          </div>
+          <div style="font-size:11px;color:var(--text-muted)">Har scene ka character, voice, dialogue aur sound effect customize karo. Kabhi bhi naye scene add karo!</div>
+        </div>
+        <div class="flex gap-sm">
+          <button class="btn btn-secondary btn-sm" onclick="researchLab.addScene()">➕ Add Scene</button>
+          <button class="btn btn-primary btn-sm" onclick="researchLab.saveProject()">💾 Save All</button>
+        </div>
+      </div>
+
+      <!-- Scenes Cards Container -->
+      <div id="res-scenes-container" style="display:flex;flex-direction:column;gap:14px">
+        <!-- Injected dynamically by researchLab.renderScenes() -->
+      </div>
+
+      <!-- Bottom Scene Actions -->
+      <div style="margin-top:18px;display:flex;justify-content:space-between;align-items:center;padding-top:14px;border-top:1px solid var(--border-subtle)">
+        <button class="btn btn-ghost btn-sm" onclick="researchLab.addScene()" style="border:1px dashed rgba(124,58,237,0.5)">➕ Add Another Scene</button>
+        <div class="flex gap-sm">
+          <button class="btn btn-secondary btn-sm" onclick="researchLab.saveProject()">💾 Save Storyboard to Database</button>
+          <button class="btn btn-primary btn-sm" style="background:linear-gradient(135deg,#7c3aed,#ec4899);border:none" onclick="researchLab.renderProjectVideo()">🎬 Generate Multi-Scene Video (9:16)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<!-- ─── FUNNY COMMERCIAL ADS STUDIO ─────────────────────────────── -->
+<template id="tpl-funny-ads">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">😂 Funny Commercial Ads Studio</h1>
+      <p class="page-subtitle">High-conversion Indian comedy ads & parody infomercials • Husband-Wife banter, Sharma Ji Ka Beta, Overthinking Chintu • 1-Click AI Script & 9:16 Production</p>
+    </div>
+    <div class="flex gap-sm">
+      <button class="btn btn-secondary btn-sm" onclick="funnyAdsStudio.loadPresets()">🔄 Refresh Formulas</button>
+      <button class="btn btn-primary btn-sm" style="background:linear-gradient(135deg,#f59e0b,#ef4444);border:none" onclick="funnyAdsStudio.renderAdVideo()">🎬 Render Funny Ad (9:16)</button>
+    </div>
+  </div>
+
+  <!-- Viral Comedy Ad Formulas Carousel -->
+  <div class="mb-md">
+    <div style="font-weight:700;font-size:14px;margin-bottom:8px">🔥 Viral Comedy Commercial Angles (Click to Auto-Fill)</div>
+    <div id="funny-ad-presets-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px">
+      <!-- Injected dynamically by funnyAdsStudio.renderPresets() -->
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:380px 1fr;gap:18px;align-items:start">
+    <!-- Left: Product & Brand Setup -->
+    <div class="card" style="border:1px solid rgba(245,158,11,0.3)">
+      <div class="flex justify-between items-center mb-sm">
+        <div class="section-title" style="font-size:14px">🏷️ Brand & Product Setup</div>
+        <span class="badge" style="background:rgba(245,158,11,0.2);color:#f59e0b">Commercial Pro</span>
+      </div>
+
+      <div class="mb-sm">
+        <label class="form-label" style="font-size:11px">Product / Brand Name *</label>
+        <input type="text" id="ad-product-name" class="form-control" placeholder="e.g. Chai Samosa Quick App, Smart Shoes..." />
+      </div>
+
+      <div class="mb-sm">
+        <label class="form-label" style="font-size:11px">Brand Tagline</label>
+        <input type="text" id="ad-tagline" class="form-control" placeholder="e.g. Garama-garam swad, 10 minute mein!" />
+      </div>
+
+      <div class="mb-sm">
+        <label class="form-label" style="font-size:11px">Humor Style / Angle</label>
+        <select id="ad-humor-angle" class="form-control" style="font-size:11px">
+          <option value="Pati-Patni Relatable Comedy">💑 Pati-Patni Relatable Comedy (Emergency save)</option>
+          <option value="Sharma Ji Ka Beta Parody">👦 Sharma Ji Ka Beta (Relatable Indian Parents)</option>
+          <option value="Over-exaggerated Infomercial">📺 Crazy Infomercial Spoof (&quot;Kya aap bhi pareshaan hain?!&quot;)</option>
+          <option value="Subah Ki Chai Energy">☕ Morning Sleepy Brain Hang to Jetpack</option>
+          <option value="Shopping Expectation vs Reality">📦 Online Shopping Ka Dhokha (Meme Parody)</option>
+        </select>
+      </div>
+
+      <div class="mb-sm">
+        <label class="form-label" style="font-size:11px">Promo Code / Offer</label>
+        <input type="text" id="ad-promo-code" class="form-control" placeholder="e.g. Use Code: HANSI50 for 50% Off!" />
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px" class="mb-md">
+        <div>
+          <label class="form-label" style="font-size:11px">Brand Character</label>
+          <select id="ad-character-speaker" class="form-control" style="font-size:11px">
+            <option value="Kairvy">👧 Kairvy (Star Daughter)</option>
+            <option value="Trayaksh">👦 Trayaksh (Naughty Son)</option>
+            <option value="Mummy">👩 Mummy (Wife)</option>
+            <option value="Brand Mascot">⭐ Brand Mascot</option>
+          </select>
+        </div>
+        <div>
+          <label class="form-label" style="font-size:11px">Voice Track</label>
+          <select id="ad-voice-select" class="form-control" style="font-size:11px">
+            <option value="hi-IN-SwaraNeural">Swara (Energetic)</option>
+            <option value="hi-IN-AaravNeural">Aarav (Youth)</option>
+            <option value="hi-IN-MadhurNeural">Madhur (Warm)</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="btn btn-primary w-full" style="background:linear-gradient(135deg,#f59e0b,#ef4444);font-size:13px;padding:10px" onclick="funnyAdsStudio.generateAiScript()">
+        ⚡ 1-Click Generate Viral Ad Script
+      </button>
+    </div>
+
+    <!-- Right: Generated Funny Commercial Script & Video Render -->
+    <div class="card" style="border:1px solid rgba(245,158,11,0.25)">
+      <div class="flex justify-between items-center mb-md" style="padding-bottom:10px;border-bottom:1px solid var(--border-subtle)">
+        <div>
+          <div style="font-weight:700;font-size:15px">🎬 30-Second High-Conversion Comedy Ad Script</div>
+          <div style="font-size:11px;color:var(--text-muted)">Hook (0-5s) ➔ Relatable Problem (5-18s) ➔ Product Hero &amp; Twist (18-30s)</div>
+        </div>
+        <span class="badge badge-green" id="ad-script-status">Ready to Render</span>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:16px">
+        <!-- Act 1 -->
+        <div style="background:rgba(245,158,11,0.06);border-left:3px solid #f59e0b;padding:10px 14px;border-radius:0 8px 8px 0">
+          <div style="font-size:10px;font-weight:700;color:#f59e0b;text-transform:uppercase;margin-bottom:4px">🔥 Act 1: 3-Second Relatable Hook</div>
+          <input type="text" id="ad-act-hook" class="form-control" style="font-size:12px;background:var(--bg-card)" placeholder="जब पति शादी की सालगिरह भूल जाए — फिर क्या होता है?!" />
+        </div>
+
+        <!-- Act 2 -->
+        <div style="background:rgba(239,68,68,0.06);border-left:3px solid #ef4444;padding:10px 14px;border-radius:0 8px 8px 0">
+          <div style="font-size:10px;font-weight:700;color:#ef4444;text-transform:uppercase;margin-bottom:4px">😱 Act 2: Relatable Drama &amp; Overreaction</div>
+          <textarea id="ad-act-problem" class="form-control" rows="2" style="font-size:12px;background:var(--bg-card);resize:none" placeholder="शादी की तारीख भूल गए? पत्नी का गुस्सा सातवें आसमान पर है aur ghar mein Mahabharat shuru!"></textarea>
+        </div>
+
+        <!-- Act 3 -->
+        <div style="background:rgba(16,185,129,0.06);border-left:3px solid #10b981;padding:10px 14px;border-radius:0 8px 8px 0">
+          <div style="font-size:10px;font-weight:700;color:#10b981;text-transform:uppercase;margin-bottom:4px">🚀 Act 3: Product Hero Entrance &amp; Twist</div>
+          <textarea id="ad-act-twist" class="form-control" rows="2" style="font-size:12px;background:var(--bg-card);resize:none" placeholder="Lekin ab tension chhoro! 5 minute mein instant gift mangwao aur rishta bacha lo!"></textarea>
+        </div>
+
+        <!-- Act 4 -->
+        <div style="background:rgba(124,58,237,0.06);border-left:3px solid #7c3aed;padding:10px 14px;border-radius:0 8px 8px 0">
+          <div style="font-size:10px;font-weight:700;color:#a78bfa;text-transform:uppercase;margin-bottom:4px">💸 Act 4: Urgent CTA &amp; Promo Code</div>
+          <input type="text" id="ad-act-cta" class="form-control" style="font-size:12px;background:var(--bg-card)" placeholder="Abhi download karo! Use Code: PATI50 for 50% Flat Off!" />
+        </div>
+      </div>
+
+      <!-- Render Action Button -->
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-secondary btn-sm" onclick="funnyAdsStudio.saveCurrentAd()">💾 Save Campaign to DB</button>
+        <button class="btn btn-primary" style="flex:1;background:linear-gradient(135deg,#f59e0b,#ef4444);border:none;font-weight:700;padding:12px" onclick="funnyAdsStudio.renderAdVideo()">
+          🎬 Render 9:16 Vertical Funny Ad (With Bouncy Karaoke &amp; SFX)
+        </button>
       </div>
     </div>
   </div>

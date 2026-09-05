@@ -430,6 +430,78 @@ function loadDB() {
       ];
       saveDB(db);
     }
+    if (!db.research_projects) {
+      db.research_projects = [
+        {
+          id: 'proj-demo-001',
+          tenantId: 't-master-001',
+          title: 'Chai Pe Charcha — Pati vs Patni Sunday Skit',
+          category: 'comedy',
+          researchNotes: '• Hook: Wife catches husband sneaking biscuits before tea.\n• Character dynamics: Wife is sarcastic, husband acts innocent.\n• Sound effects: Alarm clock on discovery, laugh track on witty punchline.\n• Retention trick: Split-second zoom on face when caught.',
+          scenes: [
+            { id: 's1', speaker: 'Mummy (Wife)', voice: 'hi-IN-MadhurNeural', dialogue: 'Suno ji! Ye subah subah biscuit ka packet aadhi khali kaise ho gaya?', sfx: 'alarm', emotion: 'angry' },
+            { id: 's2', speaker: 'Papa (Husband)', voice: 'hi-IN-MadhurNeural', dialogue: 'Arre bhagwan kasam maine sirf check kiya tha ki crunch bacha hai ya nahi!', sfx: 'laugh', emotion: 'funny' },
+            { id: 's3', speaker: 'Kairvy', voice: 'hi-IN-SwaraNeural', dialogue: 'Papa jhooth bol rahe hain Mummy! Inhone 6 biscuit chai mein dobo ke khaye!', sfx: 'ding', emotion: 'witty' },
+            { id: 's4', speaker: 'Mummy (Wife)', voice: 'hi-IN-MadhurNeural', dialogue: 'Dekha! Beti sach bolti hai! Ab aaj ka nashta cancel, sirf black coffee milegi!', sfx: 'boom', emotion: 'dramatic' }
+          ],
+          settings: {
+            voiceSpeed: 1.0,
+            captionStyle: 'hormozi-bouncy',
+            splitScreen: false,
+            bgmTrack: 'comedy'
+          },
+          status: 'DRAFT',
+          createdAt: '2026-09-01T10:00:00Z',
+          updatedAt: '2026-09-06T01:30:00Z',
+          renders: []
+        }
+      ];
+      saveDB(db);
+    }
+    if (!db.funny_ad_presets) {
+      db.funny_ad_presets = [
+        {
+          id: 'ad-patipatni',
+          title: 'Pati-Patni Anniversary Emergency',
+          hook: 'जब पति शादी की सालगिरह भूल जाए — फिर क्या होता है?!',
+          problem: 'शादी की तारीख भूल गए? पत्नी का गुस्सा 7th आसमान पर है!',
+          twist: '5 मिनट में गिफ्ट डिलीवर कराओ और तलाक से बच जाओ!',
+          suggestedProduct: 'Instant Gift / Cake Delivery App',
+          cta: 'Use Code PATI50 for 50% Off & Free Apology Card!'
+        },
+        {
+          id: 'ad-chintu-exam',
+          title: 'Chintu Ka 99% Formula (Exam Parody)',
+          hook: 'पड़ोस के शर्मा जी का बेटा 99% लाया? आपका चिंटू टीवी देख रहा है?!',
+          problem: 'रट्टा मारना बंद! चिंटू को समझ कुछ नहीं आ रहा!',
+          twist: 'AI Smart Tutor App से चिंटू बन गया स्कूल टॉपर!',
+          suggestedProduct: 'AI Learning / Quiz App',
+          cta: 'Download now and get 3 Days Free Pro Access!'
+        },
+        {
+          id: 'ad-subah-chai',
+          title: 'Subah Ki Chai Bina Dimag Hang',
+          hook: 'सुबह उठते ही दिमाग 404 Not Found बोलता है?!',
+          problem: 'ऑफिस की मीटिंग 9 बजे और आंखें 10 बजे खुल रही हैं!',
+          twist: '1 घूंट कड़क मसाला चाय और दिमाग रॉकेट की तरह चार्ज!',
+          suggestedProduct: 'Kadak Masala Tea / Coffee Brand',
+          cta: 'Order Now — Free Cup Inside First Pack!'
+        },
+        {
+          id: 'ad-online-shopping',
+          title: 'Online Shopping: Expectation vs Reality',
+          hook: 'Order किया था डिजाइनर लहंगा, आया आलू का बोरा?!',
+          problem: 'नकली रिव्यू और 20 दिन की डिलीवरी से परेशान?',
+          twist: '100% Genuine Verified Stores with 30-min trial at home!',
+          suggestedProduct: 'Fashion / Quick-Commerce Store',
+          cta: 'Try Before You Buy — Zero Risk Guarantee!'
+        }
+      ];
+      saveDB(db);
+    }
+    if (!db.funny_ads) {
+      db.funny_ads = [];
+    }
     return db;
   } catch (err) {
     console.error('[DB Service] Error loading database, creating fresh file:', err.message);
@@ -640,6 +712,105 @@ const DB = {
     const db = loadDB();
     if (!db.identity_models) return false;
     db.identity_models = db.identity_models.filter(m => !(m.id === id && (!tenantId || m.tenantId === tenantId)));
+    saveDB(db);
+    return true;
+  },
+
+  // --- Script Research & Storyboard Lab (Multi-Tenant Isolated) ---
+  getResearchProjects(tenantId = 't-master-001') {
+    const db = loadDB();
+    return (db.research_projects || []).filter(p => p.tenantId === tenantId);
+  },
+  getResearchProjectById(id, tenantId) {
+    const db = loadDB();
+    return (db.research_projects || []).find(p => p.id === id && (!tenantId || p.tenantId === tenantId));
+  },
+  saveResearchProject(projectData) {
+    const db = loadDB();
+    if (!db.research_projects) db.research_projects = [];
+    const id = projectData.id || `proj-${Date.now()}`;
+    const idx = db.research_projects.findIndex(p => p.id === id);
+    const existing = idx >= 0 ? db.research_projects[idx] : null;
+
+    const updated = {
+      id: id,
+      tenantId: projectData.tenantId || (existing && existing.tenantId) || 't-master-001',
+      title: projectData.title || (existing && existing.title) || 'Untitled Research Skit',
+      category: projectData.category || (existing && existing.category) || 'comedy',
+      researchNotes: projectData.researchNotes !== undefined ? projectData.researchNotes : ((existing && existing.researchNotes) || ''),
+      scenes: projectData.scenes || (existing && existing.scenes) || [],
+      settings: projectData.settings || (existing && existing.settings) || {
+        voiceSpeed: 1.0,
+        captionStyle: 'hormozi-bouncy',
+        splitScreen: false,
+        bgmTrack: 'comedy'
+      },
+      status: projectData.status || (existing && existing.status) || 'DRAFT',
+      createdAt: (existing && existing.createdAt) || new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      renders: projectData.renders || (existing && existing.renders) || []
+    };
+
+    if (idx >= 0) {
+      db.research_projects[idx] = updated;
+    } else {
+      db.research_projects.unshift(updated);
+    }
+    saveDB(db);
+    return updated;
+  },
+  deleteResearchProject(id, tenantId) {
+    const db = loadDB();
+    if (!db.research_projects) return false;
+    db.research_projects = db.research_projects.filter(p => !(p.id === id && (!tenantId || p.tenantId === tenantId)));
+    saveDB(db);
+    return true;
+  },
+
+  // --- Funny Commercial Ads Studio ---
+  getFunnyAdPresets() {
+    const db = loadDB();
+    return db.funny_ad_presets || [];
+  },
+  getFunnyAds(tenantId = 't-master-001') {
+    const db = loadDB();
+    return (db.funny_ads || []).filter(a => a.tenantId === tenantId);
+  },
+  saveFunnyAd(adData) {
+    const db = loadDB();
+    if (!db.funny_ads) db.funny_ads = [];
+    const id = adData.id || `ad-${Date.now()}`;
+    const idx = db.funny_ads.findIndex(a => a.id === id);
+    const newAd = {
+      id: id,
+      tenantId: adData.tenantId || 't-master-001',
+      title: adData.title || 'Funny Comedy Ad',
+      productName: adData.productName || 'Smart App',
+      tagline: adData.tagline || '',
+      category: adData.category || 'comedy',
+      hook: adData.hook || '',
+      problem: adData.problem || '',
+      twist: adData.twist || '',
+      cta: adData.cta || '',
+      script: adData.script || '',
+      voice: adData.voice || 'hi-IN-SwaraNeural',
+      videoUrl: adData.videoUrl || null,
+      status: adData.status || 'READY',
+      createdAt: (idx >= 0 && db.funny_ads[idx].createdAt) || new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    };
+    if (idx >= 0) {
+      db.funny_ads[idx] = newAd;
+    } else {
+      db.funny_ads.unshift(newAd);
+    }
+    saveDB(db);
+    return newAd;
+  },
+  deleteFunnyAd(id, tenantId) {
+    const db = loadDB();
+    if (!db.funny_ads) return false;
+    db.funny_ads = db.funny_ads.filter(a => !(a.id === id && (!tenantId || a.tenantId === tenantId)));
     saveDB(db);
     return true;
   }

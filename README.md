@@ -41,6 +41,17 @@ Train and deploy personal character models directly from your social footprint:
 - **Step 1: Word-Level Bouncy Karaoke Captions (`karaoke_engine.py`)**: Sub-second speech alignment via Edge-TTS WordBoundary and faster-whisper. Active words bounce with dynamic glowing highlights on dark translucent pill backings.
 - **Step 2: Smart 9:16 Speaker Auto-Reframe (`smart_reframe.py`)**: Real-time MediaPipe and OpenCV face tracking with Exponential Moving Average (EMA) trajectory smoothing to auto-center speakers from 16:9 widescreen into 9:16 Shorts/Reels.
 - **Step 3: Photo-to-Talking Face Avatar (`talking_avatar.py`)**: Audio RMS envelope-driven mouth visemes (`A, E, O, closed`), natural eye blinking, and conversational head sway for personal channel identities.
+- **Combined Talking Avatar + Karaoke Engine (`talking_karaoke_composite.py`)**: Seamless composite of talking avatar lip-sync at top/center with live active word bouncy karaoke subtitles at bottom/center.
+
+### 7. 🔬 Script Research & Storyboard Lab (`/research`)
+- **Persistent Comedic Storyboards**: Draft multi-scene comedy scripts with persistent database storage.
+- **Incremental Multi-Day Workflow**: Draft 4 scenes today, come back days later to add scenes, tweak character voices, emotions, and SFX without losing progress.
+- **Multi-Scene Video Production**: 1-Click render stitching all storyboard scenes into a finished 9:16 short with previous cut history.
+
+### 8. 😂 Funny Commercial Ads Studio (`/funny-ads`)
+- **High-Velocity Viral Comedy Ad Formulas**: Pre-built Indian commercial angles (Pati-Patni Anniversary Emergency, Chintu Ka 99% Formula, Subah Ki Chai Energy, Online Shopping Reality vs Expectation).
+- **1-Click AI Script Generator**: Generates punchy 4-act funny commercial scripts (Hook ➔ Relatable Problem ➔ Product Hero Twist ➔ Promo Code CTA).
+- **Instant 9:16 Ad Render**: Direct production with character voiceovers and Hormozi bouncy subtitles.
 
 ---
 
