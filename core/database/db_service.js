@@ -344,7 +344,93 @@ function loadDB() {
       return defaultState;
     }
     const raw = fs.readFileSync(DB_FILE, 'utf-8');
-    return JSON.parse(raw);
+    const db = JSON.parse(raw);
+    if (!db.identity_models) {
+      db.identity_models = [
+        {
+          id: 'id-kairvy-001',
+          tenantId: 't-master-001',
+          name: 'Kairvy',
+          role: 'beti',
+          avatar: '👧',
+          youtubeUrl: 'https://www.youtube.com/@KairvyTrayakshVlogs',
+          instagramUrl: 'https://www.instagram.com/kairvy_trayaksh/',
+          voice: 'hi-IN-SwaraNeural',
+          category: 'family',
+          tags: ['funny', 'energetic', 'witty', 'innocent'],
+          status: 'READY',
+          trainedAt: '2026-09-01T10:00:00Z',
+          features: {
+            energyLevel: 'High (Child)',
+            humorStyle: 'Sweet & Sharp Child Comedy',
+            dialoguePace: '150 wpm',
+            sampleHook: 'Papa, ek baat batao... agar main homework na karun toh kya hoga?'
+          }
+        },
+        {
+          id: 'id-trayaksh-002',
+          tenantId: 't-master-001',
+          name: 'Trayaksh',
+          role: 'son',
+          avatar: '👦',
+          youtubeUrl: 'https://www.youtube.com/@KairvyTrayakshVlogs',
+          instagramUrl: 'https://www.instagram.com/kairvy_trayaksh/',
+          voice: 'hi-IN-AaravNeural',
+          category: 'comedy',
+          tags: ['funny', 'energetic', 'naughty'],
+          status: 'READY',
+          trainedAt: '2026-09-01T10:05:00Z',
+          features: {
+            energyLevel: 'Hyper Energetic',
+            humorStyle: 'Sibling Pranks & Gaming Jokes',
+            dialoguePace: '160 wpm',
+            sampleHook: 'Didi! Mera remote kahan chhupaya?'
+          }
+        },
+        {
+          id: 'id-pooja-003',
+          tenantId: 't-master-001',
+          name: 'Mummy (Wife)',
+          role: 'wife',
+          avatar: '👩',
+          youtubeUrl: 'https://www.youtube.com/@KairvyTrayakshVlogs',
+          instagramUrl: 'https://www.instagram.com/kairvy_trayaksh/',
+          voice: 'hi-IN-MadhurNeural',
+          category: 'family',
+          tags: ['strict', 'caring', 'witty', 'loving'],
+          status: 'READY',
+          trainedAt: '2026-09-01T10:10:00Z',
+          features: {
+            energyLevel: 'Medium Balanced',
+            humorStyle: 'Relatable Indian Mom Comedy & Sarcasm',
+            dialoguePace: '135 wpm',
+            sampleHook: 'Tum dono chup chaap baith jao, warna aaj shaam ka pizza cancel!'
+          }
+        },
+        {
+          id: 'id-tech-guru-004',
+          tenantId: 't-creator-002',
+          name: 'Aarav Tech Guru',
+          role: 'self',
+          avatar: '💻',
+          youtubeUrl: 'https://www.youtube.com/@TechCreatorsIndia',
+          instagramUrl: 'https://www.instagram.com/aaravtech/',
+          voice: 'hi-IN-MadhurNeural',
+          category: 'tech',
+          tags: ['confident', 'energetic'],
+          status: 'READY',
+          trainedAt: '2026-09-02T12:00:00Z',
+          features: {
+            energyLevel: 'Professional Tech',
+            humorStyle: 'Tech Gadget Reviews & Fast Paced Hooks',
+            dialoguePace: '145 wpm',
+            sampleHook: 'Doston! Yeh smartphone 2026 ka sabse bada scam hai!'
+          }
+        }
+      ];
+      saveDB(db);
+    }
+    return db;
   } catch (err) {
     console.error('[DB Service] Error loading database, creating fresh file:', err.message);
     return defaultState;
@@ -514,6 +600,48 @@ const DB = {
     db.tenant_menu_overrides[tenantId][menuKey] = isEnabled;
     saveDB(db);
     return db.tenant_menu_overrides[tenantId];
+  },
+
+  // --- Identity Models (Multi-Tenant Isolated) ---
+  getIdentities(tenantId = 't-master-001') {
+    const db = loadDB();
+    return (db.identity_models || []).filter(m => m.tenantId === tenantId);
+  },
+  addIdentity(identityData) {
+    const db = loadDB();
+    if (!db.identity_models) db.identity_models = [];
+    const role = identityData.role || 'custom';
+    const defaultAvatars = { beti: '👧', son: '👦', wife: '👩', mother: '👵', father: '👴', self: '👤', friend: '🤝', custom: '⭐' };
+    const newModel = {
+      id: `id-${Date.now()}`,
+      tenantId: identityData.tenantId || 't-master-001',
+      name: identityData.name || 'New Character',
+      role: role,
+      avatar: identityData.avatar || defaultAvatars[role] || '🎭',
+      youtubeUrl: identityData.youtubeUrl || '',
+      instagramUrl: identityData.instagramUrl || '',
+      voice: identityData.voice || 'hi-IN-SwaraNeural',
+      category: identityData.category || 'family',
+      tags: identityData.tags && identityData.tags.length ? identityData.tags : ['funny', 'energetic'],
+      status: 'READY',
+      trainedAt: new Date().toISOString(),
+      features: identityData.features || {
+        energyLevel: 'High Dynamic',
+        humorStyle: 'Relatable Storytelling & Expressive Timing',
+        dialoguePace: '145 wpm',
+        sampleHook: `Hey! Main ${identityData.name || 'AI Character'} hun!`
+      }
+    };
+    db.identity_models.unshift(newModel);
+    saveDB(db);
+    return newModel;
+  },
+  deleteIdentity(id, tenantId) {
+    const db = loadDB();
+    if (!db.identity_models) return false;
+    db.identity_models = db.identity_models.filter(m => !(m.id === id && (!tenantId || m.tenantId === tenantId)));
+    saveDB(db);
+    return true;
   }
 };
 

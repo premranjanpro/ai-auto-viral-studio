@@ -43,17 +43,40 @@ class VoiceEngine:
             output_filename = f"speech_{int(asyncio.get_event_loop().time() * 1000)}.mp3"
         
         output_path = os.path.join(self.output_dir, output_filename)
+        try:
+            import sys
+            if hasattr(sys.stdout, 'reconfigure'):
+                sys.stdout.reconfigure(encoding='utf-8')
+        except Exception:
+            pass
+
         voice_id = VOICE_MAP.get(voice, voice)
 
         if edge_tts:
-            communicate = edge_tts.Communicate(text, voice_id, rate=rate, pitch=pitch)
-            await communicate.save(output_path)
-            print(f"[VoiceEngine] ✅ Saved TTS audio to: {output_path}")
+            try:
+                communicate = edge_tts.Communicate(text, voice_id, rate=rate, pitch=pitch)
+                await communicate.save(output_path)
+                print(f"[VoiceEngine] Saved TTS audio to: {output_path}")
+            except Exception as e:
+                print(f"[VoiceEngine] Edge-TTS error, falling back to gTTS: {e}")
+                try:
+                    from gtts import gTTS
+                    tts = gTTS(text=text, lang='hi' if 'hi' in voice.lower() else 'en')
+                    tts.save(output_path)
+                    print(f"[VoiceEngine] Saved gTTS audio to: {output_path}")
+                except Exception as gerr:
+                    print(f"[VoiceEngine] gTTS failed too: {gerr}")
+                    raise
         else:
-            # Fallback stub for dev environment without edge-tts installed yet
-            with open(output_path, "wb") as f:
-                f.write(b"RIFF dummy audio content for testing")
-            print(f"[VoiceEngine] ⚠️ edge-tts package not installed, created stub: {output_path}")
+            try:
+                from gtts import gTTS
+                tts = gTTS(text=text, lang='hi' if 'hi' in voice.lower() else 'en')
+                tts.save(output_path)
+                print(f"[VoiceEngine] Saved gTTS audio to: {output_path}")
+            except Exception as gerr:
+                with open(output_path, "wb") as f:
+                    f.write(b"RIFF dummy audio content for testing")
+                print(f"[VoiceEngine] edge-tts not installed, created stub: {output_path}")
 
         return output_path
 

@@ -1,0 +1,88 @@
+{
+  "characters": [
+    {
+      "id": "char_kairvy_bhai",
+      "name": "Kairvy (Bhai)",
+      "role": "son",
+      "avatar": "👦",
+      "personality": ["funny","naughty","energetic","witty"],
+      "voiceConfig": {"edgeTtsVoice":"hi-IN-AaravNeural","pitch":"+2Hz","rate":"1.1","volume":"+0%","trained":true,"sampleCount":5},
+      "channelUrl": "https://www.youtube.com/@KairvyTrayakshVlogs",
+      "instagramUrl": "https://www.instagram.com/kairvy_trayaksh/",
+      "channelAnalysis": {
+        "channelName":"Kairvy Trayaksh Vlogs","contentType":"comedy","language":"Hinglish",
+        "personality":["funny","naughty","energetic","witty"],
+        "animationEmoji":"👦","animationStyle":"energetic funny boy cartoon",
+        "colorScheme":"#f97316","topTopics":["family comedy","sibling fun","daily life"],
+        "comedyStyle":"relatable","suggestedRole":"son","voiceStyle":"hi-IN-AaravNeural",
+        "summary":"Kairvy ek energetic aur funny bhai hai! Family comedy mein best!",
+        "videoCount":15,"analyzedAt":"2026-09-06T00:00:00.000Z"
+      },
+      "animationStyle":"👦 energetic funny boy cartoon",
+      "recordingSamples":[
+        {"id":"s_k1","text":"Arre yaar kya kar raha hai tu?","duration":"2s","createdAt":"2026-09-06T00:00:00.000Z"},
+        {"id":"s_k2","text":"Mujhe bhook lagi hai!","duration":"2s","createdAt":"2026-09-06T00:00:00.000Z"},
+        {"id":"s_k3","text":"Aaj toh maza aayega!","duration":"2s","createdAt":"2026-09-06T00:00:00.000Z"},
+        {"id":"s_k4","text":"Didi ko mat batana!","duration":"2s","createdAt":"2026-09-06T00:00:00.000Z"},
+        {"id":"s_k5","text":"Main yahan hun, kuch nahi hoga!","duration":"2s","createdAt":"2026-09-06T00:00:00.000Z"}
+      ],
+      "createdAt":"2026-09-06T00:00:00.000Z","updatedAt":"2026-09-06T00:00:00.000Z"
+    },
+    {
+      "id": "char_trayaksh_didi",
+      "name": "Trayaksh (Didi)",
+      "role": "beti",
+      "avatar": "👧",
+      "personality": ["dramatic","emotional","loving","bossy"],
+      "voiceConfig": {"edgeTtsVoice":"hi-IN-SwaraNeural","pitch":"+3Hz","rate":"1.0","volume":"+0%","trained":true,"sampleCount":5},
+      "channelUrl": "https://www.youtube.com/@KairvyTrayakshVlogs",
+      "instagramUrl": "https://www.instagram.com/kairvy_trayaksh/",
+      "channelAnalysis": {
+        "channelName":"Kairvy Trayaksh Vlogs","contentType":"comedy","language":"Hinglish",
+        "personality":["dramatic","emotional","loving","bossy"],
+        "animationEmoji":"👧","animationStyle":"dramatic expressive girl cartoon",
+        "colorScheme":"#ec4899","topTopics":["bhai-bahan comedy","school life","food"],
+        "comedyStyle":"relatable dramatic","suggestedRole":"beti","voiceStyle":"hi-IN-SwaraNeural",
+        "summary":"Trayaksh ek dramatic aur loving didi hai! Bhai-bahan jugalbandi best hai!",
+        "videoCount":15,"analyzedAt":"2026-09-06T00:00:00.000Z"
+      },
+      "animationStyle":"👧 dramatic expressive girl cartoon",
+      "recordingSamples":[
+        {"id":"s_t1","text":"Bhai tu kuch bhi karta hai!","duration":"2s","createdAt":"2026-09-06T00:00:00.000Z"},
+        {"id":"s_t2","text":"Maa ko bol dungi!","duration":"2s","createdAt":"2026-09-06T00:00:00.000Z"},
+        {"id":"s_t3","text":"Ye mera hai haath mat lagao!","duration":"2s","createdAt":"2026-09-06T00:00:00.000Z"},
+        {"id":"s_t4","text":"Main didi hun mujhe izzat do!","duration":"2s","createdAt":"2026-09-06T00:00:00.000Z"},
+        {"id":"s_t5","text":"Acha theek hai bhai sorry!","duration":"2s","createdAt":"2026-09-06T00:00:00.000Z"}
+      ],
+      "createdAt":"2026-09-06T00:00:00.000Z","updatedAt":"2026-09-06T00:00:00.000Z"
+    },
+    {
+      "id": "char_kairvy_maa",
+      "name": "Maa (Mom)",
+      "role": "mother",
+      "avatar": "👩",
+      "personality": ["loving","strict","funny","dramatic"],
+      "voiceConfig": {"edgeTtsVoice":"hi-IN-MadhurNeural","pitch":"+1Hz","rate":"0.95","volume":"+0%","trained":true,"sampleCount":5},
+      "channelUrl": "https://www.youtube.com/@KairvyTrayakshVlogs",
+      "channelAnalysis": {
+        "channelName":"Kairvy Trayaksh Vlogs","contentType":"family comedy","language":"Hinglish",
+        "personality":["loving","strict","funny","caring"],
+        "animationEmoji":"👩","animationStyle":"caring mom cartoon expressive",
+        "colorScheme":"#a855f7","topTopics":["parenting comedy","family moments","food"],
+        "comedyStyle":"relatable loving","suggestedRole":"mother","voiceStyle":"hi-IN-MadhurNeural",
+        "summary":"Maa — caring yet strict! Bhai-bahan ke jhagde mein shuddh Indian mom energy!",
+        "videoCount":15,"analyzedAt":"2026-09-06T00:00:00.000Z"
+      },
+      "animationStyle":"👩 caring mom cartoon expressive",
+      "recordingSamples":[
+        {"id":"s_m1","text":"Dono band karo ye natak!","duration":"2s","createdAt":"2026-09-06T00:00:00.000Z"},
+        {"id":"s_m2","text":"Khaana kha lo pehle!","duration":"2s","createdAt":"2026-09-06T00:00:00.000Z"},
+        {"id":"s_m3","text":"Ye ghar hai ya circus?","duration":"2s","createdAt":"2026-09-06T00:00:00.000Z"},
+        {"id":"s_m4","text":"Dono mera matha kha rahe ho!","duration":"2s","createdAt":"2026-09-06T00:00:00.000Z"},
+        {"id":"s_m5","text":"Main kahan jaun is ghar se!","duration":"2s","createdAt":"2026-09-06T00:00:00.000Z"}
+      ],
+      "createdAt":"2026-09-06T00:00:00.000Z","updatedAt":"2026-09-06T00:00:00.000Z"
+    }
+  ],
+  "version": 1
+}

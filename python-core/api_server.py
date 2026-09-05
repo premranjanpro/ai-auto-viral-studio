@@ -4,8 +4,15 @@ Exposes Modular AI Engines: Clipper, Dubbing, SFX, Thumbnail Studio, Voice & Mov
 """
 
 import os
+import sys
 import asyncio
 from typing import List, Dict, Any, Optional
+
+if hasattr(sys.stdout, 'reconfigure'):
+    try:
+        sys.stdout.reconfigure(encoding='utf-8')
+    except Exception:
+        pass
 from fastapi import FastAPI, HTTPException, BackgroundTasks
 from pydantic import BaseModel
 
@@ -176,7 +183,62 @@ async def render_video_job(req: RenderVideoRequest):
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
+# 7. 🎬 Video Remix from URL (New Feature)
+from video_remixer import VideoRemixer
+video_remixer = VideoRemixer(output_dir="./storage/remixed")
+
+class RemixRequest(BaseModel):
+    videoUrl: str
+    captionText: str = ""
+    voiceText: str = ""
+    voiceKey: str = "hindi_male"
+    musicStyle: str = "lofi"
+    musicVol: float = 0.25
+    origVol: float = 0.0
+    speed: float = 1.0
+    outputName: str = "remixed_video"
+
+@app.post("/api/py/video/remix")
+async def remix_video_from_url(req: RemixRequest):
+    """
+    Downloads a video from any URL and remixes it:
+    - Change audio/music
+    - Add AI voice-over
+    - Burn captions
+    - Crop to 9:16 vertical
+    - Export new MP4
+    """
+    try:
+        # Download
+        source_path = video_remixer.download_video(req.videoUrl)
+        if not source_path:
+            raise HTTPException(status_code=400, detail="Could not download video. Check URL or install yt-dlp.")
+
+        # Remix
+        result = video_remixer.remix(
+            source_path=source_path,
+            output_name=req.outputName,
+            caption_text=req.captionText,
+            voice_text=req.voiceText,
+            voice_key=req.voiceKey,
+            music_style=req.musicStyle,
+            music_volume=req.musicVol,
+            original_audio_volume=req.origVol,
+            speed=req.speed,
+            crop_916=True,
+        )
+
+        if not result.get("success"):
+            raise HTTPException(status_code=500, detail=result.get("error", "Remix failed"))
+
+        return result
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
 if __name__ == "__main__":
+
     import uvicorn
     print("\n╔═════════════════════════════════════════════════════════════╗")
     print("║     🐍 AI-AutoViral-Studio Modular Python AI Core v2.5      ║")

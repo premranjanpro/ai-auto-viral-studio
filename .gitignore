@@ -19,8 +19,24 @@ temp/
 dist/
 build/
 
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+ENV/
+
+# Large generated media storage (keep structure, ignore media outputs)
+python-core/storage/**/*.mp4
+python-core/storage/**/*.mp3
+python-core/storage/videos/temp_frames/
+python-core/storage/downloads/
+
 # Database storage with private keys
-database/*.json
 database/*.db
 
 # OS files

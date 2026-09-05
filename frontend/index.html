@@ -77,6 +77,16 @@
         <span>Publisher</span>
         <span class="nav-badge">2</span>
       </a>
+      <a class="nav-item" id="nav-family" onclick="navigate('family')" style="border:1px solid rgba(236,72,153,0.2);background:rgba(236,72,153,0.05)">
+        <span class="nav-icon">👨‍👩‍👧</span>
+        <span>Family Voice Studio</span>
+        <span class="nav-badge" style="background:linear-gradient(135deg,#ec4899,#f97316);font-size:8px">NEW</span>
+      </a>
+      <a class="nav-item" id="nav-kairvy" onclick="navigate('kairvy')" style="border:1px solid rgba(249,115,22,0.3);background:rgba(249,115,22,0.07)">
+        <span class="nav-icon">🎬</span>
+        <span>Kairvy Studio</span>
+        <span class="nav-badge" style="background:linear-gradient(135deg,#f97316,#ec4899);font-size:8px">✨</span>
+      </a>
 
       <div class="nav-section-label">Intelligence</div>
       <a class="nav-item" id="nav-analytics" onclick="navigate('analytics')">
@@ -96,6 +106,11 @@
       <a class="nav-item" id="nav-settings" onclick="navigate('settings')">
         <span class="nav-icon">⚙️</span>
         <span>Settings</span>
+      </a>
+      <a class="nav-item" id="nav-identity" onclick="navigate('identity')" style="border:1px solid rgba(16,185,129,0.3);background:rgba(16,185,129,0.07)">
+        <span class="nav-icon">🪪</span>
+        <span>Identity Training</span>
+        <span class="nav-badge" style="background:linear-gradient(135deg,#10b981,#06b6d4);font-size:8px">NEW</span>
       </a>
       <a class="nav-item" id="nav-guide" href="pages/guide.html" target="_blank">
         <span class="nav-icon">📖</span>
@@ -601,9 +616,9 @@
         </div>
       </div>
       <div class="flex gap-sm mt-md">
-        <button class="btn btn-ghost btn-sm">⏸ Pause</button>
-        <button class="btn btn-danger btn-sm">⏹ Stop</button>
-        <button class="btn btn-secondary btn-sm flex-1">📋 View Logs</button>
+        <button class="btn btn-ghost btn-sm" onclick="pauseCurrentJob()">⏸ Pause</button>
+        <button class="btn btn-danger btn-sm" onclick="stopCurrentJob()">⏹ Stop</button>
+        <button class="btn btn-secondary btn-sm flex-1" onclick="viewJobLogs('VID-047')">📋 View Logs</button>
       </div>
     </div>
 
@@ -681,9 +696,10 @@
   <div class="section-header">
     <div>
       <div class="section-title">🔥 Viral Analyzer</div>
-      <div class="section-subtitle">Real-time trend intelligence across 5 platforms</div>
+      <div class="section-subtitle" id="trends-source-label">Real-time trend intelligence across 5 platforms</div>
     </div>
-    <div class="flex gap-sm">
+    <div class="flex gap-sm items-center">
+      <span id="trends-live-badge" class="badge" style="font-size:9px;background:var(--bg-input);color:var(--text-muted)">⏳ Loading...</span>
       <select class="form-control" style="width:auto" id="trend-platform-filter">
         <option value="all">All Platforms</option>
         <option value="youtube">YouTube</option>
@@ -692,7 +708,7 @@
         <option value="twitter">Twitter/X</option>
         <option value="google">Google Trends</option>
       </select>
-      <button class="btn btn-primary" onclick="refreshTrends()">🔄 Scan Now</button>
+      <button class="btn btn-primary" id="trends-refresh-btn" onclick="refreshTrends(true)">🔄 Live Refresh</button>
     </div>
   </div>
 
@@ -1076,6 +1092,7 @@
     </div>
     <div class="flex gap-sm">
       <button class="btn btn-secondary btn-sm" onclick="resetStoryScenes()">🔄 Reset Story</button>
+      <button class="btn btn-ghost btn-sm" onclick="openPresetsModal()" style="background:rgba(124,58,237,0.15);border:1px solid rgba(124,58,237,0.4);color:var(--accent-violet)">🎯 Browse 300 Presets</button>
       <button class="btn btn-primary" onclick="generateStoryVideo()">🎬 Generate Story Video</button>
     </div>
   </div>
@@ -1145,6 +1162,11 @@
         <div class="text-xs text-muted mt-xs">Shocking future predictions & technological singularity.</div>
       </div>
 
+    </div>
+    <div style="text-align:center;margin-top:10px;padding-bottom:4px">
+      <button onclick="openPresetsModal()" class="btn btn-ghost btn-sm" style="font-size:12px;color:var(--accent-violet);border:1px dashed rgba(124,58,237,0.5);padding:8px 20px">
+        📚 Browse All 300 Viral Story Presets (15 Categories) →
+      </button>
     </div>
   </div>
 
@@ -2165,6 +2187,146 @@
     <button class="btn btn-primary" onclick="startVideoJob()">▶ Start Generation</button>
   </div>
 
+  <!-- ══════════════════════ REMIX FROM URL ══════════════════════ -->
+  <div class="card mb-lg" style="border:2px solid var(--accent-purple);background:linear-gradient(135deg,rgba(168,85,247,0.06) 0%,rgba(99,102,241,0.04) 100%)">
+    <div class="flex items-center gap-sm mb-md">
+      <div style="font-size:28px">🔄</div>
+      <div>
+        <div class="font-semibold" style="font-size:16px;color:var(--accent-purple)">Video Remix Studio</div>
+        <div class="text-xs text-muted">Paste any video link → Change sound & visuals → Get new 9:16 MP4</div>
+      </div>
+      <span class="badge" style="background:var(--grad-fire);font-size:9px;margin-left:auto">NEW ✨</span>
+    </div>
+
+    <!-- URL Input -->
+    <div class="form-group mb-md">
+      <label class="form-label">📎 Video URL (YouTube / Instagram / TikTok / Direct .mp4)</label>
+      <div class="flex gap-sm">
+        <input
+          type="url"
+          id="remix-url"
+          class="form-control flex-1"
+          placeholder="https://www.youtube.com/watch?v=... OR https://www.instagram.com/reel/..."
+          style="font-size:12px"
+        />
+      </div>
+      <div class="text-xs text-muted mt-xs">✅ YouTube Shorts &nbsp;|&nbsp; ✅ Instagram Reels &nbsp;|&nbsp; ✅ TikTok &nbsp;|&nbsp; ✅ Direct .mp4 links</div>
+    </div>
+
+    <!-- 3-column settings grid -->
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:14px">
+      <!-- AI Voice -->
+      <div class="form-group" style="margin:0">
+        <label class="form-label" style="font-size:10px">🎙️ AI Voice</label>
+        <select id="remix-voice-key" class="form-control" style="font-size:11px;background:var(--bg-input)">
+          <option value="hindi_male">🇮🇳 Hindi Male (Madhur)</option>
+          <option value="hindi_female">🇮🇳 Hindi Female (Swara)</option>
+          <option value="english_male">🇺🇸 English Male (Guy)</option>
+          <option value="english_female">🇺🇸 English Female (Jenny)</option>
+          <option value="punjabi">🇮🇳 Punjabi (Ojas)</option>
+        </select>
+      </div>
+      <!-- Music Style -->
+      <div class="form-group" style="margin:0">
+        <label class="form-label" style="font-size:10px">🎵 Music Style</label>
+        <select id="remix-music" class="form-control" style="font-size:11px;background:var(--bg-input)">
+          <option value="lofi">☁️ Lo-Fi Chill</option>
+          <option value="upbeat">⚡ Upbeat Energy</option>
+          <option value="bollywood">🎶 Bollywood</option>
+          <option value="dramatic">🎭 Dramatic</option>
+          <option value="comedy">😂 Comedy Bounce</option>
+          <option value="horror">👻 Horror Suspense</option>
+        </select>
+      </div>
+      <!-- Speed -->
+      <div class="form-group" style="margin:0">
+        <label class="form-label" style="font-size:10px">⚡ Speed</label>
+        <select id="remix-speed" class="form-control" style="font-size:11px;background:var(--bg-input)">
+          <option value="0.75">0.75× Slow</option>
+          <option value="1.0" selected>1.0× Normal</option>
+          <option value="1.25">1.25× Fast</option>
+          <option value="1.5">1.5× Faster</option>
+          <option value="2.0">2.0× 2× Speed</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Volume controls row -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
+      <div class="form-group" style="margin:0">
+        <label class="form-label" style="font-size:10px">🔊 Original Audio Volume</label>
+        <div class="flex items-center gap-sm">
+          <input type="range" id="remix-orig-vol" min="0" max="1" step="0.1" value="0"
+            style="flex:1;accent-color:var(--accent-purple)"
+            oninput="document.getElementById('remix-orig-vol-val').textContent=Math.round(this.value*100)+'%'"
+          />
+          <span id="remix-orig-vol-val" class="text-xs text-muted" style="width:32px">0%</span>
+        </div>
+        <div class="text-xs text-muted" style="font-size:9px">0% = mute original, 100% = keep original</div>
+      </div>
+      <div class="form-group" style="margin:0">
+        <label class="form-label" style="font-size:10px">🎵 New Music Volume</label>
+        <div class="flex items-center gap-sm">
+          <input type="range" id="remix-music-vol" min="0" max="1" step="0.1" value="0.25"
+            style="flex:1;accent-color:var(--accent-purple)"
+            oninput="document.getElementById('remix-music-vol-val').textContent=Math.round(this.value*100)+'%'"
+          />
+          <span id="remix-music-vol-val" class="text-xs text-muted" style="width:32px">25%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI Voice-Over Script -->
+    <div class="form-group mb-sm">
+      <label class="form-label" style="font-size:10px">🎙️ AI Voice-Over Script (optional — replaces or overlays original audio)</label>
+      <textarea
+        id="remix-voice-text"
+        class="form-control"
+        rows="2"
+        placeholder="Yahan apna script likhein jo AI voice mein bola jayega... (Leave blank to keep original audio)"
+        style="font-size:12px;resize:vertical"
+      ></textarea>
+    </div>
+
+    <!-- Caption Text -->
+    <div class="form-group mb-md">
+      <label class="form-label" style="font-size:10px">📝 Caption / Subtitle Text (optional — burned on video)</label>
+      <textarea
+        id="remix-caption"
+        class="form-control"
+        rows="2"
+        placeholder="Woh text jo video ke upar dikhega... (e.g. 'Top 5 AI Tools 2025 🔥 Like & Follow!')"
+        style="font-size:12px;resize:vertical"
+      ></textarea>
+    </div>
+
+    <!-- Start Button -->
+    <button
+      id="remix-btn"
+      class="btn btn-primary w-full"
+      onclick="remixVideoFromUrl()"
+      style="font-size:14px;padding:12px;background:var(--grad-primary)"
+    >
+      🎬 Start Remix — Download → Change Sound & Video → Export MP4
+    </button>
+
+    <!-- Progress Bar (hidden initially) -->
+    <div id="remix-progress" style="display:none;margin-top:14px">
+      <div class="flex justify-between items-center mb-xs">
+        <span id="remix-msg" class="text-xs text-muted">📥 Downloading video...</span>
+        <span id="remix-pct" class="text-xs text-purple font-semibold">0%</span>
+      </div>
+      <div class="progress" style="height:8px;border-radius:4px;background:var(--bg-input)">
+        <div id="remix-bar" class="progress-bar" style="width:0%;transition:width 0.5s ease;background:var(--grad-primary);border-radius:4px"></div>
+      </div>
+      <div class="text-xs text-muted mt-xs" style="font-size:9px">⏱️ May take 1–3 minutes depending on video size and internet speed</div>
+    </div>
+
+    <!-- Result Card (hidden initially) -->
+    <div id="remix-result" style="display:none;margin-top:14px"></div>
+  </div>
+  <!-- ════════════════════ END REMIX FROM URL ════════════════════ -->
+
   <div class="grid-2" style="grid-template-columns:1fr 1.2fr;align-items:start">
     <!-- Config -->
     <div style="display:flex;flex-direction:column;gap:var(--spacing-md)">
@@ -2669,32 +2831,30 @@
   <div class="section-header">
     <div>
       <div class="section-title">🗄️ Media Library</div>
-      <div class="section-subtitle">All generated assets — videos, thumbnails, audio, scripts</div>
+      <div class="section-subtitle">Stock Videos • BGM • SFX • Trending Sounds • Voiceover — Everything you need for viral videos</div>
     </div>
     <div class="flex gap-sm">
-      <select class="form-control" style="width:auto">
-        <option>All Types</option>
-        <option>Videos</option>
-        <option>Thumbnails</option>
-        <option>Audio</option>
-        <option>Scripts</option>
-      </select>
-      <button class="btn btn-primary btn-sm">⬆ Upload</button>
+      <button class="btn btn-secondary btn-sm" onclick="mediaLib.uploadCustomAsset()" style="border:1px solid var(--accent-violet);background:rgba(124,58,237,0.15)">📁 Upload Media</button>
+      <button class="btn btn-secondary btn-sm" onclick="mediaLib.switchTab('stock-videos')">🎥 Stock Assets</button>
+      <button class="btn btn-primary btn-sm" onclick="navigate('story')">🎬 Generate Video</button>
     </div>
   </div>
 
-  <div class="flex gap-sm mb-lg">
-    <div class="search-bar flex-1">
-      <span class="search-icon">🔍</span>
-      <input type="text" placeholder="Search media assets..." />
-    </div>
-    <button class="btn btn-ghost btn-sm">📊 Grid</button>
-    <button class="btn btn-ghost btn-sm">☰ List</button>
-    <button class="btn btn-ghost btn-sm">⬇ Sort</button>
+  <!-- Tab Bar -->
+  <div id="media-tab-bar" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;padding:12px;background:var(--bg-card);border-radius:var(--radius-lg);border:1px solid var(--border-subtle)">
+    <!-- Filled by mediaLib.init() -->
   </div>
 
-  <div class="grid-4" id="media-grid">
-    <!-- Injected by JS -->
+  <!-- Selected Audio Indicator -->
+  <div id="selected-audio-bar" style="display:none;background:rgba(124,58,237,0.1);border:1px solid rgba(124,58,237,0.3);border-radius:var(--radius-md);padding:10px 16px;margin-bottom:12px;display:flex;align-items:center;gap:10px">
+    <span style="font-size:18px">🎵</span>
+    <div style="flex:1"><span style="font-size:12px;font-weight:600">Selected Audio:</span> <span id="selected-audio-name" style="font-size:12px;color:var(--accent-violet)">None</span></div>
+    <button onclick="localStorage.removeItem('selected_audio');document.getElementById('selected-audio-bar').style.display='none'" style="background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:14px">✕</button>
+  </div>
+
+  <!-- Dynamic Content Area -->
+  <div id="media-dynamic-content">
+    <!-- Filled by mediaLib -->
   </div>
 </template>
 
@@ -2763,11 +2923,11 @@
     <div class="table-container">
       <table>
         <thead><tr><th>Run #</th><th>Started</th><th>Trend</th><th>Duration</th><th>Videos</th><th>Status</th><th>Actions</th></tr></thead>
-        <tbody>
-          <tr><td class="font-mono text-purple">#056</td><td class="text-muted">Today 14:17</td><td>AI Tools (94)</td><td class="text-cyan">⏳ 2m 20s</td><td>—</td><td><span class="badge badge-cyan">● Running</span></td><td><button class="btn btn-ghost btn-sm">View</button></td></tr>
-          <tr><td class="font-mono text-purple">#055</td><td class="text-muted">Today 08:00</td><td>ChatGPT Business (87)</td><td class="text-muted">14m 32s</td><td>3</td><td><span class="badge badge-green">✅ Done</span></td><td><button class="btn btn-ghost btn-sm">View</button></td></tr>
-          <tr><td class="font-mono text-purple">#054</td><td class="text-muted">Yesterday 20:00</td><td>AI Image Tools (82)</td><td class="text-muted">11m 18s</td><td>3</td><td><span class="badge badge-green">✅ Done</span></td><td><button class="btn btn-ghost btn-sm">View</button></td></tr>
-          <tr><td class="font-mono text-purple">#053</td><td class="text-muted">Yesterday 14:00</td><td>Coding with AI (79)</td><td class="text-muted">9m 55s</td><td>2</td><td><span class="badge badge-red">❌ Error</span></td><td><button class="btn btn-ghost btn-sm">Debug</button></td></tr>
+        <tbody id="pipeline-history-tbody">
+          <tr><td class="font-mono text-purple">#056</td><td class="text-muted">Today 14:17</td><td>AI Tools (94)</td><td class="text-cyan">⏳ 2m 20s</td><td>—</td><td><span class="badge badge-cyan">● Running</span></td><td><button class="btn btn-ghost btn-sm" onclick="viewPipelineRun('056','AI Tools',94,'Running',null)">View</button></td></tr>
+          <tr><td class="font-mono text-purple">#055</td><td class="text-muted">Today 08:00</td><td>ChatGPT Business (87)</td><td class="text-muted">14m 32s</td><td>3</td><td><span class="badge badge-green">✅ Done</span></td><td><button class="btn btn-ghost btn-sm" onclick="viewPipelineRun('055','ChatGPT Business',87,'Done',3)">View</button></td></tr>
+          <tr><td class="font-mono text-purple">#054</td><td class="text-muted">Yesterday 20:00</td><td>AI Image Tools (82)</td><td class="text-muted">11m 18s</td><td>3</td><td><span class="badge badge-green">✅ Done</span></td><td><button class="btn btn-ghost btn-sm" onclick="viewPipelineRun('054','AI Image Tools',82,'Done',3)">View</button></td></tr>
+          <tr><td class="font-mono text-purple">#053</td><td class="text-muted">Yesterday 14:00</td><td>Coding with AI (79)</td><td class="text-muted">9m 55s</td><td>2</td><td><span class="badge badge-red">❌ Error</span></td><td><button class="btn btn-ghost btn-sm" onclick="debugPipelineRun('053','Coding with AI')">Debug</button></td></tr>
         </tbody>
       </table>
     </div>
@@ -2832,6 +2992,159 @@
       <div class="flex gap-sm items-center">
         <label class="toggle"><input type="checkbox" /></label>
         <span class="text-sm text-secondary">Auto-publish without approval (risky)</span>
+      </div>
+    </div>
+  </div>
+</template>
+
+<!-- ─── IDENTITY TRAINING ──────────────────────────────────────── -->
+<template id="tpl-identity">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">🪪 Identity Training Studio</h1>
+      <p class="page-subtitle">Apna YouTube / Instagram channel analyze karo • Personal character model train karo • Sirf tumhara character tumhare videos mein aayega</p>
+    </div>
+    <button class="btn btn-primary btn-sm" onclick="identityStudio.openAddModel()">➕ New Identity Model</button>
+  </div>
+
+  <!-- How It Works -->
+  <div style="background:linear-gradient(135deg,rgba(16,185,129,0.12),rgba(6,182,212,0.08));border:1px solid rgba(16,185,129,0.3);border-radius:var(--radius-lg);padding:16px 20px;margin-bottom:20px">
+    <div style="font-weight:700;font-size:14px;margin-bottom:10px">🔑 Kaise Kaam Karta Hai — Your Personal Character</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px">
+      <div style="background:rgba(16,185,129,0.1);border-radius:var(--radius-md);padding:12px;text-align:center">
+        <div style="font-size:24px;margin-bottom:6px">📺</div>
+        <div style="font-size:11px;font-weight:600;margin-bottom:3px">Step 1: Channel URL</div>
+        <div style="font-size:10px;color:var(--text-muted)">YouTube ya Instagram URL dalo — AI tumhara content analyze karega</div>
+      </div>
+      <div style="background:rgba(6,182,212,0.1);border-radius:var(--radius-md);padding:12px;text-align:center">
+        <div style="font-size:24px;margin-bottom:6px">🤖</div>
+        <div style="font-size:11px;font-weight:600;margin-bottom:3px">Step 2: AI Analysis</div>
+        <div style="font-size:10px;color:var(--text-muted)">Content style, personality, voice pattern, animation style extract hoga</div>
+      </div>
+      <div style="background:rgba(124,58,237,0.1);border-radius:var(--radius-md);padding:12px;text-align:center">
+        <div style="font-size:24px;margin-bottom:6px">🎭</div>
+        <div style="font-size:11px;font-weight:600;margin-bottom:3px">Step 3: Model Ready</div>
+        <div style="font-size:10px;color:var(--text-muted)">Tumhara personal character model ban jaata hai — sirf tumhe dikhai dega</div>
+      </div>
+      <div style="background:rgba(249,115,22,0.1);border-radius:var(--radius-md);padding:12px;text-align:center">
+        <div style="font-size:24px;margin-bottom:6px">🎬</div>
+        <div style="font-size:11px;font-weight:600;margin-bottom:3px">Step 4: Video Generate</div>
+        <div style="font-size:10px;color:var(--text-muted)">Har video mein tumhara unique character aayega — brand identity!</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add New Identity Form -->
+  <div class="card" style="border:1px solid rgba(16,185,129,0.3);margin-bottom:20px">
+    <div class="flex justify-between items-center mb-md">
+      <div class="section-title" style="font-size:15px">➕ New Identity Model</div>
+      <span class="badge" style="background:rgba(16,185,129,0.2);color:#10b981">Tenant Private</span>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:14px">
+      <div>
+        <label class="form-label">Character Name *</label>
+        <input type="text" id="id-char-name" class="form-control" placeholder="e.g. Kairvy, Trayaksh, Maa..." />
+      </div>
+      <div>
+        <label class="form-label">Character Role</label>
+        <select id="id-char-role" class="form-control">
+          <option value="self">👤 Myself</option>
+          <option value="son">👦 Son/Beta</option>
+          <option value="beti">👧 Daughter/Beti</option>
+          <option value="wife">👩 Wife/Biwi</option>
+          <option value="mother">👵 Mother/Maa</option>
+          <option value="father">👴 Father/Papa</option>
+          <option value="friend">🤝 Friend/Dost</option>
+          <option value="custom">⭐ Custom</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:14px">
+      <div>
+        <label class="form-label">YouTube Channel URL</label>
+        <input type="url" id="id-yt-url" class="form-control" placeholder="https://www.youtube.com/@YourChannel" />
+      </div>
+      <div>
+        <label class="form-label">Instagram URL (Optional)</label>
+        <input type="url" id="id-ig-url" class="form-control" placeholder="https://www.instagram.com/username/" />
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:14px">
+      <div>
+        <label class="form-label">Preferred Voice</label>
+        <select id="id-voice" class="form-control text-sm">
+          <option value="hi-IN-AaravNeural">🎙️ Hindi Boy (AaravNeural)</option>
+          <option value="hi-IN-SwaraNeural">🎙️ Hindi Girl (SwaraNeural)</option>
+          <option value="hi-IN-MadhurNeural">🎙️ Hindi Female Warm (MadhurNeural)</option>
+          <option value="en-US-ChristopherNeural">🎙️ English Male (ChristopherNeural)</option>
+          <option value="en-US-JennyNeural">🎙️ English Female (JennyNeural)</option>
+        </select>
+      </div>
+      <div>
+        <label class="form-label">Content Category</label>
+        <select id="id-content-cat" class="form-control text-sm">
+          <option value="comedy">😂 Comedy</option>
+          <option value="family">👨‍👩‍👧 Family Content</option>
+          <option value="education">📚 Education</option>
+          <option value="motivation">💪 Motivation</option>
+          <option value="tech">💻 Tech/AI</option>
+          <option value="travel">✈️ Travel</option>
+          <option value="food">🍛 Food</option>
+          <option value="sports">🏏 Sports</option>
+          <option value="entertainment">🎭 Entertainment</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Personality Tags -->
+    <label class="form-label">Personality Tags (Select all that apply)</label>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px;margin-bottom:16px">
+      <div onclick="identityStudio.toggleTag(this,'funny')" class="id-tag" style="padding:6px 8px;border:1px solid var(--border-subtle);border-radius:6px;cursor:pointer;font-size:11px;text-align:center;transition:all 0.15s">😂 Funny</div>
+      <div onclick="identityStudio.toggleTag(this,'energetic')" class="id-tag" style="padding:6px 8px;border:1px solid var(--border-subtle);border-radius:6px;cursor:pointer;font-size:11px;text-align:center;transition:all 0.15s">⚡ Energetic</div>
+      <div onclick="identityStudio.toggleTag(this,'dramatic')" class="id-tag" style="padding:6px 8px;border:1px solid var(--border-subtle);border-radius:6px;cursor:pointer;font-size:11px;text-align:center;transition:all 0.15s">🎭 Dramatic</div>
+      <div onclick="identityStudio.toggleTag(this,'loving')" class="id-tag" style="padding:6px 8px;border:1px solid var(--border-subtle);border-radius:6px;cursor:pointer;font-size:11px;text-align:center;transition:all 0.15s">💝 Loving</div>
+      <div onclick="identityStudio.toggleTag(this,'strict')" class="id-tag" style="padding:6px 8px;border:1px solid var(--border-subtle);border-radius:6px;cursor:pointer;font-size:11px;text-align:center;transition:all 0.15s">🚫 Strict</div>
+      <div onclick="identityStudio.toggleTag(this,'witty')" class="id-tag" style="padding:6px 8px;border:1px solid var(--border-subtle);border-radius:6px;cursor:pointer;font-size:11px;text-align:center;transition:all 0.15s">💬 Witty</div>
+      <div onclick="identityStudio.toggleTag(this,'naughty')" class="id-tag" style="padding:6px 8px;border:1px solid var(--border-subtle);border-radius:6px;cursor:pointer;font-size:11px;text-align:center;transition:all 0.15s">😈 Naughty</div>
+      <div onclick="identityStudio.toggleTag(this,'bossy')" class="id-tag" style="padding:6px 8px;border:1px solid var(--border-subtle);border-radius:6px;cursor:pointer;font-size:11px;text-align:center;transition:all 0.15s">😤 Bossy</div>
+      <div onclick="identityStudio.toggleTag(this,'caring')" class="id-tag" style="padding:6px 8px;border:1px solid var(--border-subtle);border-radius:6px;cursor:pointer;font-size:11px;text-align:center;transition:all 0.15s">🤗 Caring</div>
+      <div onclick="identityStudio.toggleTag(this,'shy')" class="id-tag" style="padding:6px 8px;border:1px solid var(--border-subtle);border-radius:6px;cursor:pointer;font-size:11px;text-align:center;transition:all 0.15s">😊 Shy</div>
+      <div onclick="identityStudio.toggleTag(this,'confident')" class="id-tag" style="padding:6px 8px;border:1px solid var(--border-subtle);border-radius:6px;cursor:pointer;font-size:11px;text-align:center;transition:all 0.15s">💪 Confident</div>
+      <div onclick="identityStudio.toggleTag(this,'innocent')" class="id-tag" style="padding:6px 8px;border:1px solid var(--border-subtle);border-radius:6px;cursor:pointer;font-size:11px;text-align:center;transition:all 0.15s">😇 Innocent</div>
+    </div>
+
+    <button onclick="identityStudio.analyzeAndTrain()" class="btn btn-primary w-full" id="btn-id-train" style="background:linear-gradient(135deg,#10b981,#06b6d4);font-size:14px;padding:12px">
+      🤖 Analyze Channel & Train Identity Model
+    </button>
+  </div>
+
+  <!-- Training Progress (hidden by default) -->
+  <div id="id-training-progress" style="display:none" class="card" style="border:1px solid rgba(16,185,129,0.3);margin-bottom:20px">
+    <div class="section-title mb-sm" style="font-size:14px">⏳ Training in Progress...</div>
+    <div style="background:var(--bg-input);border-radius:999px;height:8px;overflow:hidden;margin-bottom:8px">
+      <div id="id-train-bar" style="height:100%;width:0%;background:linear-gradient(90deg,#10b981,#06b6d4);border-radius:999px;transition:width 0.5s"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+      <div id="id-train-status" style="font-size:12px;color:var(--accent-green)">Initializing...</div>
+      <div id="id-train-pct" style="font-size:12px;color:var(--text-muted)">0%</div>
+    </div>
+    <div id="id-train-sub" style="font-size:11px;color:var(--text-muted)">Please wait...</div>
+  </div>
+
+  <!-- Existing Identity Models -->
+  <div class="card">
+    <div class="flex justify-between items-center mb-md">
+      <div class="section-title" style="font-size:15px">🪪 Your Identity Models</div>
+      <span id="id-model-count" class="badge badge-cyan">0 Models</span>
+    </div>
+    <div id="id-models-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px">
+      <div class="text-center text-muted" style="grid-column:1/-1;padding:40px">
+        <div style="font-size:40px">🪪</div>
+        <div class="text-sm mt-sm">Koi identity model nahi hai abhi</div>
+        <div class="text-xs mt-xs">Upar form fill karo aur train karo!</div>
       </div>
     </div>
   </div>
@@ -3409,7 +3722,580 @@
   </div>
 </template>
 
+
+<!-- ═══════════════════════════════ FAMILY VOICE STUDIO ═══════════════════════════════ -->
+<template id="tpl-family">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">👨‍👩‍👧 Family Voice Studio</h1>
+      <p class="page-subtitle">Record • Clone • Animate • Generate Comedy Videos with Your Family Characters</p>
+    </div>
+    <div class="flex gap-sm">
+      <button class="btn btn-secondary btn-sm" onclick="familyStudio.openAddCharModal()">➕ Add Character</button>
+      <button class="btn btn-primary btn-sm" onclick="familyStudio.openGenerateVideoModal()" id="btn-gen-family-video" disabled>🎬 Generate Comedy Video</button>
+    </div>
+  </div>
+
+  <!-- CHARACTER ROSTER -->
+  <div class="card mb-lg" id="family-character-roster">
+    <div class="card-header">
+      <span class="card-title">🎭 Character Roster</span>
+      <span class="text-muted text-sm">Characters saved to database — available across all sessions</span>
+    </div>
+    <div id="family-char-list" class="grid" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;padding:16px">
+      <!-- Characters rendered here by JS -->
+      <div class="text-center text-muted" style="grid-column:1/-1;padding:40px" id="family-char-empty">
+        <div style="font-size:48px;margin-bottom:12px">👨‍👩‍👧</div>
+        <div class="text-lg font-semibold mb-xs">Koi character nahi mila</div>
+        <div class="text-sm mb-md">Apni biwi, beti, aur family ke characters create karo</div>
+        <button class="btn btn-primary btn-sm" onclick="familyStudio.openAddCharModal()">➕ Pehla Character Banao</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VOICE RECORDING STUDIO -->
+  <div class="grid" style="grid-template-columns:1fr 1fr;gap:20px" id="family-recording-section" class="mb-lg">
+
+    <!-- Recording Panel -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">🎙️ Voice Recording Studio</span>
+        <select id="family-rec-char-select" class="form-control" style="width:auto;font-size:12px;padding:4px 8px;height:auto" onchange="familyStudio.selectCharForRecording(this.value)">
+          <option value="">— Select Character —</option>
+        </select>
+      </div>
+      <div id="family-rec-panel">
+        <div class="text-center text-muted" style="padding:32px">
+          <div style="font-size:36px">🎤</div>
+          <div class="text-sm mt-sm">Pehle ek character select karo</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- YouTube Channel Analyzer -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">📺 YouTube Channel Analyzer</span>
+        <span class="badge badge-cyan" style="font-size:10px">AI Powered</span>
+      </div>
+      <div style="padding:16px">
+        <div class="mb-md">
+          <label class="form-label">Character</label>
+          <select id="family-analyze-char-select" class="form-control" onchange="familyStudio.selectCharForAnalysis(this.value)">
+            <option value="">— Select Character —</option>
+          </select>
+        </div>
+        <div class="mb-md">
+          <label class="form-label">YouTube Channel URL</label>
+          <div class="flex gap-sm">
+            <input type="url" id="family-channel-url" class="form-control" placeholder="https://youtube.com/@channel" style="flex:1" />
+            <button class="btn btn-primary btn-sm" onclick="familyStudio.analyzeChannel()" id="btn-analyze-channel">
+              🔍 Analyze
+            </button>
+          </div>
+          <div class="text-xs text-muted mt-xs">Channel ke videos analyze hokar character ka animation style set hoga</div>
+        </div>
+
+        <div id="family-channel-result" style="display:none">
+          <div class="divider"></div>
+          <div class="section-subtitle mb-sm">📊 Channel Analysis</div>
+          <div id="family-channel-result-inner"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMEDY VIDEO GENERATOR -->
+  <div class="card mb-lg">
+    <div class="card-header">
+      <span class="card-title">🎬 Comedy Video Generator</span>
+      <span class="badge" style="background:var(--grad-fire);font-size:10px">WIFE-BETI COMEDY</span>
+    </div>
+    <div style="padding:16px">
+      <div class="grid" style="grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+        <div>
+          <label class="form-label">🎭 Character 1 (मुख्य किरदार)</label>
+          <select id="family-gen-char1" class="form-control">
+            <option value="">— Select —</option>
+          </select>
+        </div>
+        <div>
+          <label class="form-label">🎭 Character 2 (दूसरा किरदार)</label>
+          <select id="family-gen-char2" class="form-control">
+            <option value="">— Select —</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="mb-md">
+        <label class="form-label">🎞️ Comedy Script</label>
+        <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;max-height:280px;overflow-y:auto" id="family-script-grid">
+          <!-- Scripts rendered by JS -->
+        </div>
+      </div>
+
+      <div class="mb-md">
+        <label class="form-label">✍️ Custom Dialogue (Optional — apna dialogue likho)</label>
+        <div id="family-custom-dialogue-area">
+          <div class="flex gap-sm mb-xs">
+            <select id="family-dlg-speaker" class="form-control" style="width:160px;height:auto;padding:6px">
+              <option value="char1">Character 1</option>
+              <option value="char2">Character 2</option>
+            </select>
+            <input type="text" id="family-dlg-line" class="form-control" placeholder="Dialogue line likho..." style="flex:1" />
+            <button class="btn btn-secondary btn-sm" onclick="familyStudio.addDialogueLine()">➕</button>
+          </div>
+          <div id="family-dialogue-lines" style="max-height:160px;overflow-y:auto;border:1px solid var(--border-subtle);border-radius:var(--radius-md);padding:8px;min-height:60px">
+            <div class="text-muted text-xs text-center" style="padding:16px">Koi dialogue nahi — script select karo ya apna likho</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid" style="grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:16px">
+        <div>
+          <label class="form-label">Background Scene</label>
+          <select id="family-bg-scene" class="form-control">
+            <option value="home-living-room">🏠 Living Room</option>
+            <option value="kitchen">🍳 Kitchen</option>
+            <option value="bedroom">🛏️ Bedroom</option>
+            <option value="school">🏫 School</option>
+            <option value="market">🛒 Market</option>
+            <option value="temple">🛕 Temple</option>
+            <option value="park">🌳 Park</option>
+          </select>
+        </div>
+        <div>
+          <label class="form-label">Video Duration</label>
+          <select id="family-vid-dur" class="form-control">
+            <option value="30">30 seconds</option>
+            <option value="60" selected>60 seconds</option>
+            <option value="90">90 seconds</option>
+          </select>
+        </div>
+        <div>
+          <label class="form-label">Subtitle Style</label>
+          <select id="family-sub-style" class="form-control">
+            <option value="hormozi">💥 Hormozi Bounce</option>
+            <option value="karaoke">🎤 Karaoke Style</option>
+            <option value="hindi">🇮🇳 Hindi Bold</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex gap-sm justify-end">
+        <button class="btn btn-secondary btn-sm" onclick="familyStudio.previewScript()">👁️ Preview Script</button>
+        <button class="btn btn-primary" onclick="familyStudio.generateVideo()" id="btn-family-gen-final">
+          🎬 Generate Family Comedy Video
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GENERATED FAMILY VIDEOS LIBRARY -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">📁 Family Video Library</span>
+      <button class="btn btn-secondary btn-xs" onclick="familyStudio.loadVideos()">🔄 Refresh</button>
+    </div>
+    <div id="family-video-library" style="padding:16px">
+      <div class="text-center text-muted" style="padding:32px">
+        <div style="font-size:40px">🎞️</div>
+        <div class="text-sm mt-sm">Generate karo aur yahan dikhega</div>
+      </div>
+    </div>
+  </div>
+
+</template>
+
+<!-- ═══════════════════════════════ KAIRVY TRAYAKSH STUDIO ═══════════════════════════════ -->
+<template id="tpl-kairvy">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">🎬 Kairvy Trayaksh Studio</h1>
+      <p class="page-subtitle">Bhai • Didi • Maa — Trained characters from <a href="https://www.youtube.com/@KairvyTrayakshVlogs" target="_blank" style="color:var(--accent-orange)">@KairvyTrayakshVlogs</a> & <a href="https://www.instagram.com/kairvy_trayaksh/" target="_blank" style="color:var(--accent-pink)">Instagram</a></p>
+    </div>
+    <button class="btn btn-primary btn-sm" onclick="kaivryStudio.quickGenerate()">⚡ Quick Comedy Video</button>
+  </div>
+
+  <!-- Channel Badge -->
+  <div style="background:linear-gradient(135deg,rgba(249,115,22,0.15),rgba(236,72,153,0.15));border:1px solid rgba(249,115,22,0.3);border-radius:var(--radius-lg);padding:16px 20px;margin-bottom:20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+    <div style="font-size:40px">📺</div>
+    <div style="flex:1">
+      <div style="font-weight:700;font-size:15px">Kairvy Trayaksh Vlogs</div>
+      <div style="font-size:11px;color:var(--text-muted);margin-top:2px">YouTube + Instagram • Analyzed ✅ • 3 Characters Trained ✅ • Hinglish Comedy</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+        <span style="background:rgba(249,115,22,0.2);color:#f97316;font-size:9px;padding:2px 8px;border-radius:999px;border:1px solid #f9731644">Family Comedy</span>
+        <span style="background:rgba(236,72,153,0.2);color:#ec4899;font-size:9px;padding:2px 8px;border-radius:999px;border:1px solid #ec489944">Bhai-Bahan</span>
+        <span style="background:rgba(16,185,129,0.2);color:#10b981;font-size:9px;padding:2px 8px;border-radius:999px;border:1px solid #10b98144">Desi Mom</span>
+        <span style="background:rgba(124,58,237,0.2);color:var(--accent-violet);font-size:9px;padding:2px 8px;border-radius:999px;border:1px solid rgba(124,58,237,0.3)">Hinglish</span>
+      </div>
+    </div>
+    <div style="text-align:center">
+      <div style="font-size:28px">👦👧👩</div>
+      <div style="font-size:10px;color:var(--text-muted);margin-top:4px">3 Characters</div>
+    </div>
+  </div>
+
+  <!-- Characters Row -->
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-bottom:20px">
+
+    <!-- Kairvy Bhai -->
+    <div style="background:var(--bg-card);border:2px solid rgba(249,115,22,0.4);border-radius:var(--radius-lg);padding:20px;position:relative;overflow:hidden">
+      <div style="position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#f97316,#fbbf24)"></div>
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+        <div style="font-size:46px">👦</div>
+        <div>
+          <div style="font-weight:700;font-size:16px">Kairvy (Bhai)</div>
+          <div style="font-size:11px;color:#f97316">👦 Son • energetic funny boy cartoon</div>
+          <div style="font-size:10px;color:var(--accent-green);margin-top:2px">✅ Voice Trained • 5 Samples</div>
+        </div>
+      </div>
+      <div style="font-size:11px;color:var(--text-secondary);margin-bottom:12px;line-height:1.5">Kairvy ek energetic aur funny bhai hai! Family comedy mein best! 🔥</div>
+      <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px">
+        <span style="font-size:9px;background:rgba(249,115,22,0.15);color:#f97316;padding:2px 7px;border-radius:999px">😂 funny</span>
+        <span style="font-size:9px;background:rgba(249,115,22,0.15);color:#f97316;padding:2px 7px;border-radius:999px">😈 naughty</span>
+        <span style="font-size:9px;background:rgba(249,115,22,0.15);color:#f97316;padding:2px 7px;border-radius:999px">⚡ energetic</span>
+        <span style="font-size:9px;background:rgba(249,115,22,0.15);color:#f97316;padding:2px 7px;border-radius:999px">💬 witty</span>
+      </div>
+      <div style="background:rgba(249,115,22,0.08);border-radius:8px;padding:8px 10px;font-size:10px;color:var(--text-muted);margin-bottom:12px">
+        🎙️ Voice: <strong style="color:#f97316">hi-IN-AaravNeural</strong> • Rate 1.1x • Pitch +2Hz
+      </div>
+      <div style="display:flex;gap:6px">
+        <button onclick="kaivryStudio.testCharVoice('char_kairvy_bhai')" class="btn btn-secondary btn-sm" style="flex:1;font-size:11px">🔊 Test Voice</button>
+        <button onclick="kaivryStudio.selectChar1('char_kairvy_bhai')" class="btn btn-primary btn-sm" style="flex:1;font-size:11px">✓ Select</button>
+      </div>
+    </div>
+
+    <!-- Trayaksh Didi -->
+    <div style="background:var(--bg-card);border:2px solid rgba(236,72,153,0.4);border-radius:var(--radius-lg);padding:20px;position:relative;overflow:hidden">
+      <div style="position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#ec4899,#f43f5e)"></div>
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+        <div style="font-size:46px">👧</div>
+        <div>
+          <div style="font-weight:700;font-size:16px">Trayaksh (Didi)</div>
+          <div style="font-size:11px;color:#ec4899">👧 Beti • dramatic expressive girl cartoon</div>
+          <div style="font-size:10px;color:var(--accent-green);margin-top:2px">✅ Voice Trained • 5 Samples</div>
+        </div>
+      </div>
+      <div style="font-size:11px;color:var(--text-secondary);margin-bottom:12px;line-height:1.5">Trayaksh ek dramatic aur loving didi hai! Bhai-bahan jugalbandi best hai! 💕</div>
+      <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px">
+        <span style="font-size:9px;background:rgba(236,72,153,0.15);color:#ec4899;padding:2px 7px;border-radius:999px">🎭 dramatic</span>
+        <span style="font-size:9px;background:rgba(236,72,153,0.15);color:#ec4899;padding:2px 7px;border-radius:999px">💖 loving</span>
+        <span style="font-size:9px;background:rgba(236,72,153,0.15);color:#ec4899;padding:2px 7px;border-radius:999px">😤 bossy</span>
+        <span style="font-size:9px;background:rgba(236,72,153,0.15);color:#ec4899;padding:2px 7px;border-radius:999px">😢 emotional</span>
+      </div>
+      <div style="background:rgba(236,72,153,0.08);border-radius:8px;padding:8px 10px;font-size:10px;color:var(--text-muted);margin-bottom:12px">
+        🎙️ Voice: <strong style="color:#ec4899">hi-IN-SwaraNeural</strong> • Rate 1.0x • Pitch +3Hz
+      </div>
+      <div style="display:flex;gap:6px">
+        <button onclick="kaivryStudio.testCharVoice('char_trayaksh_didi')" class="btn btn-secondary btn-sm" style="flex:1;font-size:11px">🔊 Test Voice</button>
+        <button onclick="kaivryStudio.selectChar2('char_trayaksh_didi')" class="btn btn-primary btn-sm" style="flex:1;font-size:11px">✓ Select</button>
+      </div>
+    </div>
+
+    <!-- Maa -->
+    <div style="background:var(--bg-card);border:2px solid rgba(168,85,247,0.4);border-radius:var(--radius-lg);padding:20px;position:relative;overflow:hidden">
+      <div style="position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#a855f7,#7c3aed)"></div>
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+        <div style="font-size:46px">👩</div>
+        <div>
+          <div style="font-weight:700;font-size:16px">Maa (Mom)</div>
+          <div style="font-size:11px;color:#a855f7">👩 Mother • caring mom cartoon expressive</div>
+          <div style="font-size:10px;color:var(--accent-green);margin-top:2px">✅ Voice Trained • 5 Samples</div>
+        </div>
+      </div>
+      <div style="font-size:11px;color:var(--text-secondary);margin-bottom:12px;line-height:1.5">Maa — caring yet strict! Bhai-bahan ke jhagde mein shuddh Indian mom energy! 💜</div>
+      <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px">
+        <span style="font-size:9px;background:rgba(168,85,247,0.15);color:#a855f7;padding:2px 7px;border-radius:999px">💝 loving</span>
+        <span style="font-size:9px;background:rgba(168,85,247,0.15);color:#a855f7;padding:2px 7px;border-radius:999px">🚫 strict</span>
+        <span style="font-size:9px;background:rgba(168,85,247,0.15);color:#a855f7;padding:2px 7px;border-radius:999px">😄 funny</span>
+        <span style="font-size:9px;background:rgba(168,85,247,0.15);color:#a855f7;padding:2px 7px;border-radius:999px">🎭 dramatic</span>
+      </div>
+      <div style="background:rgba(168,85,247,0.08);border-radius:8px;padding:8px 10px;font-size:10px;color:var(--text-muted);margin-bottom:12px">
+        🎙️ Voice: <strong style="color:#a855f7">hi-IN-MadhurNeural</strong> • Rate 0.95x • Pitch +1Hz
+      </div>
+      <div style="display:flex;gap:6px">
+        <button onclick="kaivryStudio.testCharVoice('char_kairvy_maa')" class="btn btn-secondary btn-sm" style="flex:1;font-size:11px">🔊 Test Voice</button>
+        <button onclick="navigate('family')" class="btn btn-primary btn-sm" style="flex:1;font-size:11px;background:#a855f7">✓ Use in Studio</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Video Generator -->
+  <div class="card" style="border:1px solid rgba(249,115,22,0.2)">
+    <div class="flex justify-between items-center mb-md">
+      <div class="section-title" style="font-size:15px">🎬 Generate Comedy Video</div>
+      <span class="badge" style="background:rgba(249,115,22,0.2);color:#f97316">Kairvy Exclusive</span>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+      <div>
+        <label class="form-label">Character 1</label>
+        <select id="kairvy-char1" class="form-control">
+          <option value="char_kairvy_bhai">👦 Kairvy (Bhai)</option>
+          <option value="char_trayaksh_didi">👧 Trayaksh (Didi)</option>
+          <option value="char_kairvy_maa">👩 Maa (Mom)</option>
+        </select>
+      </div>
+      <div>
+        <label class="form-label">Character 2</label>
+        <select id="kairvy-char2" class="form-control">
+          <option value="char_trayaksh_didi">👧 Trayaksh (Didi)</option>
+          <option value="char_kairvy_bhai">👦 Kairvy (Bhai)</option>
+          <option value="char_kairvy_maa">👩 Maa (Mom)</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Script presets for Kairvy -->
+    <label class="form-label">🎭 Select Comedy Script</label>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-bottom:16px" id="kairvy-script-grid">
+      <!-- Filled by JS -->
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px">
+      <div>
+        <label class="form-label">Background Scene</label>
+        <select id="kairvy-bg" class="form-control text-sm">
+          <option value="home">🏠 Ghar ka scene</option>
+          <option value="kitchen">🍳 Kitchen</option>
+          <option value="school">📚 School</option>
+          <option value="market">🛒 Market/Mall</option>
+          <option value="park">🌳 Park</option>
+          <option value="car">🚗 Car trip</option>
+        </select>
+      </div>
+      <div>
+        <label class="form-label">Video Duration</label>
+        <select id="kairvy-duration" class="form-control text-sm">
+          <option value="30s">30 seconds (Short)</option>
+          <option value="60s" selected>60 seconds (Reels)</option>
+          <option value="90s">90 seconds (Extended)</option>
+        </select>
+      </div>
+    </div>
+
+    <button onclick="kaivryStudio.generateVideo()" class="btn btn-primary w-full" style="background:linear-gradient(135deg,#f97316,#ec4899);font-size:14px;padding:12px">
+      🎬 Generate Kairvy + Trayaksh Comedy Video ✨
+    </button>
+  </div>
+
+  <!-- Sample Scripts Preview -->
+  <div class="card mt-md">
+    <div class="section-title mb-sm" style="font-size:14px">📜 Sample Bhai-Bahan Scripts (Preview)</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px">
+      <div style="background:var(--bg-hover);border-radius:var(--radius-md);padding:12px;border-left:3px solid #f97316">
+        <div style="font-weight:700;font-size:12px;margin-bottom:8px">🍕 "Pizza ya Paratha?"</div>
+        <div style="font-size:10px;color:#f97316;font-weight:600">Kairvy:</div>
+        <div style="font-size:11px;margin-bottom:4px">"Maa! Zomato se pizza order karte hain!"</div>
+        <div style="font-size:10px;color:#ec4899;font-weight:600">Trayaksh:</div>
+        <div style="font-size:11px;margin-bottom:4px">"Haan maa! Pizza please!"</div>
+        <div style="font-size:10px;color:#a855f7;font-weight:600">Maa:</div>
+        <div style="font-size:11px">"Maine aloo paratha banaya hai! Khao!"</div>
+      </div>
+      <div style="background:var(--bg-hover);border-radius:var(--radius-md);padding:12px;border-left:3px solid #ec4899">
+        <div style="font-weight:700;font-size:12px;margin-bottom:8px">📱 "Remote Ka Jhagda"</div>
+        <div style="font-size:10px;color:#f97316;font-weight:600">Kairvy:</div>
+        <div style="font-size:11px;margin-bottom:4px">"Didi remote do! Cricket match hai!"</div>
+        <div style="font-size:10px;color:#ec4899;font-weight:600">Trayaksh:</div>
+        <div style="font-size:11px;margin-bottom:4px">"Main pehle se dekh rahi hun! Hata!"</div>
+        <div style="font-size:10px;color:#a855f7;font-weight:600">Maa:</div>
+        <div style="font-size:11px">"Dono dono ko denda hun! TV band!"</div>
+      </div>
+      <div style="background:var(--bg-hover);border-radius:var(--radius-md);padding:12px;border-left:3px solid #a855f7">
+        <div style="font-weight:700;font-size:12px;margin-bottom:8px">📝 "Homework Emergency"</div>
+        <div style="font-size:10px;color:#f97316;font-weight:600">Kairvy:</div>
+        <div style="font-size:11px;margin-bottom:4px">"Maa kal exam hai! Help karo!"</div>
+        <div style="font-size:10px;color:#ec4899;font-weight:600">Trayaksh:</div>
+        <div style="font-size:11px;margin-bottom:4px">"Kal? Aaj raat padhega?"</div>
+        <div style="font-size:10px;color:#a855f7;font-weight:600">Maa:</div>
+        <div style="font-size:11px">"Pehle khaana khao! Padhai baad mein!"</div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:14px">
+      <button onclick="navigate('family')" class="btn btn-ghost btn-sm" style="color:var(--accent-violet);font-size:11px">
+        🎭 Full Family Studio mein jaao for Custom Recording & More Scripts →
+      </button>
+    </div>
+  </div>
+</template>
+
+<!-- ═══════ FAMILY CHARACTER MODAL ═══════ -->
+<div id="modal-family-char" class="modal-overlay" style="display:none;z-index:9999">
+  <div class="modal" style="max-width:520px;width:95%">
+    <div class="modal-header">
+      <h3 class="modal-title" id="family-char-modal-title">➕ New Character</h3>
+      <button class="modal-close" onclick="familyStudio.closeCharModal()">✕</button>
+    </div>
+    <div class="modal-body" style="max-height:75vh;overflow-y:auto">
+      <input type="hidden" id="family-edit-char-id" value="" />
+
+      <div class="grid" style="grid-template-columns:80px 1fr;gap:16px;align-items:start;margin-bottom:16px">
+        <div style="text-align:center">
+          <div id="family-char-avatar-preview" style="font-size:56px;line-height:1;cursor:pointer;border:2px dashed var(--border-subtle);border-radius:50%;width:70px;height:70px;display:flex;align-items:center;justify-content:center;margin:0 auto" onclick="familyStudio.openEmojiPicker()">👤</div>
+          <div class="text-xs text-muted mt-xs">Click to change</div>
+        </div>
+        <div>
+          <div class="mb-sm">
+            <label class="form-label">Character Name *</label>
+            <input type="text" id="family-char-name" class="form-control" placeholder="e.g. Priya (Biwi)" />
+          </div>
+          <div>
+            <label class="form-label">Role</label>
+            <select id="family-char-role" class="form-control">
+              <option value="wife">👩 Wife (Biwi)</option>
+              <option value="beti">👧 Daughter (Beti)</option>
+              <option value="husband">👨 Husband</option>
+              <option value="son">👦 Son (Beta)</option>
+              <option value="mother">👵 Mother (Maa)</option>
+              <option value="father">👴 Father (Papa)</option>
+              <option value="custom">⭐ Custom</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="mb-md">
+        <label class="form-label">Personality Tags</label>
+        <div id="family-personality-tags" class="flex flex-wrap gap-xs" style="margin-bottom:8px">
+          <!-- Tags rendered by JS -->
+        </div>
+        <div class="grid" style="grid-template-columns:repeat(4,1fr);gap:6px">
+          <label class="tag-toggle" onclick="familyStudio.toggleTag(this,'funny')">😂 Funny</label>
+          <label class="tag-toggle" onclick="familyStudio.toggleTag(this,'dramatic')">😱 Dramatic</label>
+          <label class="tag-toggle" onclick="familyStudio.toggleTag(this,'loving')">❤️ Loving</label>
+          <label class="tag-toggle" onclick="familyStudio.toggleTag(this,'strict')">😤 Strict</label>
+          <label class="tag-toggle" onclick="familyStudio.toggleTag(this,'innocent')">😇 Innocent</label>
+          <label class="tag-toggle" onclick="familyStudio.toggleTag(this,'energetic')">⚡ Energetic</label>
+          <label class="tag-toggle" onclick="familyStudio.toggleTag(this,'emotional')">😢 Emotional</label>
+          <label class="tag-toggle" onclick="familyStudio.toggleTag(this,'naughty')">😈 Naughty</label>
+        </div>
+      </div>
+
+      <div class="mb-md">
+        <label class="form-label">Voice Style</label>
+        <select id="family-char-voice" class="form-control">
+          <option value="hi-IN-SwaraNeural">🇮🇳 Hindi - Swara (Female, Young)</option>
+          <option value="hi-IN-MadhurNeural">🇮🇳 Hindi - Madhur (Female, Mature)</option>
+          <option value="hi-IN-AaravNeural">🇮🇳 Hindi - Aarav (Male)</option>
+          <option value="hi-IN-AnanyaNeural">🇮🇳 Hindi - Ananya (Female, Child)</option>
+          <option value="en-IN-NeerjaNeural">🇮🇳 English-Hindi - Neerja</option>
+          <option value="en-IN-PrabhatNeural">🇮🇳 English-Hindi - Prabhat (Male)</option>
+        </select>
+      </div>
+
+      <div class="grid" style="grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px">
+        <div>
+          <label class="form-label">Pitch Adjust</label>
+          <input type="range" id="family-char-pitch" min="-10" max="10" value="0" class="form-range" oninput="document.getElementById('family-pitch-val').textContent=this.value+'Hz'" />
+          <div class="text-xs text-muted" id="family-pitch-val">0Hz</div>
+        </div>
+        <div>
+          <label class="form-label">Speech Speed</label>
+          <input type="range" id="family-char-rate" min="7" max="15" value="10" class="form-range" oninput="document.getElementById('family-rate-val').textContent=(this.value/10).toFixed(1)+'x'" />
+          <div class="text-xs text-muted" id="family-rate-val">1.0x</div>
+        </div>
+      </div>
+
+      <div class="mb-md">
+        <label class="form-label">YouTube Channel URL (Optional)</label>
+        <input type="url" id="family-char-channel" class="form-control" placeholder="https://youtube.com/@yourchannel" />
+        <div class="text-xs text-muted mt-xs">Save ke baad channel analyze kar sakte ho</div>
+      </div>
+
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary btn-sm" onclick="familyStudio.closeCharModal()">Cancel</button>
+      <button class="btn btn-primary btn-sm" onclick="familyStudio.saveCharacter()">💾 Save Character</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ FAMILY GENERATE VIDEO MODAL ═══════ -->
+<div id="modal-family-generate" class="modal-overlay" style="display:none;z-index:9999">
+  <div class="modal" style="max-width:480px;width:95%">
+    <div class="modal-header">
+      <h3 class="modal-title">🎬 Generating Family Comedy Video</h3>
+    </div>
+    <div class="modal-body text-center" style="padding:32px">
+      <div style="font-size:64px;margin-bottom:16px" id="family-gen-anim">🎬</div>
+      <div class="text-lg font-semibold mb-xs" id="family-gen-status">Preparing characters...</div>
+      <div class="text-muted text-sm mb-lg" id="family-gen-sub">Voices aur scenes load ho rahe hain</div>
+      <div class="progress-bar" style="height:8px;background:var(--bg-card);border-radius:4px;overflow:hidden;margin-bottom:8px">
+        <div id="family-gen-progress" style="height:100%;background:var(--grad-primary);width:0%;transition:width 0.5s ease;border-radius:4px"></div>
+      </div>
+      <div class="text-xs text-muted" id="family-gen-pct">0%</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ EMOJI PICKER FOR CHARACTER AVATAR ═══════ -->
+<div id="modal-emoji-picker" class="modal-overlay" style="display:none;z-index:10000">
+  <div class="modal" style="max-width:360px;width:95%">
+    <div class="modal-header">
+      <h3 class="modal-title">Choose Avatar</h3>
+      <button class="modal-close" onclick="document.getElementById('modal-emoji-picker').style.display='none'">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="flex flex-wrap gap-sm" style="justify-content:center;font-size:32px;max-height:300px;overflow-y:auto">
+        <span onclick="familyStudio.setAvatar('👩')" style="cursor:pointer;padding:4px;border-radius:8px" class="emoji-pick">👩</span>
+        <span onclick="familyStudio.setAvatar('👧')" style="cursor:pointer;padding:4px;border-radius:8px" class="emoji-pick">👧</span>
+        <span onclick="familyStudio.setAvatar('👨')" style="cursor:pointer;padding:4px;border-radius:8px" class="emoji-pick">👨</span>
+        <span onclick="familyStudio.setAvatar('👦')" style="cursor:pointer;padding:4px;border-radius:8px" class="emoji-pick">👦</span>
+        <span onclick="familyStudio.setAvatar('👵')" style="cursor:pointer;padding:4px;border-radius:8px" class="emoji-pick">👵</span>
+        <span onclick="familyStudio.setAvatar('👴')" style="cursor:pointer;padding:4px;border-radius:8px" class="emoji-pick">👴</span>
+        <span onclick="familyStudio.setAvatar('👸')" style="cursor:pointer;padding:4px;border-radius:8px" class="emoji-pick">👸</span>
+        <span onclick="familyStudio.setAvatar('🤴')" style="cursor:pointer;padding:4px;border-radius:8px" class="emoji-pick">🤴</span>
+        <span onclick="familyStudio.setAvatar('🧕')" style="cursor:pointer;padding:4px;border-radius:8px" class="emoji-pick">🧕</span>
+        <span onclick="familyStudio.setAvatar('🧔')" style="cursor:pointer;padding:4px;border-radius:8px" class="emoji-pick">🧔</span>
+        <span onclick="familyStudio.setAvatar('👩‍🦱')" style="cursor:pointer;padding:4px;border-radius:8px" class="emoji-pick">👩‍🦱</span>
+        <span onclick="familyStudio.setAvatar('👩‍🦳')" style="cursor:pointer;padding:4px;border-radius:8px" class="emoji-pick">👩‍🦳</span>
+        <span onclick="familyStudio.setAvatar('🧒')" style="cursor:pointer;padding:4px;border-radius:8px" class="emoji-pick">🧒</span>
+        <span onclick="familyStudio.setAvatar('👼')" style="cursor:pointer;padding:4px;border-radius:8px" class="emoji-pick">👼</span>
+        <span onclick="familyStudio.setAvatar('🙎‍♀️')" style="cursor:pointer;padding:4px;border-radius:8px" class="emoji-pick">🙎‍♀️</span>
+        <span onclick="familyStudio.setAvatar('🙋‍♀️')" style="cursor:pointer;padding:4px;border-radius:8px" class="emoji-pick">🙋‍♀️</span>
+        <span onclick="familyStudio.setAvatar('💃')" style="cursor:pointer;padding:4px;border-radius:8px" class="emoji-pick">💃</span>
+        <span onclick="familyStudio.setAvatar('🕺')" style="cursor:pointer;padding:4px;border-radius:8px" class="emoji-pick">🕺</span>
+        <span onclick="familyStudio.setAvatar('👩‍🍳')" style="cursor:pointer;padding:4px;border-radius:8px" class="emoji-pick">👩‍🍳</span>
+        <span onclick="familyStudio.setAvatar('🧑‍🏫')" style="cursor:pointer;padding:4px;border-radius:8px" class="emoji-pick">🧑‍🏫</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ 300 VIRAL STORY PRESETS MODAL ═══════ -->
+<div id="modal-story-presets" class="modal-overlay" style="display:none;z-index:9999">
+  <div class="modal" style="max-width:900px;width:96%;max-height:90vh;display:flex;flex-direction:column">
+    <div class="modal-header" style="flex-shrink:0">
+      <div>
+        <h3 class="modal-title">📚 300 Viral Story Presets</h3>
+        <div style="font-size:11px;color:var(--text-muted)">15 categories • Click any preset to load it instantly</div>
+      </div>
+      <div class="flex gap-sm">
+        <input type="text" id="preset-search" placeholder="Search presets..." class="form-control" style="width:200px;height:32px;font-size:12px" oninput="filterPresets(this.value)" />
+        <button class="modal-close" onclick="document.getElementById('modal-story-presets').style.display='none'">✕</button>
+      </div>
+    </div>
+
+    <!-- Category tabs -->
+    <div id="preset-category-tabs" style="display:flex;gap:6px;flex-wrap:wrap;padding:10px 20px;border-bottom:1px solid var(--border-subtle);flex-shrink:0;overflow-x:auto">
+      <button class="preset-cat-btn active" onclick="filterPresetCat('all',this)" style="font-size:11px;padding:4px 12px;border-radius:999px;border:1px solid var(--accent-violet);background:rgba(124,58,237,0.2);color:var(--accent-violet);cursor:pointer">All (300)</button>
+    </div>
+
+    <!-- Presets grid -->
+    <div id="preset-modal-grid" style="flex:1;overflow-y:auto;padding:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px">
+      <div class="text-center text-muted" style="grid-column:1/-1;padding:40px">
+        <div style="font-size:36px">📚</div>
+        <div class="text-sm mt-sm">Loading 300 presets...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- ═══════════════════════ APP SCRIPTS ═══════════════════════════ -->
+<script src="js/viral_story_library.js"></script>
+<script src="js/media_library.js"></script>
 <script src="js/app.js"></script>
+<script src="js/family_studio.js"></script>
 </body>
 </html>
